@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 """Generate the schema component's Unicode property header from pinned, offline UCD inputs.
 
 Tables (Unicode 17.0.0, ADR 0006 issue #187 section):

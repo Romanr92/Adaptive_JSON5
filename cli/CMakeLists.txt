@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 # Host-only command-line tool (P056-P059, ADR 0009). The logic library holds argument
 # parsing, dispatch and output formatting behind injectable I/O seams; it is linked by the
 # executable and by the units in cli/test. Only the executable touches files.

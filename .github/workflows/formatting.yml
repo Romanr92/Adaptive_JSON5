@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 name: formatting
 
 on:
@@ -57,3 +59,6 @@ jobs:
         run: |
           export LD_LIBRARY_PATH="$HOME/clang-format/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           python tools/format.py --check --clang-format "$HOME/clang-format/bin/clang-format"
+      # Every tracked source file carries the SPDX license and copyright header (#133).
+      - name: Check SPDX headers
+        run: python tools/check_spdx.py

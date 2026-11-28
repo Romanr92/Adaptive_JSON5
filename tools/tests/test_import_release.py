@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 """Local regression units for the release import helper and package config (issue #129).
 
 These run CMake configure steps, so they need CMake 3.25+ and a GNU C++ compiler (the

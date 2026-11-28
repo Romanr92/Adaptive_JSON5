@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Razvan-Stefan Roman
 #include "../../../tests/shared_infrastructure/document_provider.hpp"
 #include "../../../tests/shared_infrastructure/utf16_units.hpp"
 #include "parser/parser_attachment.hpp"

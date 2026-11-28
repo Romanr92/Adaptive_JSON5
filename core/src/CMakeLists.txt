@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 add_library(adaptive_json5_parser STATIC
     lexer/comment.cpp
     lexer/identifier/identifier_classification.cpp

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Razvan-Stefan Roman
 #include "../../../tests/schema/schema_test_storage.hpp"
 #include "schema/json_pointer.hpp"
 #include "schema/pod_vector.hpp"

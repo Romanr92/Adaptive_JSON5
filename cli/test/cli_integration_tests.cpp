@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Razvan-Stefan Roman
 #include "cli/cli_app.hpp"
 #include "cli/cli_options.hpp"
 #include "cli/inspect_command.hpp"

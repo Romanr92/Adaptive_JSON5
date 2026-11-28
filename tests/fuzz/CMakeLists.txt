@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 # Test-only target: no GoogleTest, private includes, installation or consumer runtime.
 add_executable(adaptive_json5_fuzzer parser_fuzzer.cpp)
 target_link_libraries(adaptive_json5_fuzzer PRIVATE AdaptiveJSON5::parser)

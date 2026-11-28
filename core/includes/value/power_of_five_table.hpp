@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Razvan-Stefan Roman
 #ifndef ADAPTIVE_JSON5_INTERNAL_VALUE_POWER_OF_FIVE_TABLE_HPP_
 #define ADAPTIVE_JSON5_INTERNAL_VALUE_POWER_OF_FIVE_TABLE_HPP_
 

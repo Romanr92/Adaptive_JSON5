@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 # Run adaptive_json5_examples once and compare its exit code and output with expectations.
 # -DPROGRAM=<exe> -DARGS=<arguments separated by |> -DEXIT=<code>
 # -DEXPECTED=<file with the exact stdout> and/or -DCONTAINS=<text stdout must contain>

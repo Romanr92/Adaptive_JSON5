@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Razvan-Stefan Roman
 // A consumer may define common guard names of its own. Define every unprefixed guard the public headers
 // used before #126; the umbrella header must still declare the whole API.
 #define HOSTED_PARSE_HPP_

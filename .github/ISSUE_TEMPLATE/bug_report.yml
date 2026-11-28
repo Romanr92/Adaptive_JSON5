@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 name: Bug report
 description: Report an incorrect result or build problem.
 title: "[Bug] "

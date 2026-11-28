@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Razvan-Stefan Roman
 #ifndef ADAPTIVE_JSON5_VALUE_DECODED_NAME_EQUAL_HPP_
 #define ADAPTIVE_JSON5_VALUE_DECODED_NAME_EQUAL_HPP_
 

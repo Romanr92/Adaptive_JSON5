@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 adaptive_json5_add_unit(adaptive_json5_document_storage_unit_tests document_storage_units
     memory/document_storage_tests.cpp)
 target_include_directories(adaptive_json5_document_storage_unit_tests PRIVATE "${PROJECT_SOURCE_DIR}/core/includes")

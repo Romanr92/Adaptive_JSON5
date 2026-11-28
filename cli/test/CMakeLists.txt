@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 # GoogleTest units of the host CLI (P056-P059, ADR 0009): the logic library with a fake host
 # (in-memory files, captured output, failure-injecting storage). Host-only; never linked into
 # the parser or schema libraries.

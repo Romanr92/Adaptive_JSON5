@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 # Compiled parser and private implementation boundary.
 add_subdirectory(src)
 add_library(AdaptiveJSON5::parser ALIAS adaptive_json5_parser)

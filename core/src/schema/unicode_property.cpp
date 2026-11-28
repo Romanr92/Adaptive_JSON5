@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Razvan-Stefan Roman
 #include "schema/unicode_property.hpp"
 
 #include "schema/unicode_properties.hpp"

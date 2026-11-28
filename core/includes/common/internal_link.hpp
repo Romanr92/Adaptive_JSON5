@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Razvan-Stefan Roman
 #ifndef ADAPTIVE_JSON5_INTERNAL_COMMON_INTERNAL_LINK_HPP_
 #define ADAPTIVE_JSON5_INTERNAL_COMMON_INTERNAL_LINK_HPP_
 

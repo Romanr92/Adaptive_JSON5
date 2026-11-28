@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Razvan-Stefan Roman
 #include "../shared_infrastructure/fast_path_config.hpp"
 #include "../shared_infrastructure/guard_provider.hpp"
 #include "adaptive_json5/access_error_reason.hpp"

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Razvan-Stefan Roman
 // Only the umbrella header is included from the library: this file proves it is enough.
 #include "adaptive_json5/adaptive_json5.hpp"
 

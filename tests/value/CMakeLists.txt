@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 adaptive_json5_add_unit(adaptive_json5_document_unit_tests document_units
     access_boundary_tests.cpp)
 

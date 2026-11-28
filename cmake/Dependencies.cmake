@@ -3,10 +3,13 @@
 include(FetchContent)
 
 # Host-only dependency. This module is included only when unit tests are enabled.
-set(FETCHCONTENT_UPDATES_DISCONNECTED ON)
-set(BUILD_GMOCK OFF CACHE BOOL "Build GoogleMock" FORCE)
-set(INSTALL_GTEST OFF CACHE BOOL "Install GoogleTest" FORCE)
-set(gtest_force_shared_crt ON CACHE BOOL "Use the host project MSVC runtime" FORCE)
+# Normal variables, not forced cache entries: GoogleTest's option() calls honor them
+# (CMP0077), and they stay in this project's directory scope, so a parent project's
+# cache and FetchContent settings are left unchanged (#133, ARC-08).
+set(FETCHCONTENT_UPDATES_DISCONNECTED_GOOGLETEST ON)
+set(BUILD_GMOCK OFF)
+set(INSTALL_GTEST OFF)
+set(gtest_force_shared_crt ON)
 
 if(ADAPTIVE_JSON5_GOOGLETEST_SOURCE_DIR)
     if(NOT EXISTS "${ADAPTIVE_JSON5_GOOGLETEST_SOURCE_DIR}/CMakeLists.txt")

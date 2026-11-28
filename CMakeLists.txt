@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 cmake_minimum_required(VERSION 3.25)
 project(AdaptiveJSON5 VERSION 0.2.1 LANGUAGES CXX)
 
@@ -171,28 +173,28 @@ if(ADAPTIVE_JSON5_BUILD_LIBRARY)
     install(TARGETS adaptive_json5_build_options adaptive_json5_parser EXPORT
         AdaptiveJSON5Targets
         ARCHIVE DESTINATION ${ADAPTIVE_JSON5_INSTALL_ARCHIVEDIR})
-        if(ADAPTIVE_JSON5_BUILD_HOSTED)
-            install(TARGETS adaptive_json5_hosted EXPORT AdaptiveJSON5Targets
-                ARCHIVE DESTINATION ${ADAPTIVE_JSON5_INSTALL_ARCHIVEDIR})
-              set(adaptive_json5_header_excludes)
-        else()
+    if(ADAPTIVE_JSON5_BUILD_HOSTED)
+        install(TARGETS adaptive_json5_hosted EXPORT AdaptiveJSON5Targets
+            ARCHIVE DESTINATION ${ADAPTIVE_JSON5_INSTALL_ARCHIVEDIR})
+        set(adaptive_json5_header_excludes)
+    else()
         # Without the hosted library its header would only produce link errors.
-            set(adaptive_json5_header_excludes PATTERN "hosted" EXCLUDE)
-        endif()
-        if(ADAPTIVE_JSON5_BUILD_SCHEMA)
-            install(TARGETS adaptive_json5_schema EXPORT AdaptiveJSON5Targets
-                ARCHIVE DESTINATION ${ADAPTIVE_JSON5_INSTALL_ARCHIVEDIR})
-            # The schema library embeds the Draft-07 meta-schema (BSD-3-Clause, NOTICE).
-            install(FILES LICENSES/json-schema-spec-BSD-3-Clause.txt
-                DESTINATION ${CMAKE_INSTALL_DATADIR}/AdaptiveJSON5/LICENSES)
-        else()
-            # Without the schema library its headers would only produce link errors.
-            list(APPEND adaptive_json5_header_excludes
-                PATTERN "schema" EXCLUDE PATTERN "schema.hpp" EXCLUDE)
-        endif()
-        install(DIRECTORY includes/adaptive_json5 DESTINATION
-            ${CMAKE_INSTALL_INCLUDEDIR}
-            FILES_MATCHING PATTERN "*.hpp" ${adaptive_json5_header_excludes})
+        set(adaptive_json5_header_excludes PATTERN "hosted" EXCLUDE)
+    endif()
+    if(ADAPTIVE_JSON5_BUILD_SCHEMA)
+        install(TARGETS adaptive_json5_schema EXPORT AdaptiveJSON5Targets
+            ARCHIVE DESTINATION ${ADAPTIVE_JSON5_INSTALL_ARCHIVEDIR})
+        # The schema library embeds the Draft-07 meta-schema (BSD-3-Clause, NOTICE).
+        install(FILES LICENSES/json-schema-spec-BSD-3-Clause.txt
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/AdaptiveJSON5/LICENSES)
+    else()
+        # Without the schema library its headers would only produce link errors.
+        list(APPEND adaptive_json5_header_excludes
+            PATTERN "schema" EXCLUDE PATTERN "schema.hpp" EXCLUDE)
+    endif()
+    install(DIRECTORY includes/adaptive_json5 DESTINATION
+        ${CMAKE_INSTALL_INCLUDEDIR}
+        FILES_MATCHING PATTERN "*.hpp" ${adaptive_json5_header_excludes})
     install(EXPORT AdaptiveJSON5Targets FILE AdaptiveJSON5Targets.cmake
         NAMESPACE AdaptiveJSON5:: DESTINATION ${adaptive_json5_package_dir})
     install(FILES ${CMAKE_CURRENT_BINARY_DIR}/AdaptiveJSON5Config.cmake

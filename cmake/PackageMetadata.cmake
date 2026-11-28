@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 # Package metadata does not add public C++ APIs or change consumer flags.
 set(ADAPTIVE_JSON5_PACKAGE_PROFILE "source" CACHE STRING "Binary release profile, or source")
 set(ADAPTIVE_JSON5_SDK_SHA256 "" CACHE STRING "SHA-256 of the SDK used for a binary release")

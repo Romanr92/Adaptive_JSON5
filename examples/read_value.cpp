@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Razvan-Stefan Roman
 // Read typed values from a JSON5 file, by member name and array index.
 #include "adaptive_json5/adaptive_json5.hpp"
 #include "read_file.hpp"

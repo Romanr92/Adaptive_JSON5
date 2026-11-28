@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Razvan-Stefan Roman
 #include "cli/inspect_command.hpp"
 
 #include "adaptive_json5/diagnostic_format.hpp"

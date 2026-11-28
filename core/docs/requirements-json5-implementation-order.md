@@ -83,8 +83,9 @@ Administrative closures of consolidated child issues used `not_planned` with a
 redirect; they are not implementation evidence. Before closing or redirecting an
 issue, re-read its assignment, comments, branch/PR and timeline. Historical issue
 numbers can refer to different scopes; the snapshots
-[before consolidation](requirements-issue-backlog-before-consolidation-2026-10-13.json) and
-[before the P sequence](requirements-issue-backlog-before-p-sequence.json) are retained unchanged.
+[before consolidation](archive/requirements-issue-backlog-before-consolidation-2026-10-13.json) and
+[before the P sequence](archive/requirements-issue-backlog-before-p-sequence.json) are retained unchanged
+in [`archive/`](archive/README.md).
 
 ## Numbered implementation requirements
 
