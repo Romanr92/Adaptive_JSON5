@@ -541,9 +541,9 @@ J5-069, J5-096):
   assertion is unsupported: `assert_content` returns `unsupported_option`.
 - **Conformance (D4).** JSON-Schema-Test-Suite release `Test-JSON-Schema-Acceptance-1.041`
   (the newest with the `tests/draft7` and `remotes` layout) is pinned and run by its own
-  pull-request workflow, which is informative until the owner makes it required. The
-  suite led to an exact digit-by-digit `multipleOf` remainder, so huge values such as
-  `1e308` no longer reach the work limit.
+  pull-request workflow, required for merging by the owner's decision of 2026-11-28
+  (#187). The suite led to an exact digit-by-digit `multipleOf` remainder, so huge
+  values such as `1e308` no longer reach the work limit.
 
 ### Rejected alternatives
 

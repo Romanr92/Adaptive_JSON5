@@ -38,6 +38,7 @@ def main():
         (report / artifacts).mkdir()
     for stale in ("results.xml", "seed-manifest.json"):
         (report / stale).unlink(missing_ok=True)
+    (report / "schema-conformance.xml").unlink(missing_ok=True)
     for stale in report.glob("step-*.log"):
         stale.unlink()
     steps = []
@@ -90,8 +91,13 @@ def main():
         run(configure)
         run(["cmake", "--build", build, "--parallel", args.jobs])
         if args.kind == "sanitizers":
-            run(["ctest", "--test-dir", build, "--parallel", args.jobs,
+            # The draft7 suite runs in one process below: each discovered case would otherwise be its own
+            # process that loads the whole suite at startup (about 1.85 s under ASan/UBSan, 1866 times).
+            run(["ctest", "--test-dir", build, "--parallel", args.jobs, "-LE", "schema_validation_tests",
                  "--output-on-failure", "--no-tests=error", "--output-junit", report / "results.xml"])
+            suite = build / "tests" / "validation" / "adaptive_json5_schema_conformance_validation_tests"
+            run([suite.with_suffix(".exe") if sys.platform == "win32" else suite,
+                 "--gtest_fail_if_no_test_linked", "--gtest_output=xml:" + str(report / "schema-conformance.xml")])
         else:
             corpus = build / "corpus"
             corpus.mkdir(exist_ok=True)
@@ -126,17 +132,20 @@ def main():
         metadata["error"] = str(error)
         print(str(error), file=sys.stderr)
     finally:
-        junit = report / "results.xml"
-        if junit.exists():
-            try:
-                tree = ET.parse(junit)
-                cases = list(tree.iter("testcase"))
-                metadata["tests"] = {"total": len(cases),
-                    "failed": sum(case.find("failure") is not None or case.find("error") is not None for case in cases),
-                    "skipped": sum(case.find("skipped") is not None for case in cases)}
-            except (ET.ParseError, OSError) as error:
-                metadata["report_error"] = str(error)
-                status = 1
+        # CTest JUnit and, for sanitizers, the GoogleTest XML of the in-process draft7 suite.
+        cases = []
+        for junit in (report / "results.xml", report / "schema-conformance.xml"):
+            if junit.exists():
+                try:
+                    cases.extend(ET.parse(junit).iter("testcase"))
+                except (ET.ParseError, OSError) as error:
+                    metadata["report_error"] = str(error)
+                    status = 1
+        if cases:
+            metadata["tests"] = {"total": len(cases),
+                "failed": sum(case.find("failure") is not None or case.find("error") is not None for case in cases),
+                "skipped": sum(case.find("skipped") is not None or case.get("result") == "skipped"
+                               for case in cases)}
         metadata.update(status="PASS" if status == 0 else "FAIL", elapsed_seconds=round(time.time() - started, 2), steps=steps)
         (report / "summary.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
         sections = []
