@@ -21,8 +21,11 @@
 // to this whole test executable; only calls made while counting are recorded.
 namespace
 {
-  bool g_counting = false;
-  std::size_t g_default_heap_calls = 0;
+  // volatile: GCC 15 assumes by default that operator new/delete neither read nor write
+  // globals (-fassume-sane-operators-new-delete), so at -O2 it could drop the stores that
+  // switch counting on and off around an allocation (Release unit leg, #130).
+  volatile bool g_counting = false;
+  volatile std::size_t g_default_heap_calls = 0;
 
 } // namespace
 
@@ -133,10 +136,13 @@ namespace
     accounted_storage accounting{{&storage, &provider::allocate, &provider::release}, options.limits.max_owned_bytes};
     bool parsed_ok = false;
     // Control: prove the replacement operator is live before trusting a zero count.
+    // The volatile pointer keeps the pair: an optimizing build may otherwise remove an
+    // unused new/delete pair (allowed since C++14), leaving the count at zero (#130).
     g_counting = true;
-    delete new std::int32_t{1};
+    std::int32_t* volatile probe = new std::int32_t{1};
+    delete probe;
     g_counting = false;
-    ASSERT_EQ(g_default_heap_calls, 1U);
+    ASSERT_EQ(std::size_t{g_default_heap_calls}, 1U);
     /* Act */
     g_default_heap_calls = 0U;
     g_counting = true;
@@ -148,7 +154,7 @@ namespace
     /* Expect */
     EXPECT_TRUE(parsed_ok);
     EXPECT_GT(storage.m_allocations, 0U);
-    EXPECT_EQ(g_default_heap_calls, 0U);
+    EXPECT_EQ(std::size_t{g_default_heap_calls}, 0U);
     EXPECT_EQ(accounting.current_bytes(), 0U);
   }
   /* ================================= End Test_J5_042 ================================= */

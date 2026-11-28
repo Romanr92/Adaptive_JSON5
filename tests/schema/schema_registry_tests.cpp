@@ -6,6 +6,7 @@
 
 #include <cstddef>
 #include <gtest/gtest.h>
+#include <memory>
 #include <string>
 #include <string_view>
 
@@ -143,7 +144,9 @@ namespace
   {
     schema_test_storage result_provider;
     schema_test_storage scratch_provider;
-    std::optional<compiled_schema> kept;
+    // A unique_ptr rather than std::optional: at -O2, GCC 15 reports a false
+    // -Wmaybe-uninitialized for the disengaged optional payload (Release unit leg, #130).
+    std::unique_ptr<compiled_schema> kept;
     {
       schema_test_storage registry_provider;
       accounted_storage storage{registry_provider.callbacks(), 1U << 20U};
@@ -156,10 +159,10 @@ namespace
       auto compiled =
         compile_schema(*registry.value_if(), c_default_schema_base_uri, schema_dialect::draft_07, options);
       ASSERT_TRUE(compiled.has_value());
-      kept.emplace(std::move(*compiled.value_if()));
+      kept = std::make_unique<compiled_schema>(std::move(*compiled.value_if()));
       text.assign(text.size(), 'x');
     }
-    ASSERT_TRUE(kept.has_value());
+    ASSERT_NE(kept, nullptr);
     EXPECT_EQ(kept->node_count(), 2U);
     EXPECT_EQ(kept->resource_count(), 1U);
     EXPECT_EQ(scratch_provider.live_bytes, 0U);
