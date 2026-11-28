@@ -5,19 +5,19 @@
   "configurations": {
     "g++-13-OFF": {
       "available": true,
-      "detail": "980 tests"
+      "detail": "1004 tests"
     },
     "g++-13-ON": {
       "available": true,
-      "detail": "980 tests"
+      "detail": "1004 tests"
     },
     "clang++-18-OFF": {
       "available": true,
-      "detail": "980 tests"
+      "detail": "1004 tests"
     },
     "clang++-18-ON": {
       "available": true,
-      "detail": "980 tests"
+      "detail": "1004 tests"
     }
   },
   "metrics": {
@@ -9156,6 +9156,17 @@
       ],
       "tests": [
         {
+          "id": "J5_098_SchemaFaultInjection.FailsEveryAllocationOfCompileAndValidate",
+          "file": "tests/schema/integration_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
           "id": "J5_046_CheckedSize/CheckedAddUnits.ReportsExactSumOrResourceLimit",
           "file": "core/tests/common/checked_size_tests.cpp",
           "problem": "",
@@ -10206,6 +10217,50 @@
       ],
       "tests": [
         {
+          "id": "Cases/J5_047_CliLimits.BelowEqualAbove",
+          "file": "cli/test/cli_integration_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "J5_047_CliLimits.InputBytesBoundsTheSchemaFile",
+          "file": "cli/test/cli_integration_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "Instance/J5_047_RunManifestLimits.ReportsInputByteLimit",
+          "file": "cli/test/cli_run_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "Schema/J5_047_RunManifestLimits.ReportsInputByteLimit",
+          "file": "cli/test/cli_run_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
           "id": "J5_047_Options.RetainsDefaultsAndIndependentOverrides",
           "file": "core/tests/memory/resource_guards_tests.cpp",
           "problem": "",
@@ -10794,6 +10849,28 @@
       ],
       "tests": [
         {
+          "id": "J5_048_SchemaTraversal.MetaSchemaCheckAtTheParserDepthBoundary",
+          "file": "tests/schema/integration_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "J5_048_SchemaTraversal.DepthBudgetBoundaryOnDeepInstances",
+          "file": "tests/schema/integration_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
           "id": "J5_047_Reservations.BoundsAndReleasesDepth",
           "file": "core/tests/memory/resource_guards_tests.cpp",
           "problem": "",
@@ -11173,6 +11250,28 @@
       ],
       "tests": [
         {
+          "id": "Cases/J5_065_SchemaBudgetBoundaries.BelowEqualAbove",
+          "file": "tests/schema/integration_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "Cases/J5_047_CliLimits.BelowEqualAbove",
+          "file": "cli/test/cli_integration_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
           "id": "P031/J5_049_Work.ChargesBeforeWorkAndPreservesFailureState",
           "file": "core/tests/memory/resource_guards_tests.cpp",
           "problem": "",
@@ -11517,6 +11616,28 @@
         }
       ],
       "tests": [
+        {
+          "id": "J5_051_SchemaReuse.RegistryIsReusableAfterSyntaxOomAndLimitFailures",
+          "file": "tests/schema/integration_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "J5_051_SchemaReuse.WorkStorageIsReusableAfterFailures",
+          "file": "tests/schema/integration_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
         {
           "id": "J5_046_CheckedSize/CheckedAddUnits.ReportsExactSumOrResourceLimit",
           "file": "core/tests/common/checked_size_tests.cpp",
@@ -12062,6 +12183,17 @@
       ],
       "tests": [
         {
+          "id": "J5_003_SchemaExceptionIndependence.FailuresAreErrorValuesInThisMode",
+          "file": "tests/schema/integration_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
           "id": "J5_003_BuildConfiguration.AppliesSelectedExceptionMode",
           "file": "tests/api/build_configuration_tests.cpp",
           "problem": "",
@@ -12500,6 +12632,17 @@
       ],
       "tests": [
         {
+          "id": "J5_098_SchemaFaultInjection.FailsEveryAllocationOfCompileAndValidate",
+          "file": "tests/schema/integration_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
           "id": "J5_045_Result.ReportsAllocationFailureWithoutRichDiagnostics",
           "file": "tests/api/result_tests.cpp",
           "problem": "",
@@ -12593,6 +12736,28 @@
         }
       ],
       "tests": [
+        {
+          "id": "J5_050_SchemaConcurrency.ConcurrentCompilesWithSeparateRegistries",
+          "file": "tests/schema/integration_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "J5_050_SchemaConcurrency.MixedSuccessFailureAndExhaustedContexts",
+          "file": "tests/schema/integration_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
         {
           "id": "P041/J5_050_ConcurrentParsing.IsolatesSuccessFailuresAndLiveDocuments",
           "file": "tests/api/concurrency_tests.cpp",
@@ -12702,6 +12867,50 @@
         }
       ],
       "tests": [
+        {
+          "id": "Cases/J5_052_SchemaDeterminism.SameVerdictInTheCLocale",
+          "file": "tests/schema/integration_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "Cases/J5_052_SchemaDeterminism.SameVerdictUnderChangedLocaleAndEnvironment",
+          "file": "tests/schema/integration_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "J5_052_CliDeterminism.InspectDoubleInTheCLocale",
+          "file": "cli/test/cli_integration_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "J5_052_CliDeterminism.InspectDoubleIgnoresTheProcessLocale",
+          "file": "cli/test/cli_integration_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
         {
           "id": "J5_052_NumericLocale.ResultsIgnoreProcessLocale",
           "file": "tests/value/numeric_locale_tests.cpp",
@@ -14435,6 +14644,17 @@
       ],
       "tests": [
         {
+          "id": "J5_063_SchemaOutcomes.AssertionFailureThenOperationalFailureIsAnError",
+          "file": "tests/schema/integration_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
           "id": "P043_SchemaError.PhaseTableMatchesTheOutcomeModel",
           "file": "tests/schema/schema_api_tests.cpp",
           "problem": "",
@@ -14835,6 +15055,17 @@
         }
       ],
       "tests": [
+        {
+          "id": "Cases/J5_065_SchemaBudgetBoundaries.BelowEqualAbove",
+          "file": "tests/schema/integration_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
         {
           "id": "P043_SchemaWork.WorkStepCapIsInclusive",
           "file": "core/tests/schema/schema_work_tests.cpp",
@@ -15254,6 +15485,17 @@
         }
       ],
       "tests": [
+        {
+          "id": "J5_050_SchemaConcurrency.MixedSuccessFailureAndExhaustedContexts",
+          "file": "tests/schema/integration_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
         {
           "id": "P044_Registration.CompiledSchemaOutlivesRegistry",
           "file": "tests/schema/schema_registry_tests.cpp",
@@ -16838,6 +17080,17 @@
       ],
       "tests": [
         {
+          "id": "J5_098_SchemaFaultInjection.FailsEveryAllocationOfCompileAndValidate",
+          "file": "tests/schema/integration_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
           "id": "P040/J5_098_DocumentFaultSweep.ReleasesEverythingAtEveryAllocationFailure",
           "file": "tests/api/grammar_evidence_tests.cpp",
           "problem": "",
@@ -16905,6 +17158,28 @@
         }
       ],
       "tests": [
+        {
+          "id": "J5_101_FixedStorage.SchemaRunsInFixedCallerBuffers",
+          "file": "tests/schema/integration_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P046_PureEvaluation.UsesOnlyCallerStorage",
+          "file": "tests/schema/pure_evaluation_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
         {
           "id": "J5_101_BuildConfiguration.AppliesSelectedRttiMode",
           "file": "tests/api/build_configuration_tests.cpp",
