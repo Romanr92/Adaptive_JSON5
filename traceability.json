@@ -24,7 +24,7 @@
     "applicable": 101,
     "excluded": 0,
     "stale_links": 0,
-    "unmapped_tests": 0,
+    "unmapped_tests": 3,
     "implementation": {
       "count": 81,
       "percent": 80.1
@@ -17560,5 +17560,18 @@
       ]
     }
   ],
-  "unmapped_tests": []
+  "unmapped_tests": [
+    {
+      "id": "GoogleTestSelfCheck.FailedAssertionIsReportedAsFailed",
+      "file": "tests/self_check/gtest_self_check.cpp"
+    },
+    {
+      "id": "GoogleTestSelfCheck.FailedExpectationIsReportedAsFailed",
+      "file": "tests/self_check/gtest_self_check.cpp"
+    },
+    {
+      "id": "GoogleTestSelfCheck.PassingCaseIsReportedAsPassed",
+      "file": "tests/self_check/gtest_self_check.cpp"
+    }
+  ]
 }
