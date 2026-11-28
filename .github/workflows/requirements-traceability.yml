@@ -83,8 +83,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      # Only the analyzer's own units; the tools workflow runs all of tools/tests (#130).
       - name: Run analyzer units
-        run: python3 -m unittest discover -s tools/tests -p 'test_*.py'
+        run: python3 tools/tests/test_traceability.py
       - name: Download test results
         continue-on-error: true
         uses: actions/download-artifact@v4
