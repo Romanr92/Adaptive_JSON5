@@ -89,7 +89,7 @@ def main():
         "-DCMAKE_INSTALL_LIBDIR=lib", "-DCMAKE_INSTALL_INCLUDEDIR=include",
         "-DADAPTIVE_JSON5_INSTALL_ARCHIVEDIR=.",
         f"-DADAPTIVE_JSON5_PACKAGE_PROFILE={args.platform}",
-        f"-DADAPTIVE_JSON5_RELEASE_TAG={args.version}",
+        f"-DADAPTIVE_JSON5_RELEASE_TAGS={args.version}",
         f"-DADAPTIVE_JSON5_SDK_SHA256={args.sdk_sha256}",
     ]
     if args.compiler:
