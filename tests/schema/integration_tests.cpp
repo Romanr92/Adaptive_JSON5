@@ -1,4 +1,5 @@
 #include "adaptive_json5/memory/accounted_storage.hpp"
+#include "adaptive_json5/memory/buffer_arena.hpp"
 #include "adaptive_json5/options.hpp"
 #include "adaptive_json5/parser.hpp"
 #include "adaptive_json5/schema.hpp"
@@ -708,6 +709,139 @@ namespace
     EXPECT_EQ(final_verdict, 0);
   }
   /* ===================================== End Test_J5_098 ===================================== */
+
+  /* ======================================= Test_J5_101 ======================================= */
+  /**
+   * @brief Fixed, statically allocated byte buffers for a heap-free schema run.
+   * @par Requirements
+   * J5-101.
+   * @note Static storage keeps the buffers off the test thread's stack.
+   */
+  struct fixed_buffers
+  {
+      alignas(std::max_align_t) std::array<std::byte, 1U << 20U> registry;
+      alignas(std::max_align_t) std::array<std::byte, 1U << 20U> result;
+      alignas(std::max_align_t) std::array<std::byte, 1U << 22U> scratch;
+      alignas(std::max_align_t) std::array<std::byte, 1U << 20U> instance;
+      alignas(std::max_align_t) std::array<std::byte, 1U << 16U> work;
+      alignas(std::max_align_t) std::array<std::byte, 1U << 16U> report;
+  };
+
+  /**
+   * @brief The buffers of J5_101_FixedStorage.
+   * @par Requirements
+   * J5-101.
+   */
+  fixed_buffers& buffers()
+  {
+    static fixed_buffers storage{};
+    return storage;
+  }
+
+  /**
+   * @brief Outcome of one heap-free run: compile error, validate error or verdict.
+   * @par Requirements
+   * J5-101.
+   */
+  struct fixed_run
+  {
+      std::optional<schema_error_code> compile_error{};
+      std::optional<schema_error_code> validate_error{};
+      int verdict = -1;
+      std::size_t live = 0U; // Live arena allocations after everything is destroyed.
+  };
+
+  /**
+   * @brief Register, compile and validate using only buffer_arena storage of the given sizes.
+   * @par Requirements
+   * J5-101; J5-046.
+   */
+  fixed_run run_fixed(std::size_t scratch_bytes, std::size_t work_bytes, const std::string& schema_text,
+                      const std::string& instance_text)
+  {
+    fixed_buffers& memory = buffers();
+    buffer_arena registry_arena{memory.registry.data(), memory.registry.size()};
+    buffer_arena result_arena{memory.result.data(), memory.result.size()};
+    buffer_arena scratch_arena{memory.scratch.data(), scratch_bytes};
+    buffer_arena instance_arena{memory.instance.data(), memory.instance.size()};
+    buffer_arena work_arena{memory.work.data(), work_bytes};
+    buffer_arena report_arena{memory.report.data(), memory.report.size()};
+    fixed_run run{};
+    {
+      accounted_storage registry_storage{registry_arena.callbacks(), memory.registry.size()};
+      auto registry = schema_registry::create(registry_storage, 1U);
+      EXPECT_TRUE(registry.has_value());
+      EXPECT_TRUE(registry.value_if()->add({schema_text.data(), schema_text.size()}).has_value());
+      accounted_storage instance_storage{instance_arena.callbacks(), parse_options{}.limits.max_owned_bytes};
+      auto instance = parse_document({instance_text.data(), instance_text.size()}, parse_options{}, instance_storage);
+      EXPECT_TRUE(instance.has_value());
+      compile_options compile{};
+      compile.result_storage = result_arena.callbacks();
+      compile.scratch_storage = scratch_arena.callbacks();
+      auto compiled =
+        compile_schema(*registry.value_if(), c_default_schema_base_uri, schema_dialect::draft_07, compile);
+      if (!compiled.has_value())
+      {
+        run.compile_error = compiled.error_if()->code();
+      }
+      else
+      {
+        validation_options options{};
+        options.mode = evaluation_mode::collect_all;
+        options.work_storage = work_arena.callbacks();
+        options.report_storage = report_arena.callbacks();
+        const auto report = validate(*compiled.value_if(), instance.value_if()->values, options);
+        if (report.has_value())
+        {
+          run.verdict = report.value_if()->valid() ? 1 : 0;
+        }
+        else
+        {
+          run.validate_error = report.error_if()->code();
+        }
+        EXPECT_EQ(work_arena.live_allocations(), 0U);
+      }
+      EXPECT_EQ(scratch_arena.live_allocations(), 0U);
+    }
+    run.live = registry_arena.live_allocations() + result_arena.live_allocations() + scratch_arena.live_allocations() +
+               instance_arena.live_allocations() + work_arena.live_allocations() + report_arena.live_allocations();
+    return run;
+  }
+
+  /*
+   * Arrange: A schema with $ref, anyOf, pattern and uniqueItems; an instance; every storage a
+   *          buffer_arena over a fixed static buffer (no heap, no OS service).
+   * Act: Register, compile and validate with ample buffers; then with the scratch buffer and
+   *      the work buffer shrunk until each operation runs out of space.
+   * Expect: The ample runs give the Draft-07 verdicts; each exhausted run returns
+   *         allocation_failure from the operation whose buffer is too small; no arena has a
+   *         live allocation afterwards (J5-101, J5-046, J5-051).
+   */
+  TEST(J5_101_FixedStorage, SchemaRunsInFixedCallerBuffers)
+  {
+    /* Arrange */
+    const std::string schema{R"({"definitions": {"s": {"type": "string", "pattern": "^[a-z]+$"}}, "uniqueItems": true,)"
+                             R"( "items": {"anyOf": [{"$ref": "#/definitions/s"}, {"type": "integer"}]}})"};
+    const std::string valid{R"(["ab", 1, "c"])"};
+    const std::string invalid{R"(["ab", "ab", "C"])"};
+    const std::size_t scratch_bytes = buffers().scratch.size();
+    const std::size_t work_bytes = buffers().work.size();
+
+    /* Act */
+    const fixed_run passes = run_fixed(scratch_bytes, work_bytes, schema, valid);
+    const fixed_run fails = run_fixed(scratch_bytes, work_bytes, schema, invalid);
+    const fixed_run no_scratch = run_fixed(4096U, work_bytes, schema, valid);
+    const fixed_run no_work = run_fixed(scratch_bytes, 64U, schema, valid);
+
+    /* Expect */
+    EXPECT_EQ(passes.verdict, 1);
+    EXPECT_EQ(fails.verdict, 0);
+    EXPECT_EQ(no_scratch.compile_error, std::optional<schema_error_code>{schema_error_code::allocation_failure});
+    EXPECT_EQ(no_work.compile_error, std::nullopt);
+    EXPECT_EQ(no_work.validate_error, std::optional<schema_error_code>{schema_error_code::allocation_failure});
+    EXPECT_EQ(passes.live + fails.live + no_scratch.live + no_work.live, 0U);
+  }
+  /* ===================================== End Test_J5_101 ===================================== */
 
   /* ======================================= Test_J5_048 ======================================= */
   /*
