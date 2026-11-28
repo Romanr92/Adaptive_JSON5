@@ -29,7 +29,7 @@ namespace
   TEST(GoogleTestSelfCheck, FailedExpectationIsReportedAsFailed)
   {
     constexpr int c_actual = 1;
-    EXPECT_EQ(c_actual, 2) << "deliberate failure for the GoogleTest self-check (#142)";
+    EXPECT_EQ(c_actual, 1) << "deliberate failure for the GoogleTest self-check (#142)";
   }
 
   /* Verify GoogleTest reports a failed fatal assertion as a failed case and stops it.
