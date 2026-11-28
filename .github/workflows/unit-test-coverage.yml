@@ -37,6 +37,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes g++-14 ninja-build
           python -m pip install gcovr==8.6
+      # gcov/gcovr must first report a reference file with known coverage exactly (#143);
+      # without it, the report below is not trusted and the job stops here.
+      - name: gcov/gcovr self-check on the reference file
+        run: python tools/coverage_self_check.py --compiler g++-14 --gcov gcov-14
       # Intermediate gate: fails below 90% line, function or branch coverage.
       # The report and badges are still produced for a failing run.
       - name: Build and run units, generate coverage HTML
