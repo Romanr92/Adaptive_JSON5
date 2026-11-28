@@ -24,6 +24,23 @@ port, SDK or workflow requirement. The same core remains useful in hosted projec
 - Keep optional schema-engine and all CLI/editor/GoogleTest dependencies outside
   the embedded core target. No vendor implementation is imported.
 
+## Optional schema and CLI components
+
+`AdaptiveJSON5::schema` (`ADAPTIVE_JSON5_BUILD_SCHEMA`) and the CLI
+(`adaptive_json5_cli_core`, `adaptive_json5_examples`) are separate targets that
+link the parser; the parser target never links them. A parser-only build omits
+their sources and the embedded Draft-07 meta-schema data.
+
+The schema library follows the same runtime rules as the parser: caller storage
+only, explicit budgets, no exceptions, RTTI, locale, environment, clocks or
+threads, and only freestanding-friendly standard headers (`<algorithm>`,
+`<array>`, `<cstddef>`, `<cstdint>`, `<cstring>`, `<limits>`, `<new>` for placement,
+`<optional>`, `<string_view>`, `<type_traits>`, `<utility>`). It may be compiled
+into an embedded project, but no device support is claimed for it.
+
+The CLI is host-only: it uses `<cstdio>` files and streams and a heap storage
+adapter, and it is never part of an embedded target.
+
 For storage callbacks, limit defaults, failure and retry behavior, and sizing a
 memory pool and work budget for a target, see
 [memory, limits and failure behavior](memory-and-limits.md).

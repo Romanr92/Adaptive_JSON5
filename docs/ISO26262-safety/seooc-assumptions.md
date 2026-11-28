@@ -289,13 +289,15 @@ enforces them.
 
 ## A-05 Memory: no heap, and which library is which
 
-The heap is never used in a safety-related build. The repository builds two
-libraries, and only one of them is in safety scope.
+The heap is never used in a safety-related build. The repository builds several
+libraries and a host tool, and only the parser library is in safety scope.
 
 | Library | CMake target | Where memory comes from | Safety scope |
 | --- | --- | --- | --- |
 | Parser library | `AdaptiveJSON5::parser` | Only a buffer or memory functions that the integrator passes in. It never calls `new`, `malloc` or any other heap function. | **In scope, ASIL B(D)** |
 | Hosted add-on | `AdaptiveJSON5::hosted` | The global heap, through non-throwing `operator new`. It is still capped by `max_owned_bytes`. | **Out of scope, QM only** |
+| Schema component | `AdaptiveJSON5::schema` | Only memory functions that the caller passes in (registry, result, scratch, work and report storage). It links the parser library. | **Out of scope, QM only** |
+| Testing CLI | `adaptive_json5_cli_core`, `adaptive_json5_examples` | The global heap, through a host storage adapter, and C standard I/O for files. Host-only; not built when cross-compiling. | **Out of scope, QM only** |
 
 - **Parser library.** This is the actual JSON5 and JSON parser. The integrator calls
   `json5_document::parse(input, buffer, buffer_size, options)` with their own buffer,
@@ -307,9 +309,14 @@ libraries, and only one of them is in safety scope.
   from. It is behind the build switch `ADAPTIVE_JSON5_BUILD_HOSTED`, which is off by
   default, and it is not included in the release packages. The quick start in the
   README uses it only because the first example is shorter that way.
+- **Schema component and testing CLI.** The optional JSON Schema Draft-07 engine
+  (`ADAPTIVE_JSON5_BUILD_SCHEMA`) and the host test tool are QM. They use the parser
+  only through its public API and do not change it. The schema component follows the
+  parser's storage, limit and error rules, but no safety claim is made for it. See
+  [embedded integration](../embedded.md).
 - A safety-related build must have `ADAPTIVE_JSON5_BUILD_HOSTED=OFF` and must link
-  only `AdaptiveJSON5::parser`. The hosted add-on may be used for tools, tests and
-  desktop use, never in a safety-related function.
+  only `AdaptiveJSON5::parser`. The hosted add-on, the schema component and the CLI
+  may be used for tools, tests and desktop use, never in a safety-related function.
 - If the integrator supplies their own memory functions (`storage_callbacks`), those
   functions must not use the heap either. They must hand out memory from storage that
   is reserved in advance, for example a static buffer or a fixed pool.

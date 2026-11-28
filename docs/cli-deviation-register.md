@@ -12,7 +12,7 @@ Status: all entries were **accepted** by the owner on 2026-11-27 (#57). Line num
 | DEV-204 | Special members | 16 |
 | DEV-205 | Numeric conversions | 13 |
 | DEV-206 | Namespace constants | 8 |
-| DEV-207 | Host streams and formatting | 5 |
+| DEV-207 | Host streams and formatting | 4 (DEV-207.5 withdrawn) |
 | DEV-208 | Host allocation | 2 |
 | DEV-211 | Untyped host allocation | 1 |
 | DEV-212 | Compile-time array bounds | 1 |
@@ -282,7 +282,7 @@ Short reads, write failures and truncation could lose data. File operations chec
 | DEV-207.2 | `cli/src/host_io.cpp:69` | `std::FILE* file = std::fopen(name.data(), "rb");` | 30.0.1, 30.0.1 | Accepted |
 | DEV-207.3 | `cli/src/host_io.cpp:29` | `if (std::ferror(stream) != 0)` | 30.0.1 | Accepted |
 | DEV-207.4 | `cli/src/host_io.cpp:26` | `io_status read_stream(std::FILE* stream, char* buffer, std::size_t capacity, std::size_t...` | 30.0.1 | Accepted |
-| DEV-207.5 | `cli/src/inspect_command.cpp:158` | `const std::int32_t written = std::snprintf(text.data(), text.size(), "%.17g", value);` | 30.0.1 | Accepted |
+| DEV-207.5 | `cli/src/inspect_command.cpp:158` | `const std::int32_t written = std::snprintf(text.data(), text.size(), "%.17g", value);` | 30.0.1 | Withdrawn 2026-11-28 (#69): `put_double` uses `std::to_chars`; the ID is not reused |
 
 ## DEV-208: Host allocation
 
