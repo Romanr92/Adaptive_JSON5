@@ -43,7 +43,7 @@ static int never_called() // [uncovered]
 
 int main()
 {
-  int sum = sign_of(5);
+  int sum = sign_of(5) + sign_of(-5);
   sum += both_set(true, true);
   sum += both_set(true, false);
   return (sum == 2) ? 0 : 1;
