@@ -38,7 +38,7 @@ only through high error detection (TD1).
 | CMake (and Ninja) | 3.25 or later | Configuring and building | TI2 | A wrong option or source list could build something different from what was reviewed. | TD1 | The tests run on what CMake built; `build_configuration_tests` checks the build settings. | TCL1 |
 | `tools/package_release.py` | Repository version | Building the release archives | TI2 | A wrong file or setting could end up in a release. | Not yet TD1 | The script checks itself that the static archive is present and that the installed public headers match the supported list. `tools/tests/test_package_release.py` only checks **release-tag validation** (which tag forms are accepted), not package contents. Evidence that a finished package has the right contents and build settings is **still missing**, and the script is not run on pull requests yet (#130). | TCL1 once that evidence exists |
 | `tools/traceability.py` | Repository version | Checking the requirements registry and reporting requirement → design → code → tests → result and the traceability badges (#163) | TI2 | It writes no production code, but a fault could report a requirement as mapped or its tests as passing when they are not, so a gap could go unnoticed. | TD1 proposed, owner to confirm | Its output is informative and never changes a requirement's status: Implemented and Verified are set by the owner from named units, executed results and reviews (see [traceability](../traceability.md)). It reads the same JUnit results as the test jobs, which fail on their own when a test fails. A skipped, missing or failing test, a missing configuration or a failed run is shown as a gap or `unknown`, never as passing. `tools/tests/test_traceability.py` covers the metric rules and malformed, stale and missing inputs. | TCL1 proposed (Draft, owner decision pending) |
-| GoogleTest | 1.17.0 (pinned commit) | Running the unit and validation tests | TI2 | It could report a pass for a failing test, or not run tests at all, so a bug would go undetected. | TD1 | A CI self-check proves it reports a failing test as failed, and CI already fails when no tests are found (`--no-tests=error`). Independent checks back it up (section 2.1). | TCL1 |
+| GoogleTest | 1.17.0 (pinned commit) | Running the unit and validation tests | TI2 | It could report a pass for a failing test, or not run tests at all, so a bug would go undetected. | TD1 | The `gtest-self-check` workflow (#142) builds `tests/self_check`, with one passing case and two cases meant to fail (`EXPECT_EQ` and `ASSERT_EQ`), in both exception modes, and fails unless GoogleTest, its JUnit XML and CTest all report exactly those two as failed and the run exits non-zero (`tools/gtest_self_check.py`). Every `ctest` call in CI uses `--no-tests=error`, so tests that silently do not run also fail. Independent checks back it up (section 2.1). | TCL1 |
 | gcov and gcovr | gcov from the GCC used; gcovr 8.6 | Measuring coverage | TI2 | A wrong report could hide untested code. | TD1 | A CI self-check runs gcovr on a small reference file with known coverage (for example two branches, one taken) and fails if the report differs. | TCL1 |
 | AddressSanitizer, UndefinedBehaviorSanitizer, libFuzzer (planned, V4 and V5) | From the compiler used | Detecting memory errors and undefined behaviour | TI2 | They could miss an error. | TD1 | They are extra detection on top of the unit tests, not the only one. | TCL1 |
 | clang-tidy and CodeQL, including the MISRA C++:2023 query pack (planned, V9) | Pinned releases | Static analysis | TI2 | They could miss a defect or a coding-standard violation. | TD1 | They are extra detection on top of the tests, reviews and the other checks, not the only one. Their versions are recorded when #146 is implemented. | TCL1 |
@@ -177,11 +177,9 @@ outcome.
 
 ## 5. Open items
 
-- Implement the two CI self-checks that the TD1 argument for GoogleTest and gcovr
-  relies on (a deliberately failing test that must fail the run; a gcovr report on a
-  reference file with known coverage): #142 and #143.
-- Add the Release test job (#130), so that the TD1 argument for the compilers also
-  covers the shipped configuration.
+- Implement the CI self-check that the TD1 argument for gcovr relies on (a gcovr
+  report on a reference file with known coverage): #143. The GoogleTest self-check is
+  in place (#142), and so is the Release test job (#130).
 - Add evidence that a finished release package has the right contents and build
   settings, and run the packaging script on pull requests (#130). Until then,
   `tools/package_release.py` does not reach TD1.
