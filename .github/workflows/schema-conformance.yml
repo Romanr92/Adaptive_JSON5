@@ -8,9 +8,15 @@ name: JSON Schema Draft-07 Test Suite
 
 on:
   pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # Weekly run catches runner and toolchain drift (ubuntu-latest, MSYS2 GCC) without PRs (#130).
+  schedule:
+    - cron: "23 3 * * 1"
 
 concurrency:
-  group: schema-conformance-${{ github.event.pull_request.number }}
+  group: schema-conformance-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:

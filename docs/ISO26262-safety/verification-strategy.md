@@ -90,9 +90,12 @@ For each release, the following is recorded with the release tag:
   Release), exception modes, and that the tests ran on host machines only, not on a
   target device.
 
-Evidence covers only the configurations that were actually tested. Today all test
-jobs build `Debug`, while the release packages are built as `Release`; #130 adds a
-`Release` test job so that the shipped configuration is also tested.
+Evidence covers only the configurations that were actually tested. The release
+packages are built as `Release`; since #130 the `unit-tests` workflow also runs the
+units in a `Release` build with the packaging flags, in both exception modes, so the
+shipped configuration is tested. Releases 0.2.0 and 0.2.1 predate that leg and have
+`Debug` evidence only. The configurations of each release are recorded in the
+[evidence scope table](../conformance.md#evidence-scope-per-release).
 
 ## 5. Out of scope
 

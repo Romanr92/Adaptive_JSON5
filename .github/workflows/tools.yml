@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
+name: tools
+
+# Repository tooling (#130, REPO-06): the Python units under tools/tests, including the
+# packaging and import regressions that configure, build and install real packages, and
+# a byte-for-byte regeneration of the checked-in tables from their pinned offline inputs.
+# A merge requirement (owner decision 2026-11-28).
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "23 3 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tools-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tools:
+    name: tool units and table regeneration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      # The packaging, import and parent-project units configure real CMake projects.
+      - name: Install GNU compiler and Ninja
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes g++ ninja-build
+      - name: Run tool units
+        run: python -m unittest discover -s tools/tests -p 'test_*.py' -v
+      - name: Regenerate the tables and compare byte for byte
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/regenerated"
+          mkdir -p "$out"
+          status=0
+          check() {
+            python -I "tools/$1.py" --output "$out/$(basename "$2")" > /dev/null
+            if cmp --silent "$out/$(basename "$2")" "$2"; then
+              echo "identical: $2"
+            else
+              echo "::error file=$2::regenerated output differs; run python tools/$1.py and commit the result"
+              diff -u "$2" "$out/$(basename "$2")" | head -40 || true
+              status=1
+            fi
+          }
+          check generate_unicode_tables core/includes/unicode/unicode_tables.hpp
+          check generate_schema_unicode_tables core/includes/schema/unicode_properties.hpp
+          check generate_power_of_five_table core/src/value/power_of_five_table.cpp
+          exit "$status"

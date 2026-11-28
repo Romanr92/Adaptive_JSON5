@@ -162,21 +162,30 @@ Embedded builds use a caller-owned CMake toolchain file and
 See [embedded requirements](../../docs/embedded.md). Embedded compiler/runtime and device-specific execution remain unverified until
 the consuming project supplies them. No particular SDK or vendor port is mandated.
 
-GitHub Actions runs these jobs only for pull requests; updating a pull request cancels
-its older in-progress runs:
+GitHub Actions runs these jobs for every pull request; updating a pull request cancels
+its older in-progress runs. The merge-check workflows (`unit-tests`, validation tests,
+`schema-conformance`, `formatting`, `tools`, `sanitizers`, `compiler-diversity`,
+`misra-cpp`, and `fuzz`) also run on every push to `main` and every Monday at 03:23 UTC,
+so runner and toolchain drift shows without pull requests (#130):
 
-- `unit-tests`: host GoogleTest on Ubuntu, exceptions OFF and ON, RTTI OFF.
+- `unit-tests`: host GoogleTest on Ubuntu, exceptions OFF and ON, RTTI OFF, in `Debug`
+  and in `Release` with the packaging flags of `tools/package_release.py`.
 - `GCC units`: the same units with GCC on Linux aarch64 and Windows MinGW.
 - Validation tests over the pinned fixtures, exceptions OFF and ON.
-- `formatting`: clang-format 23.1.6 from the official LLVM Linux release.
+- `schema-conformance`: the pinned JSON-Schema-Test-Suite (draft7), exceptions OFF and ON.
+- `formatting`: clang-format 23.1.6 from the official LLVM Linux release, and the SPDX
+  header check (`tools/check_spdx.py`).
+- `tools`: all Python units under `tools/tests` (packaging, import, parent-project probe,
+  analyzers) and a byte-for-byte regeneration of the three generated tables.
+- `sanitizers`, `fuzz`, `compiler-diversity` (GCC 13 and Clang 18) and `misra-cpp`
+  (CodeQL with MISRA C++:2023); see `AGENTS.md`.
 - `examples`: builds the example programs and checks their output. It is non-blocking.
 - `cli`: builds `adaptive_json5_examples` with the schema component and runs it on known
   example files (`ctest -L cli_smoke`), comparing exit codes and output with
   `cli/test/expected`. It is informative until the owner makes it required.
 
-`unit-tests`, `formatting` and both validation jobs are required by the branch protection
-on `main`, including for admins.
-No integration, fuzz, sanitizer, benchmark, coverage or static-analysis gate is added.
+The branch protection on `main` lists the required checks; `AGENTS.md` names the jobs that
+must pass before merging.
 
 ## Component switches and bottom toolbar
 

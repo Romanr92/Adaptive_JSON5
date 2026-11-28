@@ -8,12 +8,15 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Weekly run catches runner and toolchain drift (ubuntu-latest, MSYS2 GCC) without PRs (#130).
+  schedule:
+    - cron: "23 3 * * 1"
 
 permissions:
   contents: read
 
 concurrency:
-  group: compiler-diversity-${{ github.event.pull_request.number || github.ref }}
+  group: compiler-diversity-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:

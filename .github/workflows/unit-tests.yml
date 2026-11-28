@@ -4,10 +4,15 @@ name: unit-tests
 
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
+  # Weekly run catches runner and toolchain drift (ubuntu-latest, MSYS2 GCC) without PRs (#130).
+  schedule:
+    - cron: "23 3 * * 1"
 
 concurrency:
-  group: unit-tests-${{ github.event.pull_request.number || github.ref }}
+  group: unit-tests-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -55,6 +60,19 @@ jobs:
               -DADAPTIVE_JSON5_ENABLE_EXCEPTIONS="$mode" -DADAPTIVE_JSON5_ENABLE_RTTI=OFF
             cmake --build "build/schema-$mode" --config Debug --parallel "$(nproc)"
             ctest --test-dir "build/schema-$mode" --build-config Debug --parallel "$(nproc)" --output-on-failure --no-tests=error
+          done
+      # Release packages are built Release (tools/package_release.py); run the units with the
+      # same optimization flags, schema ON, in both exception modes (#130, FS-07).
+      - name: Build and run Release unit tests in both exception modes
+        run: |
+          for mode in OFF ON; do
+            cmake -S . -B "build/release-$mode" -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF \
+              -DADAPTIVE_JSON5_BUILD_LIBRARY=OFF -DADAPTIVE_JSON5_BUILD_TESTS=ON \
+              -DADAPTIVE_JSON5_BUILD_VALIDATION_TESTS=OFF -DADAPTIVE_JSON5_BUILD_SCHEMA=ON \
+              -DADAPTIVE_JSON5_ENABLE_EXCEPTIONS="$mode" -DADAPTIVE_JSON5_ENABLE_RTTI=OFF
+            cmake --build "build/release-$mode" --config Release --parallel "$(nproc)"
+            ctest --test-dir "build/release-$mode" --build-config Release --parallel "$(nproc)" --output-on-failure --no-tests=error
           done
 
   gcc-portability:
