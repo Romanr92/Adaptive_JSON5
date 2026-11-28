@@ -68,9 +68,15 @@ restriction, and never include `core/tests/` in production source lists.
   `adaptive_json5_examples` and runs it on known example files (`ctest -L cli_smoke`),
   comparing exit codes and output with `cli/test/expected`; it is not a merge requirement
   until the owner makes it one, and the `examples` workflow excludes its label.
+  By the owner's decision of 2026-11-28 (#130), the `tools` workflow is a merge requirement:
+  it runs all Python units under `tools/tests` (packaging, import, parent-project probe,
+  analyzers) and regenerates the three generated tables byte for byte. The `unit-tests`
+  workflow also runs a `Release` leg with the packaging flags. The merge-check workflows
+  also run on push to `main` and weekly.
 - Run applicable GoogleTest units with exceptions OFF and RTTI OFF. Pull requests
-  must pass all host unit-test jobs, validation-test jobs, the schema-conformance jobs,
-  formatting, the sanitizer and fuzz jobs, the Clang job and the static-analysis jobs
+  must pass all host unit-test jobs (Debug and Release), validation-test jobs, the
+  schema-conformance jobs, formatting, the `tools` job, the sanitizer and fuzz jobs, the
+  Clang job and the static-analysis jobs
   before merging into main, and the coverage job once it becomes blocking.
 - Preserve Apache-2.0 and the notices/immutable versions of incorporated material.
 - Keep requirement review, implementation, test existence and executed results

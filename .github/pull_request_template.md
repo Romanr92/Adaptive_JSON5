@@ -27,7 +27,8 @@ request, including documentation-only changes. AI agents must fill it in too.
 
 Required merge checks (see `AGENTS.md`); tick what you ran locally, CI runs all of them:
 
-- [ ] Host unit tests pass with exceptions OFF and ON, RTTI OFF (Linux x86-64, ARM64, MinGW).
+- [ ] Host unit tests pass with exceptions OFF and ON, RTTI OFF (Linux x86-64, ARM64, MinGW; Debug and Release).
+- [ ] Tool units and the byte-identical table regeneration pass (`tools` workflow).
 - [ ] Validation tests over the pinned third-party fixtures pass, exceptions OFF and ON.
 - [ ] Schema conformance (JSON-Schema-Test-Suite draft7) passes, exceptions OFF and ON.
 - [ ] Sanitizer (ASan + UBSan) and fuzz jobs pass.

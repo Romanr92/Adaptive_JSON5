@@ -213,6 +213,16 @@ Choose a short cache path if a Windows toolchain cannot handle long include path
 Call the helper once before defining consumers; it rejects an already defined target.
 The helper never acquires GoogleTest or changes parent flags.
 
+## Release checklist
+
+1. The version on `main` matches the release ([version rule](#version-rule)).
+2. All required checks, including the `Release` unit leg and the `tools` job, passed on
+   the release commit.
+3. Add a row for the release to the
+   [evidence scope table](conformance.md#evidence-scope-per-release): build types,
+   exception modes, hosts and compilers its CI runs covered, and what they did not.
+4. Create the tag and publish the release; the packages are built and attached below.
+
 ## Building and publishing
 
 Native example, with GCC, CMake 3.25+, Ninja and Python 3.9+:

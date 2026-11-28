@@ -243,6 +243,25 @@ implementation are unchanged.
 
 ## Executed results
 
+### Evidence scope per release
+
+Which build configurations the test evidence of each release covers (#130, FS-07).
+All evidence is host execution in CI: no release has run on an embedded target or
+under a cross toolchain, and RTTI is OFF in every run. Packages are built `Release`
+(see [release packages](release-packages.md)); a release whose tests ran only in
+`Debug` has no executed evidence for the optimized configuration it ships.
+
+| Release | Build types tested | Exception modes | Hosts and compilers | Not covered |
+| --- | --- | --- | --- | --- |
+| 0.2.0 | Debug only | OFF and ON | Linux x86-64 and aarch64 GCC 13.3.0; Windows MinGW GCC 16.2.0 | Release build, Clang, target execution |
+| 0.2.1 | Debug only | OFF and ON | Linux x86-64 and aarch64 GCC; Windows MinGW GCC; Clang 18 | Release build, target execution |
+
+Add a row for every release from the CI runs of its release commit (release checklist
+in [release packages](release-packages.md#release-checklist)). From the change that
+added it (#130), the `unit-tests` workflow also runs a `Release` leg with the packaging
+flags; releases after it list `Debug and Release` once that leg has run on the release
+commit.
+
 ### 0.2.0 release commit
 
 CI ran on the pull request head `03932f9`. It merged as `64510be`, and the two commits have
