@@ -592,3 +592,56 @@ schema node and instance value that passed) also live in `report_storage`; their
 is bounded by the evaluated frames and therefore by `max_work_steps`. The meta-schema
 check of `compile_schema()` parses and compiles the embedded Draft-07 meta-schema in
 `scratch_storage` (up to 1 MiB accounted) and releases it before returning.
+
+### Schema accounting and reuse
+
+| Storage | Holds | Released |
+| --- | --- | --- |
+| registry `accounted_storage` | Parsed schema documents (values, names, number spellings) | When the registry is destroyed; a failed `add()` keeps nothing and leaves the registry usable |
+| `compile_options::result_storage` | The compiled schema: nodes, resolved `$ref` graph, compiled patterns, copied constants | When the `compiled_schema` is destroyed; it does not refer to the registry or its input |
+| `compile_options::scratch_storage` | Compiler work lists and the meta-schema check | Before `compile_schema()` returns, on success and failure |
+| `validation_options::work_storage` | Frame stack, pre-pass and equality/regex scratch | Before `validate()` returns, on success and failure |
+| `validation_options::report_storage` | Diagnostics and annotations | When the `validation_report` is destroyed |
+
+A failed `compile_schema()` or `validate()` returns only an error: no partial compiled
+schema or report is published, and the registry, the compiled schema and the storage
+providers can be used again. An operational failure (`resource_limit`, `cancelled`,
+`allocation_failure`) is returned as an error even after an assertion has already
+failed in collect-all mode, so it is never confused with an invalid instance.
+Validations of one compiled schema may run concurrently when each uses its own
+work and report storage; registries and storage providers are not shared between
+threads. Schema code does not read the process locale, environment or clocks.
+
+### Depth of schemas
+
+A schema document is limited by the parser limits of its registry (`max_depth`
+512 by default), so registration rejects a deeper schema with `resource_limit`
+before compilation starts. The meta-schema check during `compile_schema()` runs
+without a depth limit of its own (`max_depth` is unlimited there); it is bounded by
+the depth of the parsed schema and by `max_compile_steps`, which also caps its
+references, branches, comparisons and regex work. A limit hit there is reported as
+`max_compile_steps`.
+
+Validation counts depth separately with `validation_budget::max_depth`. Each
+nested subschema and instance level uses frames, so a schema nested to the full
+parser depth compiles but needs a `max_depth` larger than the default 512 to be
+validated; with the default it returns `resource_limit` with `max_depth`, not a verdict.
+
+## CLI accounting (optional host tool)
+
+`adaptive_json5_examples` takes one `resource_limits` from its options; the
+`--max-input-bytes`, `--max-depth`, `--max-nodes`, `--max-members` and
+`--max-string-units` options replace the matching default (positive decimal
+counts only; 0, signs and overflowing values are usage errors, exit 2). The other
+fields keep their parser defaults, including `max_owned_bytes`.
+
+- `--max-input-bytes` bounds every instance and `--schema` file read, also the
+  files a run manifest names; the manifest itself has a fixed bound. Each read uses a buffer of exactly that size from the CLI storage;
+  a larger file exits 2 with "exceeds --max-input-bytes".
+- The parse limits apply to every parsed document; exceeding one exits 2 with an
+  "exceed(s) max_*" diagnostic. Equal to the limit is accepted.
+- With `--schema`, the registry accounts up to 64 MiB, and compilation, work and
+  report storage all use the CLI storage; schema budgets use their defaults.
+- `inspect` allocates its walk stack as `(max_depth + 2)` frames up front.
+- All storage is released before the command returns, also on allocation failure.
+

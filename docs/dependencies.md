@@ -47,6 +47,17 @@ registered schema (P054, J5-054).
 | Location | `core/src/schema/meta_schema.cpp`, byte-identical, marked `-text` in `.gitattributes` |
 | Distribution | Binary packages of the schema library must reproduce the BSD-3-Clause notice; the parser library does not contain it. |
 
+Transitive dependencies by component (J5-068):
+
+| Component | Links | Third-party content | Runtime requirements |
+| --- | --- | --- | --- |
+| `AdaptiveJSON5::parser` | C++17 standard library headers only | Unicode tables (Unicode License V3) | Caller storage; no OS services |
+| `AdaptiveJSON5::schema` | `AdaptiveJSON5::parser` | Draft-07 meta-schema (BSD-3-Clause), plus the parser's Unicode tables | Caller storage; no OS services; regex, IDN/UTS #46 and formats are in-tree |
+| `adaptive_json5_cli_core`, `adaptive_json5_examples` | `AdaptiveJSON5::parser`, and `AdaptiveJSON5::schema` when built | Those of the linked libraries | Hosted C library (`<cstdio>`), heap storage adapter |
+| Unit tests | Components under test, GoogleTest, `Threads::Threads` for concurrency units | GoogleTest (BSD-3-Clause), fixtures above | Host only, never shipped |
+
+No component uses a third-party regex, Unicode or allocation library.
+
 Before adding further Unicode data, grammar/schema fixtures, a regex engine or editor
 dependencies, record its source, immutable version, license, notices and any
 regeneration procedure. These future dependencies are not selected by this setup.
