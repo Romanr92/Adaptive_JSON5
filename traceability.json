@@ -5,19 +5,19 @@
   "configurations": {
     "g++-13-OFF": {
       "available": true,
-      "detail": "938 tests"
+      "detail": "980 tests"
     },
     "g++-13-ON": {
       "available": true,
-      "detail": "938 tests"
+      "detail": "980 tests"
     },
     "clang++-18-OFF": {
       "available": true,
-      "detail": "938 tests"
+      "detail": "980 tests"
     },
     "clang++-18-ON": {
       "available": true,
-      "detail": "938 tests"
+      "detail": "980 tests"
     }
   },
   "metrics": {
@@ -26,16 +26,16 @@
     "stale_links": 0,
     "unmapped_tests": 0,
     "implementation": {
+      "count": 81,
+      "percent": 80.1
+    },
+    "tests": {
       "count": 79,
       "percent": 78.2
     },
-    "tests": {
-      "count": 76,
-      "percent": 75.2
-    },
     "passing": {
-      "count": 75,
-      "percent": 74.2
+      "count": 78,
+      "percent": 77.2
     }
   },
   "requirements": [
@@ -8191,6 +8191,17 @@
             "clang++-18-OFF": "passed",
             "clang++-18-ON": "passed"
           }
+        },
+        {
+          "id": "P058_Inspect.ShowsValuesAndConversions",
+          "file": "cli/test/cli_run_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
         }
       ],
       "code_mapped": true,
@@ -12000,6 +12011,18 @@
           "symbols": [],
           "note": "Parser-only library build with optional unit tests; schema and tool targets are not implemented yet",
           "problems": []
+        },
+        {
+          "files": [
+            "cli/CMakeLists.txt",
+            "CMakeLists.txt"
+          ],
+          "symbols": [
+            "adaptive_json5_cli_core",
+            "adaptive_json5_examples"
+          ],
+          "note": "",
+          "problems": []
         }
       ],
       "tests": [],
@@ -14035,6 +14058,21 @@
           ],
           "note": "",
           "problems": []
+        },
+        {
+          "files": [
+            "core/includes/schema/unicode_property.hpp",
+            "core/src/schema/unicode_property.cpp",
+            "core/includes/schema/unicode_properties.hpp"
+          ],
+          "symbols": [
+            "general_category_mask",
+            "script_number",
+            "general_category_bit",
+            "script_of"
+          ],
+          "note": "",
+          "problems": []
         }
       ],
       "tests": [
@@ -14085,6 +14123,28 @@
         {
           "id": "P049_UnpairedUnits.FollowTheInstancePolicy",
           "file": "tests/schema/assertion_edge_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P187_UnicodeProperties.LookUpCodePoints",
+          "file": "core/tests/schema/unicode_idna_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P054_MetaSchemaDetails.PropertySetsAreChargedToCompileSteps",
+          "file": "tests/schema/meta_schema_tests.cpp",
           "problem": "",
           "results": {
             "g++-13-OFF": "passed",
@@ -14675,6 +14735,17 @@
         {
           "id": "P054_MetaSchemaDetails.ReportsTheOffendingValue",
           "file": "tests/schema/meta_schema_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P057_Diagnostics.LocateFailures",
+          "file": "cli/test/cli_diagnostics_tests.cpp",
           "problem": "",
           "results": {
             "g++-13-OFF": "passed",
@@ -15379,6 +15450,44 @@
           ],
           "note": "",
           "problems": []
+        },
+        {
+          "files": [
+            "core/includes/schema/idna.hpp",
+            "core/src/schema/idna.cpp"
+          ],
+          "symbols": [
+            "punycode_decode",
+            "is_a_label",
+            "has_ace_prefix",
+            "satisfies_bidi_rule",
+            "to_a_label"
+          ],
+          "note": "",
+          "problems": []
+        },
+        {
+          "files": [
+            "core/includes/schema/normalization.hpp",
+            "core/src/schema/normalization.cpp"
+          ],
+          "symbols": [
+            "is_nfc",
+            "normalize_nfc"
+          ],
+          "note": "",
+          "problems": []
+        },
+        {
+          "files": [
+            "core/includes/schema/uts46.hpp",
+            "core/src/schema/uts46.cpp"
+          ],
+          "symbols": [
+            "idn_to_ascii"
+          ],
+          "note": "",
+          "problems": []
         }
       ],
       "tests": [
@@ -15427,6 +15536,83 @@
           }
         },
         {
+          "id": "J5_069_FormatOptions.InternationalizedLimits",
+          "file": "tests/schema/format_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P187_Punycode.DecodesAndRejects",
+          "file": "core/tests/schema/unicode_idna_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P187_PunycodeEncode.EncodesCanonically",
+          "file": "core/tests/schema/unicode_idna_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P187_ALabels.FollowIdna2008",
+          "file": "core/tests/schema/unicode_idna_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P187_Nfc.MatchesUnicodeNormalization",
+          "file": "core/tests/schema/unicode_idna_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P187_NfcNormalize.ProducesNfc",
+          "file": "core/tests/schema/unicode_idna_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P187_BidiRule.FollowsRfc5893",
+          "file": "core/tests/schema/unicode_idna_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
           "id": "P055_Draft07Inventory.NoRequiredCaseIsSkipped",
           "file": "tests/validation/schema_conformance_tests.cpp",
           "problem": "",
@@ -15452,15 +15638,203 @@
       "applicable": true,
       "reason": "",
       "design": [],
-      "implementation": [],
-      "tests": [],
-      "code_mapped": false,
-      "test_mapped": false,
-      "tests_passing": false,
-      "gaps": [
-        "no code mapped",
-        "no tests mapped"
-      ]
+      "implementation": [
+        {
+          "files": [
+            "cli/includes/cli/cli_options.hpp",
+            "cli/src/cli_options.cpp",
+            "cli/includes/cli/cli_app.hpp",
+            "cli/src/cli_app.cpp",
+            "cli/includes/cli/cli_io.hpp",
+            "cli/src/host_io.cpp"
+          ],
+          "symbols": [
+            "parse_arguments",
+            "run_cli",
+            "input_source",
+            "output_sink",
+            "host_environment"
+          ],
+          "note": "",
+          "problems": []
+        },
+        {
+          "files": [
+            "cli/includes/cli/validate_command.hpp",
+            "cli/src/validate_command.cpp"
+          ],
+          "symbols": [
+            "run_validate",
+            "category_of"
+          ],
+          "note": "",
+          "problems": []
+        },
+        {
+          "files": [
+            "cli/includes/cli/inspect_command.hpp",
+            "cli/src/inspect_command.cpp",
+            "cli/includes/cli/run_command.hpp",
+            "cli/src/run_command.cpp"
+          ],
+          "symbols": [
+            "run_inspect",
+            "run_manifest",
+            "resolve_pointer"
+          ],
+          "note": "",
+          "problems": []
+        }
+      ],
+      "tests": [
+        {
+          "id": "P056_Arguments.ParsesEveryOption",
+          "file": "cli/test/cli_dispatch_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P056_Arguments.RejectsEveryMistake",
+          "file": "cli/test/cli_dispatch_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P056_Dispatch.ValidateMapsParseOutcomes",
+          "file": "cli/test/cli_dispatch_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P056_Dispatch.IoAndBudgetFailuresExitTwo",
+          "file": "cli/test/cli_dispatch_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P056_Dispatch.UsageHelpAndOutputFailures",
+          "file": "cli/test/cli_dispatch_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P056_Dispatch.SchemaFlagReportsUnavailable",
+          "file": "cli/test/cli_dispatch_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P057_Outcomes.MapResultsAndExitCodes",
+          "file": "cli/test/cli_diagnostics_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P058_Run.AppliesTheExitContract",
+          "file": "cli/test/cli_run_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P058_RunReport.ManifestFailuresAreOperational",
+          "file": "cli/test/cli_run_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P058_RunReport.WriteAndLimitFailuresAreOperational",
+          "file": "cli/test/cli_run_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P058_RunReport.AllocationSweep",
+          "file": "cli/test/cli_run_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P058_Inspect.FailuresAndAllocationSweep",
+          "file": "cli/test/cli_run_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P058_Pointers.ResolveRfc6901",
+          "file": "cli/test/cli_run_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        }
+      ],
+      "code_mapped": true,
+      "test_mapped": true,
+      "tests_passing": true,
+      "gaps": []
     },
     {
       "id": "J5-071",
@@ -15471,15 +15845,183 @@
       "applicable": true,
       "reason": "",
       "design": [],
-      "implementation": [],
-      "tests": [],
-      "code_mapped": false,
-      "test_mapped": false,
-      "tests_passing": false,
-      "gaps": [
-        "no code mapped",
-        "no tests mapped"
-      ]
+      "implementation": [
+        {
+          "files": [
+            "cli/includes/cli/report.hpp",
+            "cli/src/report.cpp",
+            "cli/src/validate_command.cpp"
+          ],
+          "symbols": [
+            "reporter",
+            "put_json_text",
+            "category_name",
+            "run_capabilities"
+          ],
+          "note": "",
+          "problems": []
+        }
+      ],
+      "tests": [
+        {
+          "id": "P056_Dispatch.UsageHelpAndOutputFailures",
+          "file": "cli/test/cli_dispatch_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P056_Dispatch.AllocationFailureSweep",
+          "file": "cli/test/cli_dispatch_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P057_Outcomes.MapResultsAndExitCodes",
+          "file": "cli/test/cli_diagnostics_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P057_Diagnostics.LocateFailures",
+          "file": "cli/test/cli_diagnostics_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P057_Diagnostics.WarningsHaveWarningSeverity",
+          "file": "cli/test/cli_diagnostics_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P057_Diagnostics.EscapesArbitraryText",
+          "file": "cli/test/cli_diagnostics_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P057_Diagnostics.CapabilitiesAreStrictJson",
+          "file": "cli/test/cli_diagnostics_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P057_Diagnostics.OutOfMemoryFallbackIsStrictJson",
+          "file": "cli/test/cli_diagnostics_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P058_Inspect.ShowsValuesAndConversions",
+          "file": "cli/test/cli_run_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P058_Inspect.EveryKindInBothFormats",
+          "file": "cli/test/cli_run_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P058_RunReport.WorstResultWinsAndJsonListsMismatches",
+          "file": "cli/test/cli_run_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P058_RunReport.JsonFailResult",
+          "file": "cli/test/cli_run_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P058_RunReport.SummarisesRequirements",
+          "file": "cli/test/cli_run_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P059_Version.CapabilitiesCarryTheVersions",
+          "file": "cli/test/cli_package_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        }
+      ],
+      "code_mapped": true,
+      "test_mapped": true,
+      "tests_passing": true,
+      "gaps": []
     },
     {
       "id": "J5-072",
@@ -16009,15 +16551,51 @@
           "symbols": [],
           "note": "Pinned dependency versions are documented; no public version or configuration information exists yet to unit-test",
           "problems": []
+        },
+        {
+          "files": [
+            "cli/cli_version.hpp.in",
+            "cli/src/validate_command.cpp",
+            "cli/CMakeLists.txt"
+          ],
+          "symbols": [
+            "c_tool_version",
+            "c_library_version",
+            "c_source_revision",
+            "run_version"
+          ],
+          "note": "",
+          "problems": []
         }
       ],
-      "tests": [],
+      "tests": [
+        {
+          "id": "P059_Version.ReportsToolLibraryAndBuildOptions",
+          "file": "cli/test/cli_package_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P059_Version.CapabilitiesCarryTheVersions",
+          "file": "cli/test/cli_package_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        }
+      ],
       "code_mapped": true,
-      "test_mapped": false,
-      "tests_passing": false,
-      "gaps": [
-        "no tests mapped"
-      ]
+      "test_mapped": true,
+      "tests_passing": true,
+      "gaps": []
     },
     {
       "id": "J5-094",
@@ -16044,12 +16622,47 @@
           ],
           "note": "",
           "problems": []
+        },
+        {
+          "files": [
+            "cli/src/run_command.cpp",
+            "examples/manifest.json"
+          ],
+          "symbols": [
+            "run_manifest",
+            "evaluate_check",
+            "summarise_requirements"
+          ],
+          "note": "",
+          "problems": []
         }
       ],
       "tests": [
         {
           "id": "P040/J5_094_DocumentTruncation.RejectsEveryProperPrefix",
           "file": "tests/api/grammar_evidence_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P058_Run.AppliesTheExitContract",
+          "file": "cli/test/cli_run_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "P058_RunReport.SummarisesRequirements",
+          "file": "cli/test/cli_run_tests.cpp",
           "problem": "",
           "results": {
             "g++-13-OFF": "passed",
