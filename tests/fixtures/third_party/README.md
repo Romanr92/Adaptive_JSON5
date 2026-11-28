@@ -34,11 +34,11 @@ JSON5 n_ cases remain clean-completion cases because many are valid JSON5.
   Required files are all run; optional files run when they need only advertised
   capabilities (the asserted `format` subset, bignum, ECMAScript and non-BMP regex,
   unknown keywords, `$id`). Skipped optional files: `content.json` (content assertion is
-  unsupported), `cross-draft.json` (needs 2019-09 processing), and the `format` files
-  `idn-email`, `idn-hostname`, `iri`, `iri-reference`, `uri-template` (not asserted).
+  unsupported) and `cross-draft.json` (needs 2019-09 processing). Every `format` file
+  runs, including `idn-email`, `idn-hostname`, `iri`, `iri-reference` and `uri-template`.
   `remotes/` (draft-07-compatible files) are registered offline under
   `http://localhost:1234/`, and the Draft-07 meta-schema under its own URI.
-  The hostname file runs all its cases, including the IDNA A-label group, and the control-escape and Unicode-property pattern cases run as ordinary tests (ADR 0006, issue #187). The inventory runs 927 required and 708 optional cases.
+  The hostname file runs all its cases, including the IDNA A-label group, and the control-escape and Unicode-property pattern cases run as ordinary tests (ADR 0006, issue #187). The inventory runs 927 required and 939 optional cases.
 
 ## Recorded deviations from upstream labels
 

@@ -20,7 +20,7 @@ No claim is made that any requirement is verified yet.
 | ID | Method | Why it matters for security | Status |
 | --- | --- | --- | --- |
 | V1, V2 | Unit tests and validation tests over third-party fixtures | Show the shared CSRs (CSR-01 to CSR-05) through their SSRs | In place |
-| V4 | Sanitizer runs: the tests rebuilt with AddressSanitizer and UndefinedBehaviorSanitizer, blocking every pull request | Detect memory corruption and undefined behaviour, the basis of T-01 | Planned (#132) |
+| V4 | Sanitizer runs: the tests rebuilt with AddressSanitizer and UndefinedBehaviorSanitizer plus libstdc++ bounds assertions (see the safety verification strategy, V4), blocking every pull request | Detect memory corruption and undefined behaviour, the basis of T-01 | Planned (#132) |
 | V5 | Fuzzing: a libFuzzer harness for a fixed time on every pull request, blocking on a crash, plus a longer weekly run | Finds input nobody thought of (T-01, T-03) | Planned (#132) |
 | V8 | A blocking second compiler (Clang) | Guards against a single faulty or compromised compiler (T-05) | Planned (#141) |
 

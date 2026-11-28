@@ -42,7 +42,9 @@ def main():
         stale.unlink()
     steps = []
     env = os.environ.copy()
-    env["ASAN_OPTIONS"] = "detect_leaks=1:alloc_dealloc_mismatch=1:halt_on_error=1:abort_on_error=1"
+    env["ASAN_OPTIONS"] = ("detect_leaks=1:alloc_dealloc_mismatch=1:halt_on_error=1:abort_on_error=1"
+                           ":detect_stack_use_after_return=1:strict_string_checks=1"
+                           ":check_initialization_order=1:strict_init_order=1")
     env["UBSAN_OPTIONS"] = "halt_on_error=1:print_stacktrace=1"
     started = time.time()
     status = 1
@@ -67,6 +69,33 @@ def main():
         print(log.read_text(encoding="utf-8", errors="replace")[-8000:], flush=True)
         if entry["returncode"] != 0:
             raise RuntimeError("Command failed: " + entry["command"])
+
+    def run_parallel(commands, timeout):
+        """Run commands at the same time, each with its own log; fail when any of them fails."""
+        running = []
+        for command in commands:
+            command = list(map(str, command))
+            log = report / ("step-%02d.log" % len(steps))
+            entry = {"command": shlex.join(command), "log": log.name, "returncode": None}
+            steps.append(entry)
+            print(entry["command"], flush=True)
+            output = log.open("w", encoding="utf-8")
+            process = subprocess.Popen(command, cwd=ROOT, env=env, stdout=output, stderr=subprocess.STDOUT)
+            running.append((entry, log, output, process))
+        deadline = time.time() + timeout
+        for entry, log, output, process in running:
+            try:
+                entry["returncode"] = process.wait(timeout=max(1.0, deadline - time.time()))
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+                entry["returncode"] = 124
+                output.write("\nRuntime-check command exceeded its outer time limit.\n")
+            output.close()
+            print(log.read_text(encoding="utf-8", errors="replace")[-8000:], flush=True)
+        failed = [entry["command"] for entry, _, _, _ in running if entry["returncode"] != 0]
+        if failed:
+            raise RuntimeError("Command failed: " + "; ".join(failed))
 
     try:
         metadata["revision"] = subprocess.check_output(
@@ -107,20 +136,22 @@ def main():
             if not manifest:
                 raise RuntimeError("No committed fixture seeds found")
             (report / "seed-manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-            # Keep an evolving corpus locally; CI starts from a clean checkout.
-            run([build / "tests" / "fuzz" / "adaptive_json5_fuzzer", corpus,
-                 "-max_total_time=" + str(args.seconds), "-timeout=10", "-rss_limit_mb=2048",
-                 "-max_len=16384", "-print_final_stats=1", "-seed=132",
-                 "-artifact_prefix=" + str(report / "artifacts") + os.sep], timeout=args.seconds + 120)
             # Schema component (ADR 0006): committed seeds; schema text, NUL, instance text.
             schema_corpus = build / "schema-corpus"
             schema_corpus.mkdir(exist_ok=True)
             for path in sorted((ROOT / "tests" / "fuzz" / "schema_seeds").glob("*.bin")):
                 (schema_corpus / path.name).write_bytes(path.read_bytes())
-            run([build / "tests" / "fuzz" / "adaptive_json5_schema_fuzzer", schema_corpus,
+            # Both targets fuzz at the same time, each for the full --seconds (separate processes and
+            # corpora). Keep an evolving corpus locally; CI starts from a clean checkout.
+            run_parallel([
+                [build / "tests" / "fuzz" / "adaptive_json5_fuzzer", corpus,
                  "-max_total_time=" + str(args.seconds), "-timeout=10", "-rss_limit_mb=2048",
                  "-max_len=16384", "-print_final_stats=1", "-seed=132",
-                 "-artifact_prefix=" + str(report / "schema-artifacts") + os.sep], timeout=args.seconds + 120)
+                 "-artifact_prefix=" + str(report / "artifacts") + os.sep],
+                [build / "tests" / "fuzz" / "adaptive_json5_schema_fuzzer", schema_corpus,
+                 "-max_total_time=" + str(args.seconds), "-timeout=10", "-rss_limit_mb=2048",
+                 "-max_len=16384", "-print_final_stats=1", "-seed=132",
+                 "-artifact_prefix=" + str(report / "schema-artifacts") + os.sep]], timeout=args.seconds + 120)
         status = 0
     except (OSError, RuntimeError, subprocess.SubprocessError) as error:
         metadata["error"] = str(error)

@@ -67,10 +67,16 @@ function(adaptive_json5_configure_target target)
         CXX_EXTENSIONS OFF CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
     target_compile_features(${target} PRIVATE cxx_std_17)
     if(ADAPTIVE_JSON5_ENABLE_SANITIZERS)
-        target_compile_options(${target} PRIVATE -fsanitize=address,undefined
+        # local-bounds (Clang only): out-of-bounds indexing of local arrays, beyond "undefined".
+        set(sanitizers "address,undefined$<$<CXX_COMPILER_ID:Clang>:,local-bounds>")
+        target_compile_options(${target} PRIVATE -fsanitize=${sanitizers}
             -fno-sanitize-recover=all -fno-omit-frame-pointer -g)
-        target_link_options(${target} PRIVATE -fsanitize=address,undefined
+        target_link_options(${target} PRIVATE -fsanitize=${sanitizers}
             -fno-sanitize-recover=all)
+        # libstdc++ checks on every target, GoogleTest included, so the annotations match:
+        # bounds-checked std::array/string_view/vector indexing (catches overruns inside one
+        # object, which ASan cannot see) and ASan annotations of unused std::vector capacity.
+        target_compile_definitions(${target} PRIVATE _GLIBCXX_ASSERTIONS _GLIBCXX_SANITIZE_VECTOR=1)
     endif()
     if(ADAPTIVE_JSON5_BUILD_FUZZER)
         target_compile_options(${target} PRIVATE -fsanitize=fuzzer-no-link)

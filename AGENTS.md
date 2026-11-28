@@ -58,18 +58,20 @@ restriction, and never include `core/tests/` in production source lists.
   Also user-approved (#127), the informative `complexity-report` workflow lists
   production functions above the complexity limits of
   `core/docs/design-coding-style.md`; it is not a merge requirement.
-  Also user-approved (#53, 2026-11-24), the informative `schema-conformance` workflow
-  runs the pinned official JSON-Schema-Test-Suite (draft7) against the optional schema
-  component on every pull request; it is not a merge requirement until the owner makes
-  it one, and the required validation-test job excludes its `schema_validation_tests` label.
+  Also user-approved (#53, 2026-11-24), the `schema-conformance` workflow runs the
+  pinned official JSON-Schema-Test-Suite (draft7) against the optional schema component
+  on every pull request; by the owner's decision of 2026-11-28 (#187) both of its jobs
+  (exceptions OFF and ON, the whole suite) are a merge requirement. The validation-test
+  job excludes its `schema_validation_tests` label, and its cases run in eight GoogleTest
+  shards (`adaptive_json5_add_sharded_unit`) instead of one process each.
   Also user-approved (#57, 2026-11-26), the informative `cli` workflow builds
   `adaptive_json5_examples` and runs it on known example files (`ctest -L cli_smoke`),
   comparing exit codes and output with `cli/test/expected`; it is not a merge requirement
   until the owner makes it one, and the `examples` workflow excludes its label.
 - Run applicable GoogleTest units with exceptions OFF and RTTI OFF. Pull requests
-  must pass all host unit-test jobs, validation-test jobs, formatting, the
-  sanitizer and fuzz jobs, the Clang job and the static-analysis jobs before merging
-  into main, and the coverage job once it becomes blocking.
+  must pass all host unit-test jobs, validation-test jobs, the schema-conformance jobs,
+  formatting, the sanitizer and fuzz jobs, the Clang job and the static-analysis jobs
+  before merging into main, and the coverage job once it becomes blocking.
 - Preserve Apache-2.0 and the notices/immutable versions of incorporated material.
 - Keep requirement review, implementation, test existence and executed results
   distinct. The initial build-setting units do not verify a parser or embedded runtime.
