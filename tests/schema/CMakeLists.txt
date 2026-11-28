@@ -48,3 +48,8 @@ adaptive_json5_add_unit(adaptive_json5_schema_logic_unit_tests schema_logic_unit
     format_tests.cpp
     meta_schema_tests.cpp)
 target_link_libraries(adaptive_json5_schema_logic_unit_tests PRIVATE AdaptiveJSON5::schema)
+
+# #69 cross-cutting units: noexcept, determinism, concurrency, reuse, fault injection and budgets.
+adaptive_json5_add_unit(adaptive_json5_schema_integration_unit_tests schema_integration_units
+    integration_tests.cpp)
+target_link_libraries(adaptive_json5_schema_integration_unit_tests PRIVATE AdaptiveJSON5::schema Threads::Threads)

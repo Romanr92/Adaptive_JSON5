@@ -2816,6 +2816,12 @@
       ],
       "tests": [
         {
+          "file": "tests/schema/integration_tests.cpp",
+          "names": [
+            "J5_098_SchemaFaultInjection.FailsEveryAllocationOfCompileAndValidate"
+          ]
+        },
+        {
           "file": "core/tests/common/checked_size_tests.cpp",
           "names": [
             "J5_046_CheckedSize/CheckedAddUnits.ReportsExactSumOrResourceLimit",
@@ -3075,6 +3081,13 @@
       ],
       "tests": [
         {
+          "file": "cli/test/cli_integration_tests.cpp",
+          "names": [
+            "Cases/J5_047_CliLimits.BelowEqualAbove",
+            "J5_047_CliLimits.InputBytesBoundsTheSchemaFile"
+          ]
+        },
+        {
           "file": "core/tests/memory/resource_guards_tests.cpp",
           "names": [
             "J5_047_Options.RetainsDefaultsAndIndependentOverrides",
@@ -3240,6 +3253,13 @@
       ],
       "tests": [
         {
+          "file": "tests/schema/integration_tests.cpp",
+          "names": [
+            "J5_048_SchemaTraversal.MetaSchemaCheckAtTheParserDepthBoundary",
+            "J5_048_SchemaTraversal.DepthBudgetBoundaryOnDeepInstances"
+          ]
+        },
+        {
           "file": "core/tests/memory/resource_guards_tests.cpp",
           "names": [
             "J5_047_Reservations.BoundsAndReleasesDepth",
@@ -3356,6 +3376,18 @@
         }
       ],
       "tests": [
+        {
+          "file": "tests/schema/integration_tests.cpp",
+          "names": [
+            "Cases/J5_065_SchemaBudgetBoundaries.BelowEqualAbove"
+          ]
+        },
+        {
+          "file": "cli/test/cli_integration_tests.cpp",
+          "names": [
+            "Cases/J5_047_CliLimits.BelowEqualAbove"
+          ]
+        },
         {
           "file": "core/tests/memory/resource_guards_tests.cpp",
           "names": [
@@ -3477,6 +3509,13 @@
         }
       ],
       "tests": [
+        {
+          "file": "tests/schema/integration_tests.cpp",
+          "names": [
+            "J5_051_SchemaReuse.RegistryIsReusableAfterSyntaxOomAndLimitFailures",
+            "J5_051_SchemaReuse.WorkStorageIsReusableAfterFailures"
+          ]
+        },
         {
           "file": "core/tests/common/checked_size_tests.cpp",
           "names": [
@@ -3687,6 +3726,12 @@
       ],
       "tests": [
         {
+          "file": "tests/schema/integration_tests.cpp",
+          "names": [
+            "J5_003_SchemaExceptionIndependence.FailuresAreErrorValuesInThisMode"
+          ]
+        },
+        {
           "file": "tests/api/build_configuration_tests.cpp",
           "names": [
             "J5_003_BuildConfiguration.AppliesSelectedExceptionMode"
@@ -3841,6 +3886,12 @@
       ],
       "tests": [
         {
+          "file": "tests/schema/integration_tests.cpp",
+          "names": [
+            "J5_098_SchemaFaultInjection.FailsEveryAllocationOfCompileAndValidate"
+          ]
+        },
+        {
           "file": "tests/api/result_tests.cpp",
           "names": [
             "J5_045_Result.ReportsAllocationFailureWithoutRichDiagnostics"
@@ -3877,6 +3928,13 @@
         }
       ],
       "tests": [
+        {
+          "file": "tests/schema/integration_tests.cpp",
+          "names": [
+            "J5_050_SchemaConcurrency.ConcurrentCompilesWithSeparateRegistries",
+            "J5_050_SchemaConcurrency.MixedSuccessFailureAndExhaustedContexts"
+          ]
+        },
         {
           "file": "tests/api/concurrency_tests.cpp",
           "names": [
@@ -3919,6 +3977,18 @@
         }
       ],
       "tests": [
+        {
+          "file": "tests/schema/integration_tests.cpp",
+          "names": [
+            "Cases/J5_052_SchemaDeterminism.SameVerdictUnderChangedLocaleAndEnvironment"
+          ]
+        },
+        {
+          "file": "cli/test/cli_integration_tests.cpp",
+          "names": [
+            "J5_052_CliDeterminism.InspectDoubleIgnoresTheProcessLocale"
+          ]
+        },
         {
           "file": "tests/value/numeric_locale_tests.cpp",
           "names": [
@@ -4565,6 +4635,12 @@
       ],
       "tests": [
         {
+          "file": "tests/schema/integration_tests.cpp",
+          "names": [
+            "J5_063_SchemaOutcomes.AssertionFailureThenOperationalFailureIsAnError"
+          ]
+        },
+        {
           "file": "tests/schema/schema_api_tests.cpp",
           "names": [
             "P043_SchemaError.PhaseTableMatchesTheOutcomeModel",
@@ -4700,6 +4776,12 @@
       ],
       "tests": [
         {
+          "file": "tests/schema/integration_tests.cpp",
+          "names": [
+            "Cases/J5_065_SchemaBudgetBoundaries.BelowEqualAbove"
+          ]
+        },
+        {
           "file": "core/tests/schema/schema_work_tests.cpp",
           "names": [
             "P043_SchemaWork.WorkStepCapIsInclusive",
@@ -4828,6 +4910,12 @@
         }
       ],
       "tests": [
+        {
+          "file": "tests/schema/integration_tests.cpp",
+          "names": [
+            "J5_050_SchemaConcurrency.MixedSuccessFailureAndExhaustedContexts"
+          ]
+        },
         {
           "file": "tests/schema/schema_registry_tests.cpp",
           "names": [
@@ -5429,6 +5517,12 @@
         }
       ],
       "tests": [
+        {
+          "file": "tests/schema/integration_tests.cpp",
+          "names": [
+            "J5_098_SchemaFaultInjection.FailsEveryAllocationOfCompileAndValidate"
+          ]
+        },
         {
           "file": "tests/api/grammar_evidence_tests.cpp",
           "names": [
