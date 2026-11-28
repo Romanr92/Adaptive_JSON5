@@ -138,7 +138,7 @@ include(FetchContent)
 set(ADAPTIVE_JSON5_BUILD_HOSTED ON CACHE BOOL "" FORCE)
 FetchContent_Declare(AdaptiveJSON5
     GIT_REPOSITORY https://github.com/Romanr92/Adaptive_JSON5.git
-    GIT_TAG 0.2.0)
+    GIT_TAG 0.2.1)
 FetchContent_MakeAvailable(AdaptiveJSON5)
 
 add_executable(hello main.cpp)
@@ -190,7 +190,18 @@ cmake --build build
 It prints `port: 8080`. If CMake cannot find a compiler or build tool on Windows, add
 `-G Ninja` to the first command (for example with MinGW GCC and Ninja installed).
 
-`GIT_TAG` pins the `0.2.0` release. Use a later release tag to update.
+`GIT_TAG` pins the `0.2.1` release. Use a later release tag to update.
+
+**Which documentation matches which version.** The documentation on `main` describes
+`main`, which is also the latest release, `0.2.1`. For an older release, read the
+documentation at its tag. Until 1.0, every release may change the public API, so CMake
+accepts only the exact version you request. Code written for `0.2.0` must be updated
+for `0.2.1`:
+
+- `error` has accessors (`code()`, `byte_offset()`, …) instead of public fields;
+- `export_utf8` takes `std::byte*` instead of `unsigned char*`;
+- new are `as_float`, the scratch overloads, `value_view::find_member`, `limit_reason()`,
+  `access_reason()` and `error_code::internal_error`.
 
 - Every call returns a `result`: check `has_value()` before `value_if()`. Errors are
   values, never exceptions.
@@ -237,7 +248,7 @@ In `CMakeLists.txt`, replace the `include(FetchContent)` block, through
 `FetchContent_MakeAvailable`, with:
 
 ```cmake
-find_package(AdaptiveJSON5 0.2 CONFIG REQUIRED)
+find_package(AdaptiveJSON5 0.2.1 CONFIG REQUIRED)
 ```
 
 Then configure with the absolute path of that `install` folder:
@@ -386,9 +397,9 @@ even when the option is OFF; it is installed only when the option is ON.
 memory up front, and whenever no reliable heap exists. Turn it ON for desktop and
 server tools that prefer one call without managing a buffer.
 
-Use `find_package(AdaptiveJSON5 0.2 CONFIG REQUIRED)` with the installation prefix
-in `CMAKE_PREFIX_PATH`. The current version identifies the development package,
-not a supported parser release.
+Use `find_package(AdaptiveJSON5 0.2.1 CONFIG REQUIRED)` with the installation prefix
+in `CMAKE_PREFIX_PATH`. Before 1.0 the package accepts only its exact version, so
+`0.2` or `0.2.0` does not find a `0.2.1` installation.
 
 ## Documentation
 

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(AdaptiveJSON5 VERSION 0.2.0 LANGUAGES CXX)
+project(AdaptiveJSON5 VERSION 0.2.1 LANGUAGES CXX)
 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
@@ -166,7 +166,8 @@ if(ADAPTIVE_JSON5_BUILD_LIBRARY)
         INSTALL_DESTINATION ${adaptive_json5_package_dir})
     write_basic_package_version_file(
         ${CMAKE_CURRENT_BINARY_DIR}/AdaptiveJSON5ConfigVersion.cmake
-        VERSION ${PROJECT_VERSION} COMPATIBILITY SameMinorVersion)
+        # Before 1.0 every release may break the API (#159): consumers name the exact version.
+        VERSION ${PROJECT_VERSION} COMPATIBILITY ExactVersion)
     install(TARGETS adaptive_json5_build_options adaptive_json5_parser EXPORT
         AdaptiveJSON5Targets
         ARCHIVE DESTINATION ${ADAPTIVE_JSON5_INSTALL_ARCHIVEDIR})
