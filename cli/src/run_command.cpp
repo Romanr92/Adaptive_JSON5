@@ -231,6 +231,13 @@ namespace adaptive_json5::cli
       error
     };
 
+    enum class case_error_reason : std::uint8_t
+    {
+      none,
+      instance_input_too_large,
+      schema_input_too_large
+    };
+
     /**
      * @brief Everything one case run needs.
      * @par Requirements
@@ -249,6 +256,7 @@ namespace adaptive_json5::cli
         std::string_view base; // Manifest directory with a trailing separator, or empty.
         std::string_view id;
         std::size_t mismatches{};
+        case_error_reason error_reason = case_error_reason::none;
     };
 
     /**
@@ -726,6 +734,7 @@ namespace adaptive_json5::cli
         std::int32_t exit = exit_failure;
         bool unsupported{};
         bool operational{};
+        case_error_reason error_reason = case_error_reason::none;
     };
 
 #if defined(ADAPTIVE_JSON5_CLI_HAS_SCHEMA)
@@ -747,8 +756,13 @@ namespace adaptive_json5::cli
         seen.operational = true;
         return seen;
       }
-      if (read_input(context.host, schema_path, schema_text.data(), schema_text.size(), size) != io_status::ok)
+      const io_status read_status = read_input(context.host, schema_path, schema_text.data(), schema_text.size(), size);
+      if (read_status != io_status::ok)
       {
+        if (read_status == io_status::too_large)
+        {
+          seen.error_reason = case_error_reason::schema_input_too_large;
+        }
         seen.operational = true;
         return seen;
       }
@@ -918,8 +932,13 @@ namespace adaptive_json5::cli
       {
         return case_result::error;
       }
-      if (read_input(context.host, input_path, bytes.data(), bytes.size(), size) != io_status::ok)
+      const io_status read = read_input(context.host, input_path, bytes.data(), bytes.size(), size);
+      if (read != io_status::ok)
       {
+        if (read == io_status::too_large)
+        {
+          context.error_reason = case_error_reason::instance_input_too_large;
+        }
         return case_result::error;
       }
       const parse_options parse = case_options(context, item, syntax_name.view());
@@ -944,6 +963,7 @@ namespace adaptive_json5::cli
 #endif
       if (seen.operational)
       {
+        context.error_reason = seen.error_reason;
         return case_result::error;
       }
       compare(context, *expect.value_if(), seen, parsed, text, parse.syntax);
@@ -1133,6 +1153,7 @@ namespace adaptive_json5::cli
       const short_text id = text_of(item, "id");
       context.id = id.view();
       context.mismatches = 0U;
+      context.error_reason = case_error_reason::none;
       if (context.json)
       {
         context.out.put((index == 0U) ? "{\"id\": " : ", {\"id\": ");
@@ -1140,19 +1161,43 @@ namespace adaptive_json5::cli
         context.out.put(", \"mismatches\": [");
       }
       const case_result result = evaluate_case(context, item);
+      std::string_view error_detail{};
+      if (context.error_reason == case_error_reason::instance_input_too_large)
+      {
+        error_detail = describe_io(io_status::too_large);
+      }
+      else if (context.error_reason == case_error_reason::schema_input_too_large)
+      {
+        error_detail = "schema input exceeds --max-input-bytes";
+      }
+      else
+      {
+        /* Do nothing */
+      }
       constexpr std::array<std::string_view, 4> c_names{{"pass", "fail", "unsupported", "error"}};
       const std::string_view name = c_names[static_cast<std::size_t>(result)];
       if (context.json)
       {
         context.out.put("], \"result\": \"");
         context.out.put(name);
-        context.out.put("\"}");
+        context.out.put("\"");
+        if (!error_detail.empty())
+        {
+          context.out.put(", \"error\":");
+          put_json_text(context.out, error_detail);
+        }
+        context.out.put("}");
       }
       else
       {
         constexpr std::array<std::string_view, 4> c_labels{{"PASS ", "FAIL ", "UNSUPPORTED ", "ERROR "}};
         context.out.put(c_labels[static_cast<std::size_t>(result)]);
         context.out.put(id.view());
+        if (!error_detail.empty())
+        {
+          context.out.put(": ");
+          context.out.put(error_detail);
+        }
         context.out.put("\n");
       }
       return result;

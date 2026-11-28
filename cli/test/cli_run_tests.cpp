@@ -651,4 +651,30 @@ namespace
       ASSERT_LT(fail_on, 2000U);
     }
   }
+  /* ==================================== Test_J5_047 ===================================== */
+  /*
+   * Arrange: A manifest referencing a valid three-byte JSON document.
+   * Act: Run with input limits below, at and above the document size.
+   * Expect: An operational error below the boundary and a passing case at and above it.
+   */
+  TEST(J5_047_CliLimits, RunManifestBoundsCaseInput)
+  {
+    /* Arrange */
+    fake_host host;
+    host.files["dir/in.json"] = "[1]";
+    host.files["dir/m.json"] = one_case("in.json", "json", R"({"parse": "success", "exit": 0})");
+
+    /* Act */
+    const int below = host.run({"run", "--manifest", "dir/m.json", "--max-input-bytes", "2"});
+    const std::string below_output = host.out;
+    const int equal = host.run({"run", "--manifest", "dir/m.json", "--max-input-bytes", "3"});
+    const int above = host.run({"run", "--manifest", "dir/m.json", "--max-input-bytes", "4"});
+
+    /* Expect */
+    EXPECT_EQ(below, 2) << below_output;
+    EXPECT_NE(below_output.find("ERROR c"), std::string::npos) << below_output;
+    EXPECT_EQ(equal, 0);
+    EXPECT_EQ(above, 0);
+  }
+  /* ================================== End Test_J5_047 =================================== */
 } // namespace

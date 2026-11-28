@@ -636,8 +636,10 @@ counts only; 0, signs and overflowing values are usage errors, exit 2). The othe
 fields keep their parser defaults, including `max_owned_bytes`.
 
 - `--max-input-bytes` bounds every instance and `--schema` file read, also the
-  files a run manifest names; the manifest itself has a fixed bound. Each read uses a buffer of exactly that size from the CLI storage;
-  a larger file exits 2 with "exceeds --max-input-bytes".
+  files a run manifest names. The manifest itself has a fixed bound. Each read
+  uses a buffer of the applicable size from the CLI storage. An oversized instance
+  or schema exits 2. Direct commands report "exceeds --max-input-bytes", and
+  `run` reports a case-level `ERROR` for oversized files named in the manifest.
 - The parse limits apply to every parsed document; exceeding one exits 2 with an
   "exceed(s) max_*" diagnostic. Equal to the limit is accepted.
 - With `--schema`, the registry accounts up to 64 MiB, and compilation, work and

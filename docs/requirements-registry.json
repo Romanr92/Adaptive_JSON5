@@ -3088,6 +3088,10 @@
           ]
         },
         {
+          "file": "cli/test/cli_run_tests.cpp",
+          "names": ["J5_047_CliLimits.RunManifestBoundsCaseInput"]
+        },
+        {
           "file": "core/tests/memory/resource_guards_tests.cpp",
           "names": [
             "J5_047_Options.RetainsDefaultsAndIndependentOverrides",
