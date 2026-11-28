@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
+name: gtest-self-check
+
+# GoogleTest self-check (#142, tool confidence TD1): builds tests/self_check, whose two
+# deliberate cases must be reported as failed, and fails if GoogleTest or the CTest
+# wiring ever reports them as passed or does not run them. See tools/gtest_self_check.py.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # Weekly run catches runner and toolchain drift without PRs (#130).
+  schedule:
+    - cron: "23 3 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gtest-self-check-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gtest-self-check:
+    name: GoogleTest self-check (exceptions ${{ matrix.exceptions }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        exceptions: ['OFF', 'ON']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Install GNU compiler and Ninja
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes g++-13 ninja-build
+      - name: Run the GoogleTest self-check (deliberate failures must be reported)
+        run: >-
+          python3 tools/gtest_self_check.py --generator Ninja --compiler g++-13
+          --exceptions ${{ matrix.exceptions }} --build-dir build/gtest-self-check-${{ matrix.exceptions }}
