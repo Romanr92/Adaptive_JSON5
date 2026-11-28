@@ -169,7 +169,8 @@ its older in-progress runs. The merge-check workflows (`unit-tests`, validation 
 so runner and toolchain drift shows without pull requests (#130):
 
 - `unit-tests`: host GoogleTest on Ubuntu, exceptions OFF and ON, RTTI OFF, in `Debug`
-  and in `Release` with the packaging flags of `tools/package_release.py`.
+  in `Release` with the packaging flags of `tools/package_release.py`, and with
+  `ADAPTIVE_JSON5_EISEL_LEMIRE=OFF` (the scratch-based decimal conversion, ADR 0005).
 - `GCC units`: the same units with GCC on Linux aarch64 and Windows MinGW.
 - Validation tests over the pinned fixtures, exceptions OFF and ON.
 - `schema-conformance`: the pinned JSON-Schema-Test-Suite (draft7), exceptions OFF and ON.

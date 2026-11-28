@@ -5,7 +5,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import gzip
-import importlib.util
+import importlib.metadata
 import json
 import os
 import re
@@ -19,6 +19,9 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build" / "coverage"
+# The coverage evidence names this gcovr release (tool-confidence.md, verification
+# strategy V6/V7); another version could merge or count branches differently (#158).
+GCOVR_VERSION = "8.6"
 SOURCE_FILTER = (
     r"^(?:includes/|core/(?:includes|src)/|cli/(?:includes|src)/)"
     r".*(?i:\.(?:c|cc|cp|cpp|cxx|c\+\+|h|hh|hp|hpp|hxx|h\+\+|inl|inc|ipp|tpp|tcc|txx|ixx|cppm|cxxm|ccm|c\+\+m))$"
@@ -101,6 +104,22 @@ def check_thresholds(summary_path, minimum):
     return 2 if failed else 0
 
 
+def gcovr_version_problem(installed_version=importlib.metadata.version):
+    """Return why the installed gcovr is unusable, or None when it is the pinned release.
+
+    installed_version maps a distribution name to its version and raises
+    importlib.metadata.PackageNotFoundError when it is not installed.
+    """
+    install = f"install with: python -m pip install gcovr=={GCOVR_VERSION}"
+    try:
+        found = installed_version("gcovr")
+    except importlib.metadata.PackageNotFoundError:
+        return f"gcovr is missing; {install}"
+    if found != GCOVR_VERSION:
+        return f"gcovr {found} is installed, but the coverage evidence requires gcovr {GCOVR_VERSION}; {install}"
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compiler", default="g++", help="GCC C++ compiler (default: g++)")
@@ -114,8 +133,9 @@ def main():
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("--jobs must be positive")
-    if importlib.util.find_spec("gcovr") is None:
-        parser.error("gcovr is missing; install with: python -m pip install gcovr==8.6")
+    problem = gcovr_version_problem()
+    if problem:
+        parser.error(problem)
 
     compiler = shutil.which(args.compiler)
     if not compiler:

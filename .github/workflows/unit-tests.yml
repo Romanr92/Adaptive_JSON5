@@ -74,6 +74,19 @@ jobs:
             cmake --build "build/release-$mode" --config Release --parallel "$(nproc)"
             ctest --test-dir "build/release-$mode" --build-config Release --parallel "$(nproc)" --output-on-failure --no-tests=error
           done
+      # ADAPTIVE_JSON5_EISEL_LEMIRE=OFF selects the scratch-based decimal conversion (ADR 0005);
+      # the default builds above all use ON, so run every unit with it OFF too (#158, R2-FS-05).
+      - name: Build and run Eisel-Lemire-OFF unit tests in both exception modes
+        run: |
+          for mode in OFF ON; do
+            cmake -S . -B "build/eisel-lemire-off-$mode" -DCMAKE_BUILD_TYPE=Debug \
+              -DADAPTIVE_JSON5_BUILD_LIBRARY=OFF -DADAPTIVE_JSON5_BUILD_TESTS=ON \
+              -DADAPTIVE_JSON5_BUILD_VALIDATION_TESTS=OFF -DADAPTIVE_JSON5_BUILD_SCHEMA=ON \
+              -DADAPTIVE_JSON5_EISEL_LEMIRE=OFF \
+              -DADAPTIVE_JSON5_ENABLE_EXCEPTIONS="$mode" -DADAPTIVE_JSON5_ENABLE_RTTI=OFF
+            cmake --build "build/eisel-lemire-off-$mode" --config Debug --parallel "$(nproc)"
+            ctest --test-dir "build/eisel-lemire-off-$mode" --build-config Debug --parallel "$(nproc)" --output-on-failure --no-tests=error
+          done
 
   gcc-portability:
     name: GCC units (${{ matrix.profile }})
