@@ -42,7 +42,8 @@ jobs:
       - name: Run sanitizers and generate HTML report
         env:
           ASAN_SYMBOLIZER_PATH: /usr/bin/llvm-symbolizer-18
-        run: python3 tools/runtime_checks.py sanitizers --exceptions ${{ matrix.exceptions }} --jobs 2
+        # ubuntu-24.04 runners have 4 vCPUs; each test is its own process, so 4 workers keep the run well inside the time limits.
+        run: python3 tools/runtime_checks.py sanitizers --exceptions ${{ matrix.exceptions }} --jobs 4
       - name: Upload sanitizers report and evidence
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
