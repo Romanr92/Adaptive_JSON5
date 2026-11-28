@@ -16796,6 +16796,15 @@
         },
         {
           "files": [
+            "CMakeLists.txt",
+            "docs/release-packages.md"
+          ],
+          "symbols": [],
+          "note": "Package version 0.2.1 with ExactVersion compatibility before 1.0 and the version bump rule (#159); checked by the local packaging regression tools/tests/test_import_release.py, not a GoogleTest unit",
+          "problems": []
+        },
+        {
+          "files": [
             "cli/cli_version.hpp.in",
             "cli/src/validate_command.cpp",
             "cli/CMakeLists.txt"
