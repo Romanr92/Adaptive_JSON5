@@ -1,0 +1,5 @@
+{
+  "include": ["tools"],
+  "exclude": ["tools/gtest", "tools/unicode-data", "**/__pycache__", "build", ".cache", ".git"],
+  "pythonVersion": "3.12"
+}
