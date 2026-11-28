@@ -62,8 +62,8 @@ restriction, and never include `core/tests/` in production source lists.
   pinned official JSON-Schema-Test-Suite (draft7) against the optional schema component
   on every pull request; by the owner's decision of 2026-11-28 (#187) both of its jobs
   (exceptions OFF and ON, the whole suite) are a merge requirement. The validation-test
-  job excludes its `schema_validation_tests` label, and the sanitizer run executes the
-  suite in one process.
+  job excludes its `schema_validation_tests` label, and its cases run in eight GoogleTest
+  shards (`adaptive_json5_add_sharded_unit`) instead of one process each.
   Also user-approved (#57, 2026-11-26), the informative `cli` workflow builds
   `adaptive_json5_examples` and runs it on known example files (`ctest -L cli_smoke`),
   comparing exit codes and output with `cli/test/expected`; it is not a merge requirement
