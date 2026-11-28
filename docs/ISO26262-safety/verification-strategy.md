@@ -73,8 +73,10 @@ The tools split the work like this:
 - **GoogleTest only runs the tests.** It does not measure coverage.
 - **The compiler measures.** Building with `--coverage` makes GCC add counters to the
   compiled code. Running the tests fills the counters, and **gcov** reads them.
-- **gcovr** (version 8.6, pinned in `tools/coverage.py`) collects the gcov data and
-  produces the line, branch and condition reports.
+- **gcovr** (version 8.6) collects the gcov data and produces the line, branch and
+  condition reports. `tools/coverage.py` checks the installed version and stops with
+  an error on any other release; the coverage workflow installs exactly that version
+  (#158, checked by `tools/tests/test_coverage.py`).
 - **MC/DC** comes from the same chain. GCC 14 added the option `-fcondition-coverage`,
   which records masking MC/DC, and gcovr reports it as condition coverage. The
   current CI uses GCC 13, so the coverage job needs GCC 14 or later. The unit tests
