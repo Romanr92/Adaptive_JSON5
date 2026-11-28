@@ -25,6 +25,7 @@
 #include "cli/validate_command.hpp"
 
 #include <array>
+#include <charconv>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -32,6 +33,7 @@
 #include <limits>
 #include <optional>
 #include <string_view>
+#include <system_error>
 #include <type_traits>
 
 namespace adaptive_json5::cli
@@ -163,12 +165,11 @@ namespace adaptive_json5::cli
     void put_double(text_writer& out, double value) noexcept
     {
       std::array<char, 40> text{};
-      // MISRA rule: RULE-30-0-1 cpp/misra/cstdio-functions-shall-not-be-used
-      // MISRA justification: The optional host adapter uses standard C streams for byte-oriented I/O. Finite doubles
-      // use bounded snprintf formatting with the return length checked.
-      // codeql::misra_deviation_next_line(DEV-207.5)
-      const std::int32_t written = std::snprintf(text.data(), text.size(), "%.17g", value);
-      out.put(std::string_view{text.data(), (written > 0) ? static_cast<std::size_t>(written) : 0U});
+      const std::to_chars_result written =
+        std::to_chars(text.data(), text.data() + text.size(), value, std::chars_format::general, 17);
+      const std::size_t size = (written.ec == std::errc{}) ? static_cast<std::size_t>(written.ptr - text.data()) : 0U;
+
+      out.put(std::string_view{text.data(), size});
     }
 
     /**
