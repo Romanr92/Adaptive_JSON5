@@ -5413,6 +5413,10 @@
           "note": "Pinned dependency versions are documented; no public version or configuration information exists yet to unit-test"
         },
         {
+          "files": ["CMakeLists.txt", "docs/release-packages.md"],
+          "note": "Package version 0.2.1 with ExactVersion compatibility before 1.0 and the version bump rule (#159); checked by the local packaging regression tools/tests/test_import_release.py, not a GoogleTest unit"
+        },
+        {
           "files": ["cli/cli_version.hpp.in", "cli/src/validate_command.cpp", "cli/CMakeLists.txt"],
           "symbols": ["c_tool_version", "c_library_version", "c_source_revision", "run_version"]
         }

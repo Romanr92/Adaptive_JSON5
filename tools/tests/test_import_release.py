@@ -264,14 +264,14 @@ class InstalledPackageTests(unittest.TestCase):
                        capture_output=True)
         return prefix
 
-    def find(self, prefix, name, find_arguments):
-        """Configure a consumer calling find_package with the given arguments."""
+    def find(self, prefix, name, find_arguments, version=f"{PROJECT_VERSION} EXACT"):
+        """Configure a consumer calling find_package with the given version and arguments."""
         consumer = self.work / f"consumer-{name}"
         consumer.mkdir()
         (consumer / "CMakeLists.txt").write_text(
             "cmake_minimum_required(VERSION 3.25)\n"
             "project(consumer LANGUAGES CXX)\n"
-            f"find_package(AdaptiveJSON5 {PROJECT_VERSION} EXACT CONFIG {find_arguments})\n"
+            f"find_package(AdaptiveJSON5 {version} CONFIG {find_arguments})\n"
             'message(STATUS "FOUND=[${AdaptiveJSON5_FOUND}] HOSTED=[${AdaptiveJSON5_hosted_FOUND}] '
             'RELEASE_TAG=[${AdaptiveJSON5_RELEASE_TAG}]")\n'
             "if(AdaptiveJSON5_hosted_FOUND AND NOT TARGET AdaptiveJSON5::hosted)\n"
@@ -330,6 +330,24 @@ class InstalledPackageTests(unittest.TestCase):
         self.assertFalse(succeeded, output)
         self.assertIn("is a source build, not a release package", output)
         self.assertNotIn("package profile differs", output)
+
+    def test_only_the_exact_version_is_compatible(self):
+        # Before 1.0 the package uses ExactVersion (#159): a build of main must not satisfy a
+        # request for an earlier release or for the major.minor prefix alone.
+        major, minor, patch = (int(part) for part in PROJECT_VERSION.split("."))
+        rejected = [f"{major}.{minor}"]
+        if patch > 0:
+            rejected.append(f"{major}.{minor}.{patch - 1}")
+        rejected.append(f"{major}.{minor}.{patch + 1}")
+        for requested in rejected:
+            with self.subTest(requested=requested):
+                succeeded, output = self.find(self.without_hosted, f"reject-{requested}",
+                                              "REQUIRED COMPONENTS parser", version=requested)
+                self.assertFalse(succeeded, output)
+        succeeded, output = self.find(self.without_hosted, "accept-exact",
+                                      "REQUIRED COMPONENTS parser", version=PROJECT_VERSION)
+        self.assertTrue(succeeded, output)
+        self.assertIn("FOUND=[1]", output)
 
     def test_missing_hosted_is_reported_when_optional(self):
         succeeded, output = self.find(self.without_hosted, "optional",
