@@ -3980,12 +3980,14 @@
         {
           "file": "tests/schema/integration_tests.cpp",
           "names": [
+            "Cases/J5_052_SchemaDeterminism.SameVerdictInTheCLocale",
             "Cases/J5_052_SchemaDeterminism.SameVerdictUnderChangedLocaleAndEnvironment"
           ]
         },
         {
           "file": "cli/test/cli_integration_tests.cpp",
           "names": [
+            "J5_052_CliDeterminism.InspectDoubleInTheCLocale",
             "J5_052_CliDeterminism.InspectDoubleIgnoresTheProcessLocale"
           ]
         },

@@ -28,7 +28,6 @@
 #include <charconv>
 #include <cstddef>
 #include <cstdint>
-#include <cstdio>
 #include <cstring>
 #include <limits>
 #include <optional>
@@ -156,10 +155,12 @@ namespace adaptive_json5::cli
     }
 
     /**
-     * @brief Write a finite double as a round-trip decimal (%.17g).
+     * @brief Write a finite double with 17 significant digits, independent of the process locale.
      * @par Requirements
-     * P058; J5-071; ADR 0009 D2.
-     * @note to_double reports non-finite values as a non_finite failure, so value is finite.
+     * P058; J5-052; J5-071; ADR 0009 D2.
+     * @note Uses std::to_chars (chars_format::general, precision 17), the same text as %.17g
+     * in the C locale. to_double reports non-finite values as a non_finite failure, so value
+     * is finite.
      * @par ID SWU-CLI-066
      */
     void put_double(text_writer& out, double value) noexcept

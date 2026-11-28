@@ -81,6 +81,33 @@ namespace
   };
 
   /*
+   * Arrange: A JSON5 file with the decimal 1.5, in the default C locale.
+   * Act: Run inspect in text and JSON format.
+   * Expect: The double conversion is written as 1.5 (J5-052, J5-071); this case never
+   *         skips, so it also runs where no decimal-comma locale is installed.
+   */
+  TEST(J5_052_CliDeterminism, InspectDoubleInTheCLocale)
+  {
+    /* Arrange */
+    fake_host host;
+    host.files["n.json5"] = "[1.5]";
+
+    /* Act */
+    const int text_exit = host.run({"inspect", "--syntax", "json5", "n.json5"});
+    const std::string text = host.out;
+    host.out.clear();
+    const int json_exit = host.run({"inspect", "--diagnostics", "json", "--syntax", "json5", "n.json5"});
+    const std::string json = host.out;
+
+    /* Expect */
+    EXPECT_EQ(text_exit, 0);
+    EXPECT_EQ(json_exit, 0);
+    EXPECT_NE(text.find("double 1.5)"), std::string::npos) << text;
+    EXPECT_NE(json.find("\"double\": 1.5"), std::string::npos) << json;
+  }
+
+  //-----------------------------------------------------------------------------------------
+  /*
    * Arrange: A JSON5 file with the decimal 1.5; the process locale switched to one whose
    *          decimal separator is a comma.
    * Act: Run inspect in text and JSON format.

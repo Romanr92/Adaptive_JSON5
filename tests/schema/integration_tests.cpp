@@ -294,6 +294,32 @@ namespace
   };
 
   /*
+   * Arrange: The same cases in the default C locale and unchanged environment.
+   * Act: Validate twice, each time with a freshly compiled schema and parsed instance.
+   * Expect: The Draft-07 verdict both times (J5-052); this case never skips, so it also runs
+   *         where no decimal-comma locale is installed.
+   */
+  TEST_P(J5_052_SchemaDeterminism, SameVerdictInTheCLocale)
+  {
+    /* Arrange */
+    const auto& fixture = GetParam();
+    const compiled_fixture first{fixture.schema};
+    const compiled_fixture second{fixture.schema};
+    const parsed_fixture instance{fixture.instance};
+    ASSERT_TRUE(first.compiled.has_value());
+    ASSERT_TRUE(second.compiled.has_value());
+
+    /* Act */
+    const auto once = run_validate(*first.compiled, instance);
+    const auto again = run_validate(*second.compiled, instance);
+
+    /* Expect */
+    EXPECT_EQ(once.verdict, fixture.verdict);
+    EXPECT_EQ(again.verdict, fixture.verdict);
+  }
+
+  //-----------------------------------------------------------------------------------------
+  /*
    * Arrange: Number, multipleOf, format and pattern cases; a decimal-comma locale and changed
    *          TZ/LANG environment variables.
    * Act: Validate in the C locale, then again under the changed locale and environment.
