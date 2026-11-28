@@ -172,6 +172,7 @@ namespace
                              return std::string{case_info.param.name};
                            });
 
+#if defined(ADAPTIVE_JSON5_CLI_HAS_SCHEMA)
   //-----------------------------------------------------------------------------------------
   /*
    * Arrange: A schema and an instance, each sized to the --max-input-bytes boundary.
@@ -196,5 +197,6 @@ namespace
     EXPECT_EQ(below, 2);
     EXPECT_EQ(equal, 0) << host.err;
   }
+#endif
   /* ===================================== End Test_J5_047 ===================================== */
 } // namespace
