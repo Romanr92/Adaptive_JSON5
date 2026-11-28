@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 name: complexity-report
 
 # Production functions above the complexity limits of core/docs/design-coding-style.md

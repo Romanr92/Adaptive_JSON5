@@ -1,3 +1,7 @@
+# Text files are stored and checked out with LF on every platform (#133, REPO-08).
+# Later lines win, so the byte-exact exceptions below keep their original line endings.
+* text=auto eol=lf
+
 tests/fixtures/third_party/** -text
 core/src/schema/meta_schema.cpp -text
 cli/test/expected/** -text

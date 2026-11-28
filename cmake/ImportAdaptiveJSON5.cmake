@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 # Vendor this helper from a pinned Adaptive_JSON5 revision into a consumer project.
 # It imports an existing binary package; it never builds/downloads source dependencies.
 include_guard(GLOBAL)

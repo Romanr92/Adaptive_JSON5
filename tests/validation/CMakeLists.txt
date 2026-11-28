@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 # Official JSON & JSON5 Validation Tests: public-interface GoogleTest cases
 # over pinned third-party fixtures. Enabled only by
 # ADAPTIVE_JSON5_BUILD_VALIDATION_TESTS and run as their own quality gate.

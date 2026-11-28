@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Razvan-Stefan Roman
 // Read a JSON5 file, parse it and report the outcome.
 #include "adaptive_json5/adaptive_json5.hpp"
 #include "read_file.hpp"

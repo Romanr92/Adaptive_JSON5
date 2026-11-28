@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 """Local packaging regression units; no additional PR quality gate."""
 
 import importlib.util

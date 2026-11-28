@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 # Public units never receive the private include root.
 if(ADAPTIVE_JSON5_BUILD_TESTS)
     add_subdirectory(api)

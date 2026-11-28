@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Razvan-Stefan Roman
 #include "lexer/number/number_lexer.hpp"
 #include "lexer/scalar_lexer.hpp"
 #include "lexer/token_boundary.hpp"

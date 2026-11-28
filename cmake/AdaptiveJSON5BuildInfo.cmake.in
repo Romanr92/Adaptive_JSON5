@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 set(AdaptiveJSON5_VERSION "@PROJECT_VERSION@")
 set(AdaptiveJSON5_RELEASE_TAG "@ADAPTIVE_JSON5_RELEASE_TAG@")
 set(AdaptiveJSON5_SOURCE_REVISION "@ADAPTIVE_JSON5_SOURCE_REVISION@")

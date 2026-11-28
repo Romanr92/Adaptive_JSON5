@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 # Public schema units (ADR 0006 decision 1); built only with ADAPTIVE_JSON5_BUILD_SCHEMA.
 adaptive_json5_add_unit(adaptive_json5_schema_api_unit_tests schema_api_units
     schema_api_tests.cpp

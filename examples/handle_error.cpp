@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Razvan-Stefan Roman
 // Report why a JSON5 file was rejected. Errors are values; nothing is thrown.
 #include "adaptive_json5/adaptive_json5.hpp"
 #include "read_file.hpp"

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 name: CLI smoke tests
 
 # Builds adaptive_json5_examples with and without the schema component and runs it on known

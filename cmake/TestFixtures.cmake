@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 # Host-only third-party conformance fixtures, included only when the
 # Official JSON & JSON5 Validation Tests are enabled. The committed copies
 # under tests/fixtures/third_party are preferred. When a copy is missing, the

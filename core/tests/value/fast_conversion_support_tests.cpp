@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Razvan-Stefan Roman
 #include "value/power_of_five_table.hpp"
 #include "value/wide_multiply.hpp"
 

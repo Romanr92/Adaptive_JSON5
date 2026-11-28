@@ -18,6 +18,15 @@ For offline work, supply an existing 1.17.0 checkout through
 `-DADAPTIVE_JSON5_GOOGLETEST_SOURCE_DIR=path/to/googletest`. Relative paths are
 resolved from the root source directory. Tests-disabled builds neither acquire
 nor build GoogleTest. GoogleTest is not installed with the library.
+`tools/gtest/` is an optional, git-ignored place for such a checkout: the Zed tasks
+(`tools/zed_task.py`) pass it as the override when it exists. The build never
+downloads into the source tree.
+
+As a subproject, the GoogleTest settings (`BUILD_GMOCK`, `INSTALL_GTEST`,
+`gtest_force_shared_crt` and `FETCHCONTENT_UPDATES_DISCONNECTED_GOOGLETEST`) are normal
+variables in this project's directory scope: the parent project's cache and its other
+FetchContent dependencies are not changed. `tools/tests/test_dependency_scope.py`
+checks this with a parent-project probe.
 
 ## Unit commands
 

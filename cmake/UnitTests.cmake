@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 # Host-only registration shared by public and internal GoogleTest units.
 function(adaptive_json5_add_unit_executable target)
     add_executable(${target} ${ARGN})

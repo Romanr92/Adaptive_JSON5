@@ -25,8 +25,17 @@ request, including documentation-only changes. AI agents must fill it in too.
 
 ## Validation
 
-- [ ] Relevant required unit cases pass with exceptions OFF and RTTI OFF.
+Required merge checks (see `AGENTS.md`); tick what you ran locally, CI runs all of them:
+
+- [ ] Host unit tests pass with exceptions OFF and ON, RTTI OFF (Linux x86-64, ARM64, MinGW).
+- [ ] Validation tests over the pinned third-party fixtures pass, exceptions OFF and ON.
+- [ ] Schema conformance (JSON-Schema-Test-Suite draft7) passes, exceptions OFF and ON.
+- [ ] Sanitizer (ASan + UBSan) and fuzz jobs pass.
+- [ ] Clang (second compiler) jobs pass.
+- [ ] Static analysis (clang-tidy, CodeQL with MISRA C++:2023) reports no new findings.
 - [ ] clang-format 23.1.6 check passes.
+- [ ] Branch coverage does not drop (blocking once full branch coverage is reached).
+- [ ] New source files carry the SPDX and copyright header (`python tools/check_spdx.py`).
 - [ ] Named unit references and affected essential public API/limit contracts are accurate; no separate per-issue report is required.
 - [ ] New or changed tests, code and design decisions are mapped in `docs/requirements-registry.json`, and `python tools/traceability.py --write-docs` reports no problems and no unmapped tests.
 - [ ] Incorporated source/data/fixtures have recorded versions and notices.

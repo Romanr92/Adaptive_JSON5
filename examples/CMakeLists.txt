@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 # Data/documentation target. The future CLI is tracked in issue #24.
 add_custom_target(adaptive_json5_example_files SOURCES
     README.md manifest.json

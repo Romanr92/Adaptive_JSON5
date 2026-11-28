@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 """Check or apply the repository's C++ formatting with clang-format 23.1.6."""
 
 import argparse

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Razvan-Stefan Roman
 #include "lexer/comment.hpp"
 #include "lexer/punctuation.hpp"
 #include "lexer/trivia.hpp"

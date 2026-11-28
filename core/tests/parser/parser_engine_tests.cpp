@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Razvan-Stefan Roman
 #include "parser/parser_container_close.hpp"
 #include "parser/parser_container_open.hpp"
 #include "parser/parser_engine.hpp"

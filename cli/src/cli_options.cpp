@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Razvan-Stefan Roman
 #include "cli/cli_options.hpp"
 
 #include "adaptive_json5/memory/resource_limits.hpp"

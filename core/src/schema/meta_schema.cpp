@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause
+// Copyright 2026 Razvan-Stefan Roman
 #include "schema/meta_schema.hpp"
 
 #include <string_view>

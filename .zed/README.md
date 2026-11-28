@@ -144,5 +144,8 @@ configuration locations after backing up any newer settings. The copies are
 stored below `user-config/` rather than as active project settings. Repository
 agent policy remains in the root `AGENTS.md`.
 
+The backup is kept in the repository on purpose (owner decision for #133): it is a
+reference copy that is installed by hand, never loaded by Zed or used by the build.
+
 The user themes directory contained no files. Runtime caches, installed
 extensions, logs, databases and conversation history are outside this snapshot.

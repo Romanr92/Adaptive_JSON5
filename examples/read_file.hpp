@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Razvan-Stefan Roman
 // Shared by the example programs: read a whole file into caller storage.
 #ifndef READ_FILE_HPP_
 #define READ_FILE_HPP_

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 # Use Clang to compile and Scoop GCC's driver to link its MinGW runtime.
 if(CMAKE_HOST_WIN32)
     if(DEFINED ENV{SCOOP})

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Razvan-Stefan Roman
 #include "lexer/string/string_escape.hpp"
 #include "lexer/string/string_lexer.hpp"
 

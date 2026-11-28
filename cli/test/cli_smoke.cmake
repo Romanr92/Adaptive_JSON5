@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
 # Smoke tests of adaptive_json5_examples (issue #57, P059). The cases are listed once in
 # cli/test/smoke_cases.json, which tools/cli_smoke.py also reads for local runs. Each test
 # runs the real executable from the repository root and compares the exit code and output
