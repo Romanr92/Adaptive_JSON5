@@ -3089,7 +3089,10 @@
         },
         {
           "file": "cli/test/cli_run_tests.cpp",
-          "names": ["J5_047_CliLimits.RunManifestBoundsCaseInput"]
+          "names": [
+            "Instance/J5_047_RunManifestLimits.ReportsInputByteLimit",
+            "Schema/J5_047_RunManifestLimits.ReportsInputByteLimit"
+          ]
         },
         {
           "file": "core/tests/memory/resource_guards_tests.cpp",

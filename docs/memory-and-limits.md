@@ -639,7 +639,9 @@ fields keep their parser defaults, including `max_owned_bytes`.
   files a run manifest names. The manifest itself has a fixed bound. Each read
   uses a buffer of the applicable size from the CLI storage. An oversized instance
   or schema exits 2. Direct commands report "exceeds --max-input-bytes", and
-  `run` reports a case-level `ERROR` for oversized files named in the manifest.
+  `run` reports a case-level `ERROR` with "input exceeds --max-input-bytes"
+  or "schema input exceeds --max-input-bytes". JSON run reports carry the same
+  message in the case's `error` field.
 - The parse limits apply to every parsed document; exceeding one exits 2 with an
   "exceed(s) max_*" diagnostic. Equal to the limit is accepted.
 - With `--schema`, the registry accounts up to 64 MiB, and compilation, work and

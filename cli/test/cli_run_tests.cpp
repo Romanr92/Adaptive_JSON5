@@ -652,29 +652,53 @@ namespace
     }
   }
   /* ==================================== Test_J5_047 ===================================== */
+  using J5_047_RunManifestLimits = testing::TestWithParam<bool>;
+
   /*
-   * Arrange: A manifest referencing a valid three-byte JSON document.
-   * Act: Run with input limits below, at and above the document size.
-   * Expect: An operational error below the boundary and a passing case at and above it.
+   * Arrange: A manifest referencing a JSON instance and, optionally, a larger schema.
+   * Act: Run below the larger file's byte limit in text and JSON, then at and above it.
+   * Expect: A specific operational diagnostic below the boundary and success at and above it.
    */
-  TEST(J5_047_CliLimits, RunManifestBoundsCaseInput)
+  TEST_P(J5_047_RunManifestLimits, ReportsInputByteLimit)
   {
     /* Arrange */
     fake_host host;
     host.files["dir/in.json"] = "[1]";
-    host.files["dir/m.json"] = one_case("in.json", "json", R"({"parse": "success", "exit": 0})");
+    const bool schema = GetParam();
+    host.files["dir/s.json"] = R"({"type":"array"})";
+    host.files["dir/m.json"] =
+      one_case("in.json", "json", R"({"parse": "success", "exit": 0})", schema ? R"(, "schema": "s.json")" : "");
+    const std::size_t boundary = host.files[schema ? "dir/s.json" : "dir/in.json"].size();
+    const std::string message = schema ? "schema input exceeds --max-input-bytes" : "input exceeds --max-input-bytes";
 
     /* Act */
-    const int below = host.run({"run", "--manifest", "dir/m.json", "--max-input-bytes", "2"});
+    const auto run = [&host](std::size_t limit, const char* format)
+    {
+      host.out.clear();
+      return host.run(
+        {"run", "--manifest", "dir/m.json", "--max-input-bytes", std::to_string(limit), "--diagnostics", format});
+    };
+    const int below = run(boundary - 1U, "text");
     const std::string below_output = host.out;
-    const int equal = host.run({"run", "--manifest", "dir/m.json", "--max-input-bytes", "3"});
-    const int above = host.run({"run", "--manifest", "dir/m.json", "--max-input-bytes", "4"});
+    const int below_json = run(boundary - 1U, "json");
+    const std::string json_output = host.out;
+    const int equal = run(boundary, "text");
+    const int above = run(boundary + 1U, "text");
 
     /* Expect */
     EXPECT_EQ(below, 2) << below_output;
-    EXPECT_NE(below_output.find("ERROR c"), std::string::npos) << below_output;
+    EXPECT_NE(below_output.find("ERROR c: " + message + "\n"), std::string::npos) << below_output;
+    EXPECT_EQ(below_json, 2) << json_output;
+    EXPECT_NE(json_output.find(R"("result": "error", "error":)" + std::string{"\""} + message + "\"}"),
+              std::string::npos)
+      << json_output;
     EXPECT_EQ(equal, 0);
     EXPECT_EQ(above, 0);
   }
+
+  INSTANTIATE_TEST_SUITE_P(Instance, J5_047_RunManifestLimits, testing::Values(false));
+#if defined(ADAPTIVE_JSON5_CLI_HAS_SCHEMA)
+  INSTANTIATE_TEST_SUITE_P(Schema, J5_047_RunManifestLimits, testing::Values(true));
+#endif
   /* ================================== End Test_J5_047 =================================== */
 } // namespace
