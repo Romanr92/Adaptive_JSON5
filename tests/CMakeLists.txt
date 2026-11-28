@@ -8,6 +8,11 @@ if(ADAPTIVE_JSON5_BUILD_TESTS)
     if(ADAPTIVE_JSON5_BUILD_SCHEMA)
         add_subdirectory(schema)
     endif()
+    # Deliberately failing cases for the GoogleTest self-check (#142); OFF in every
+    # normal build, so the unit-test jobs neither build nor count them.
+    if(ADAPTIVE_JSON5_BUILD_GTEST_SELF_CHECK)
+        add_subdirectory(self_check)
+    endif()
 endif()
 if(ADAPTIVE_JSON5_BUILD_FUZZER)
     add_subdirectory(fuzz)

@@ -38,6 +38,10 @@ high-performance computer. It is developed towards ISO 26262 ASIL B(D) and ISO/S
 | Coverage workflow | [![Unit test coverage workflow](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/unit-test-coverage.yml/badge.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/unit-test-coverage.yml) |
 | Sanitizers | [![ASan and UBSan](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/sanitizers.yml/badge.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/sanitizers.yml) |
 | Fuzzing | [![libFuzzer](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/fuzz.yml/badge.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/fuzz.yml) |
+| GoogleTest self-check | [![GoogleTest self-check](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/gtest-self-check.yml/badge.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/gtest-self-check.yml) |
+| Tool units and table regeneration | [![Tools](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/tools.yml/badge.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/tools.yml) |
+| JSON Schema Draft-07 conformance | [![Schema conformance](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/schema-conformance.yml/badge.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/schema-conformance.yml) |
+| CLI smoke tests | [![CLI smoke tests](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/cli.yml/badge.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/cli.yml) |
 
 ### Static analysis
 

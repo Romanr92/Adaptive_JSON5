@@ -73,6 +73,11 @@ restriction, and never include `core/tests/` in production source lists.
   analyzers) and regenerates the three generated tables byte for byte. The `unit-tests`
   workflow also runs a `Release` leg with the packaging flags. The merge-check workflows
   also run on push to `main` and weekly.
+  Agreed with the owner for #142 (tool confidence TD1), the `gtest-self-check` workflow
+  builds `tests/self_check`, whose two cases are **meant to fail**, and passes only when
+  GoogleTest and CTest report them as failed (`tools/gtest_self_check.py`). The option
+  `ADAPTIVE_JSON5_BUILD_GTEST_SELF_CHECK` stays OFF in every other build; never "fix"
+  those cases or add them to a normal suite.
 - Run applicable GoogleTest units with exceptions OFF and RTTI OFF. Pull requests
   must pass all host unit-test jobs (Debug and Release), validation-test jobs, the
   schema-conformance jobs, formatting, the `tools` job, the sanitizer and fuzz jobs, the

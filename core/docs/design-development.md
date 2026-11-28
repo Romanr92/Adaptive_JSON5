@@ -176,6 +176,9 @@ so runner and toolchain drift shows without pull requests (#130):
 - `schema-conformance`: the pinned JSON-Schema-Test-Suite (draft7), exceptions OFF and ON.
 - `formatting`: clang-format 23.1.6 from the official LLVM Linux release, and the SPDX
   header check (`tools/check_spdx.py`).
+- `gtest-self-check`: builds `tests/self_check` (option `ADAPTIVE_JSON5_BUILD_GTEST_SELF_CHECK`,
+  OFF everywhere else) and passes only when its two deliberately failing cases are reported
+  as failed, directly and through CTest (`tools/gtest_self_check.py`, #142).
 - `tools`: all Python units under `tools/tests` (packaging, import, parent-project probe,
   analyzers) and a byte-for-byte regeneration of the three generated tables.
 - `sanitizers`, `fuzz`, `compiler-diversity` (GCC 13 and Clang 18) and `misra-cpp`

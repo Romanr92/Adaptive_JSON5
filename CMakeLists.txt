@@ -18,6 +18,11 @@ option(ADAPTIVE_JSON5_ENABLE_EXCEPTIONS "Enable exceptions in project targets"
 option(ADAPTIVE_JSON5_ENABLE_RTTI "Enable RTTI in project unit targets" OFF)
 option(ADAPTIVE_JSON5_ENABLE_SANITIZERS "Instrument host checks with ASan and UBSan" OFF)
 option(ADAPTIVE_JSON5_BUILD_FUZZER "Build the host-only Clang libFuzzer harness" OFF)
+option(ADAPTIVE_JSON5_BUILD_GTEST_SELF_CHECK
+    "Add the deliberately failing GoogleTest self-check (#142); only for tools/gtest_self_check.py" OFF)
+if(ADAPTIVE_JSON5_BUILD_GTEST_SELF_CHECK AND NOT ADAPTIVE_JSON5_BUILD_TESTS)
+    message(FATAL_ERROR "ADAPTIVE_JSON5_BUILD_GTEST_SELF_CHECK requires ADAPTIVE_JSON5_BUILD_TESTS=ON")
+endif()
 if(ADAPTIVE_JSON5_ENABLE_SANITIZERS OR ADAPTIVE_JSON5_BUILD_FUZZER)
     if(CMAKE_CROSSCOMPILING OR NOT CMAKE_SYSTEM_NAME STREQUAL "Linux"
             OR NOT CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$")
