@@ -15,6 +15,10 @@
 # - cppcoreguidelines-pro-bounds-*, -pro-type-reinterpret-cast, -pro-type-union-access,
 #   -owning-memory: the storage layer and caller-provided memory need these constructs;
 #   MISRA deviations DEV-001 to DEV-003 justify each use.
+# - cppcoreguidelines-pro-bounds-avoid-unchecked-container-access (new in LLVM 21+): reports
+#   every operator[]; index bounds are checked by the code before access, by the sanitizer
+#   runs with _GLIBCXX_ASSERTIONS (bounds-checked std::array/string_view/vector indexing) and
+#   by MISRA C++:2023.
 Checks: >
   -*,
   cert-*,
@@ -31,8 +35,9 @@ Checks: >
   -cppcoreguidelines-pro-bounds-pointer-arithmetic,
   -cppcoreguidelines-pro-type-reinterpret-cast,
   -cppcoreguidelines-pro-type-union-access,
-  -cppcoreguidelines-owning-memory
+  -cppcoreguidelines-owning-memory,
+  -cppcoreguidelines-pro-bounds-avoid-unchecked-container-access
 # Report findings in the project's own headers once, not in system or third-party headers.
-HeaderFilterRegex: '(^|/)(includes|core/includes|cli/includes)/'
+HeaderFilterRegex: '(^|[/\\])(includes|core[/\\]includes|cli[/\\]includes)[/\\]'
 WarningsAsErrors: ''
 FormatStyle: none

@@ -2,8 +2,9 @@
 # Copyright 2026 Razvan-Stefan Roman
 name: clang-tidy
 
-# clang-tidy static analysis (#146): CERT C++, bugprone and selected C++ Core Guidelines
-# checks (.clang-tidy) on the production sources of the same build as the MISRA scan.
+# clang-tidy static analysis (#146): clang-tidy 23.1.6 with CERT C++, bugprone and selected
+# C++ Core Guidelines checks (.clang-tidy) on the production sources of the same build as the
+# MISRA scan.
 # Findings recorded in tools/clang-tidy-baseline.json do not block; any other finding does.
 on:
   pull_request:
@@ -21,20 +22,57 @@ concurrency:
   group: clang-tidy-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+env:
+  # The same official LLVM release as the formatting job (clang-format 23.1.6). clang-tidy 23
+  # models std::optional far better than 18 (owner decision on #146); the build itself still
+  # uses the CI Clang 18 of #141.
+  LLVM_VERSION: 23.1.6
+  LLVM_ARCHIVE: LLVM-23.1.6-Linux-X64.tar.zst
+  LLVM_SHA256: 59e14234f145927f982b50627e8bafaf2fca50151b7d973d6a0b40796ddcfe9a
+
 jobs:
   clang-tidy:
-    name: clang-tidy (Clang 18)
+    name: clang-tidy
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - name: Install Clang, clang-tidy and Ninja
+      - name: Install Clang 18 and Ninja
         run: |
           sudo apt-get update
-          sudo apt-get install --yes clang-18 clang-tidy-18 ninja-build
-          clang-tidy-18 --version
+          sudo apt-get install --yes clang-18 ninja-build
+      # Keep only clang-tidy, the shared libraries it links and the Clang builtin headers.
+      - name: Restore clang-tidy
+        id: cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/clang-tidy
+          key: clang-tidy-${{ env.LLVM_SHA256 }}
+      - name: Install clang-tidy from the LLVM release
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/llvm"
+          mkdir -p "$work" ~/clang-tidy/bin ~/clang-tidy/lib
+          curl --fail --location --retry 3 --output "$work/$LLVM_ARCHIVE" \
+            "https://github.com/llvm/llvm-project/releases/download/llvmorg-$LLVM_VERSION/$LLVM_ARCHIVE"
+          echo "$LLVM_SHA256  $work/$LLVM_ARCHIVE" | sha256sum --check
+          tar --use-compress-program='zstd -d --long=31' -xf "$work/$LLVM_ARCHIVE" -C "$work" \
+            --wildcards '*/bin/clang-tidy' '*/lib/*.so*' '*/lib/clang/*'
+          root="$(find "$work" -mindepth 1 -maxdepth 1 -type d -name 'LLVM-*')"
+          cp "$root/bin/clang-tidy" ~/clang-tidy/bin/
+          # The builtin headers (stddef.h and others) are found relative to the binary.
+          cp -r "$root/lib/clang" ~/clang-tidy/lib/
+          LD_LIBRARY_PATH="$root/lib" ldd ~/clang-tidy/bin/clang-tidy \
+            | awk -v lib="$root/lib/" 'index($3, lib) == 1 { print $3 }' \
+            | xargs -r cp -L -t ~/clang-tidy/lib/
+          rm -rf "$work"
+      - name: Show the clang-tidy version
+        run: |
+          export LD_LIBRARY_PATH="$HOME/clang-tidy/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          ~/clang-tidy/bin/clang-tidy --version
       # The same configuration as the MISRA scan: parser, schema and CLI, exceptions and RTTI OFF.
       - name: Configure and export the compilation database
         run: >-
@@ -49,10 +87,11 @@ jobs:
           -DADAPTIVE_JSON5_ENABLE_EXCEPTIONS=OFF
           -DADAPTIVE_JSON5_ENABLE_RTTI=OFF
       - name: Run clang-tidy and block new findings
-        run: >-
-          python3 tools/static_analysis_gate.py clang-tidy --build-dir build/clang-tidy
-          --clang-tidy clang-tidy-18 --jobs "$(nproc)"
-          --write-current build/clang-tidy/clang-tidy-current.json
+        run: |
+          export LD_LIBRARY_PATH="$HOME/clang-tidy/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          python3 tools/static_analysis_gate.py clang-tidy --build-dir build/clang-tidy \
+            --clang-tidy "$HOME/clang-tidy/bin/clang-tidy" --jobs "$(nproc)" \
+            --write-current build/clang-tidy/clang-tidy-current.json
       # The current findings, to review or to shrink the baseline once findings are fixed.
       - name: Upload the current findings
         if: ${{ !cancelled() }}
