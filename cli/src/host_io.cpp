@@ -152,7 +152,7 @@ namespace adaptive_json5::cli
       // MISRA justification: The host storage callbacks pair malloc and free. Allocation failure is returned to the
       // caller.
       // codeql::misra_deviation_next_line(DEV-208.2)
-      void* address = std::malloc(bytes);
+      void* address = std::malloc(bytes); // NOLINT(cppcoreguidelines-no-malloc): CT-001
       return (address == nullptr) ? result<void*>::failure(error::without_location(error_code::allocation_failure))
                                   : result<void*>::success(address);
     }
@@ -171,7 +171,7 @@ namespace adaptive_json5::cli
       // MISRA justification: The host storage callbacks pair malloc and free. Allocation failure is returned to the
       // caller. The host free function returns void. A byte-copy destination is already known to the caller.
       // codeql::misra_deviation_next_line(DEV-208.1)
-      std::free(address);
+      std::free(address); // NOLINT(cppcoreguidelines-no-malloc): CT-001
     }
   } // namespace
 

@@ -19,6 +19,13 @@
 #   every operator[]; index bounds are checked by the code before access, by the sanitizer
 #   runs with _GLIBCXX_ASSERTIONS (bounds-checked std::array/string_view/vector indexing) and
 #   by MISRA C++:2023.
+# - cppcoreguidelines-avoid-const-or-ref-data-members (CT-003 in the deviation register):
+#   reference members are used only in short-lived context objects (CLI command runners,
+#   schema evaluator, regex builder) that borrow their inputs for one call; a reference states
+#   that the input is never null and never reseated, and these objects are never assigned.
+#
+# Individual suppressions use // NOLINT(check) or // NOLINTNEXTLINE(check) with a CT-nnn ID
+# listed in docs/ISO26262-safety/deviation-register.md.
 Checks: >
   -*,
   cert-*,
@@ -36,7 +43,8 @@ Checks: >
   -cppcoreguidelines-pro-type-reinterpret-cast,
   -cppcoreguidelines-pro-type-union-access,
   -cppcoreguidelines-owning-memory,
-  -cppcoreguidelines-pro-bounds-avoid-unchecked-container-access
+  -cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,
+  -cppcoreguidelines-avoid-const-or-ref-data-members
 # Report findings in the project's own headers once, not in system or third-party headers.
 HeaderFilterRegex: '(^|[/\\])(includes|core[/\\]includes|cli[/\\]includes)[/\\]'
 WarningsAsErrors: ''
