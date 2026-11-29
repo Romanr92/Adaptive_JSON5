@@ -98,12 +98,13 @@ namespace adaptive_json5
 
       if (!created.has_value())
       {
-        // A successful push guarantees a provisional frame exists to remove.
-        // MISRA rule: RULE-7-0-1 cpp/misra/no-conversion-from-bool
-        // MISRA justification: The cast to void explicitly discards pop()'s result, as Rule 0.1.2 permits; it
-        // is not a numeric conversion. A frame is known to exist here, so the result carries no information.
-        // codeql::misra_deviation_next_line(DEV-014.01)
-        static_cast<void>(frames.pop());
+        // A successful push guarantees a provisional frame exists to remove; a failed pop() means
+        // that invariant broke, which outranks the creation failure.
+        if (!frames.pop())
+        {
+          return result<value_index>::failure(error::internal_fault());
+        }
+
         return result<value_index>::failure(*created.error_if());
       }
 
