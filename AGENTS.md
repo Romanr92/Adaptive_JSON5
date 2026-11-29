@@ -78,6 +78,11 @@ restriction, and never include `core/tests/` in production source lists.
   GoogleTest and CTest report them as failed (`tools/gtest_self_check.py`). The option
   `ADAPTIVE_JSON5_BUILD_GTEST_SELF_CHECK` stays OFF in every other build; never "fix"
   those cases or add them to a normal suite.
+  Likewise for #143, `tools/coverage_self_check.py` checks that GCC 14 and gcovr 8.6 report
+  the hand-derived coverage of `tests/coverage_self_check/reference.cpp` exactly, as the
+  first step of the coverage job and in its own `coverage-self-check` workflow. That file
+  is never built by CMake or counted in the library's coverage; when it changes, derive
+  the expected values again by hand instead of copying them from a report.
 - Run applicable GoogleTest units with exceptions OFF and RTTI OFF. Pull requests
   must pass all host unit-test jobs (Debug and Release), validation-test jobs, the
   schema-conformance jobs, formatting, the `tools` job, the sanitizer and fuzz jobs, the

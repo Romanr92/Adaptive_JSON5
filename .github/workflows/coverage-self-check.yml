@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
+name: coverage-self-check
+
+# gcov/gcovr self-check (#143, tool confidence TD1): GCC 14 and the pinned gcovr must
+# report the hand-derived line, function, branch and MC/DC condition coverage of
+# tests/coverage_self_check/reference.cpp exactly. The coverage workflow runs the same
+# check before its real report; this workflow gives the check its own status and badge.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # Weekly run catches runner and toolchain drift without PRs (#130).
+  schedule:
+    - cron: "23 3 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coverage-self-check-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  coverage-self-check:
+    name: gcovr self-check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install GCC 14 and the pinned gcovr
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes g++-14
+          python -m pip install gcovr==8.6
+      - name: Run the gcov/gcovr self-check
+        run: python tools/coverage_self_check.py --compiler g++-14 --gcov gcov-14
