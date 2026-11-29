@@ -200,17 +200,32 @@ The other conventions:
 - **Declare `const` wherever possible,** including local results and computed sizes.
 - **List private members first.** In a class, the `private:` section comes before `public:`.
 
-**Known gaps.** Four places in the parser do not follow these rules yet. The owner decided to
-change the code rather than record exceptions (#137); the work is tracked in #207:
+**Documented exceptions.** Three parser designs qualify these rules on purpose (#137, status
+Proposed until the owner approves them in review). Each is narrow; new code follows the rules
+and does not use these as a precedent.
 
-| Place | Rule not yet followed |
-| --- | --- |
-| Near-cut error reclassification, `limited_scan_error()` in `core/src/parser/parser_work.cpp` (#125) | Propagate the first error unchanged |
-| Single-use parser state, not rolled back after a failure (`parser_engine`, ADR 0003 decision 9) | Validate before changing state |
-| Limited scans charged after the scan (`finish_limited_scan()`, #125) | Charge before work |
-| `static_cast<void>(frames.pop())` in `parser_container_open.cpp` and `parser_container_close.cpp` (DEV-014) | Never ignore a returned result |
+1. *Propagate the first error unchanged* — **a caller may replace a callee's error when the
+   caller's own limit caused it.** Under a work budget the lexer sees the input only up to the
+   cut, so a token that runs across the cut can look like a syntax or UTF-8 error although the
+   input may be valid. `limited_scan_error()` (`core/src/parser/parser_work.cpp`, SWU-PARSER-042)
+   reports `resource_limit` (work) instead, but only for `syntax` and `encoding` errors within
+   `c_cut_margin_bytes` of the cut; every other error passes unchanged. Passing the lexer's error
+   on would report valid documents as invalid whenever the budget is hit. Decided in #125
+   (J5-049); the J5-049 units pin the behaviour.
+2. *Validate before changing state* — **an object that is discarded after a failure need not be
+   restored.** The parser engine is single use: after any failure it returns no document and is
+   not reused, so its counters and reservations are not rolled back; the failed state is discarded
+   as a whole and its owned storage is released by destructors (ADR 0003, decision 9;
+   `core/includes/parser/parser_engine.hpp`). The rule still applies to every object the caller
+   keeps using, such as the caller's storage and the inputs.
+3. *Charge before work* — **or bound the work by the remaining budget.** A token's length is not
+   known before it is scanned. `begin_limited_scan()` limits the scan to a view no longer than the
+   remaining work budget, and `finish_limited_scan()` charges the scanned length afterwards,
+   before the no-match check, so the scan never does more work than the budget allows and an
+   exhausted budget still reports `resource_limit` (`core/src/parser/parser_engine.cpp`, #125).
 
-Until #207 is resolved, new code follows the rules; these four places are not a precedent.
+The fourth review finding, the discarded `parser_stack::pop()` result, was fixed instead:
+both call sites check it and return `internal_error` (#137; DEV-014 withdrawn).
 
 ## Real-time profiles and freedom from interference
 
