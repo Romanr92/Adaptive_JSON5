@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
+#
+# clang-tidy configuration for the static-analysis check (#146). Run through
+# tools/static_analysis_gate.py, which blocks findings that are not in the committed
+# baseline (tools/clang-tidy-baseline.json). Checks: CERT C++, bugprone and a selected
+# set of C++ Core Guidelines checks.
+#
+# Disabled on purpose:
+# - bugprone-easily-swappable-parameters: reports most functions with two size_t
+#   parameters; the project uses named types and spans where it matters.
+# - cppcoreguidelines-avoid-magic-numbers, -avoid-c-arrays, -macro-usage,
+#   -avoid-do-while, -non-private-member-variables-in-classes: style rules that MISRA
+#   C++:2023 and the coding guide already decide differently.
+# - cppcoreguidelines-pro-bounds-*, -pro-type-reinterpret-cast, -pro-type-union-access,
+#   -owning-memory: the storage layer and caller-provided memory need these constructs;
+#   MISRA deviations DEV-001 to DEV-003 justify each use.
+Checks: >
+  -*,
+  cert-*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  cppcoreguidelines-*,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-avoid-c-arrays,
+  -cppcoreguidelines-macro-usage,
+  -cppcoreguidelines-avoid-do-while,
+  -cppcoreguidelines-non-private-member-variables-in-classes,
+  -cppcoreguidelines-pro-bounds-array-to-pointer-decay,
+  -cppcoreguidelines-pro-bounds-constant-array-index,
+  -cppcoreguidelines-pro-bounds-pointer-arithmetic,
+  -cppcoreguidelines-pro-type-reinterpret-cast,
+  -cppcoreguidelines-pro-type-union-access,
+  -cppcoreguidelines-owning-memory
+# Report findings in the project's own headers once, not in system or third-party headers.
+HeaderFilterRegex: '(^|/)(includes|core/includes|cli/includes)/'
+WarningsAsErrors: ''
+FormatStyle: none
