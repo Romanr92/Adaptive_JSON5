@@ -169,12 +169,11 @@ namespace adaptive_json5
         return result<value_index>::failure(as_internal_fault(*recorded.error_if()));
       }
 
-      // No fallible operation remains after publishing the completed span.
-      // MISRA rule: RULE-7-0-1 cpp/misra/no-conversion-from-bool
-      // MISRA justification: The cast to void explicitly discards pop()'s result, as Rule 0.1.2 permits; it is
-      // not a numeric conversion. A frame is known to exist here, so the result carries no information.
-      // codeql::misra_deviation_next_line(DEV-014.02)
-      static_cast<void>(frames.pop());
+      // The frame read above is still on the stack, so pop() can only fail if that invariant broke.
+      if (!frames.pop())
+      {
+        return result<value_index>::failure(error::internal_fault());
+      }
 
       return result<value_index>::success(completed);
     }

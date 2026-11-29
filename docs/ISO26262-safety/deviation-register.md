@@ -784,14 +784,14 @@ Code review; the compiler rejects mismatched types.
 | --- | --- |
 | Rule | MISRA C++:2023 Rule 7.0.1 |
 | CodeQL query | `cpp/misra/no-conversion-from-bool` |
-| Lines | 2 |
-| Status | Proposed (#166) |
+| Lines | 0 |
+| Status | Withdrawn (#137: both call sites now check the result) |
 
-### Why this rule is deviated instead of fixed
+### Why this rule was deviated instead of fixed
 
-`static_cast<void>(frames.pop())` discards the result where a frame is known to exist, as Rule 0.1.2 permits.
+`static_cast<void>(frames.pop())` discarded the result where a frame is known to exist, as Rule 0.1.2 permits.
 
-Checking the result would add a failure branch that can never be taken and work against full branch coverage; the owner chose the explicit discard (#166).
+Checking the result adds a failure branch that can never be taken and works against full branch coverage; the owner first chose the explicit discard (#166). For #137 the owner decided to check it instead: both call sites now return `internal_error` when `pop()` reports no frame. The two new branches are unreachable by design and are left for the justification of uncovered code after M4 ([verification strategy](verification-strategy.md), section 3.1).
 
 ### Risk and compensating measures
 
@@ -801,8 +801,8 @@ Unit tests on container open and close.
 
 | ID | Location | Code | Justification | Status |
 | --- | --- | --- | --- | --- |
-| DEV-014.02 | `core/src/parser/parser_container_close.cpp:177` | `static_cast<void>(frames.pop());` | The cast to void explicitly discards pop()'s result, as Rule 0.1.2 permits; it is not a numeric conversion. A frame is known to exist here, so the result carries no information. | Proposed |
-| DEV-014.01 | `core/src/parser/parser_container_open.cpp:106` | `static_cast<void>(frames.pop());` | The cast to void explicitly discards pop()'s result, as Rule 0.1.2 permits; it is not a numeric conversion. A frame is known to exist here, so the result carries no information. | Proposed |
+| DEV-014.02 | `core/src/parser/parser_container_close.cpp` | `static_cast<void>(frames.pop());` | The cast to void explicitly discarded pop()'s result, as Rule 0.1.2 permits. | Withdrawn (#137: the result is checked) |
+| DEV-014.01 | `core/src/parser/parser_container_open.cpp` | `static_cast<void>(frames.pop());` | The cast to void explicitly discarded pop()'s result, as Rule 0.1.2 permits. | Withdrawn (#137: the result is checked) |
 
 ---
 
