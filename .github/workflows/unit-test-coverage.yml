@@ -36,7 +36,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes g++-14 ninja-build
-          python -m pip install gcovr==8.6
+          python -m pip install --require-hashes -r tools/coverage-requirements.txt
       # gcov/gcovr must first report a reference file with known coverage exactly (#143);
       # without it, the report below is not trusted and the job stops here.
       - name: gcov/gcovr self-check on the reference file

@@ -38,6 +38,6 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes g++-14
-          python -m pip install gcovr==8.6
+          python -m pip install --require-hashes -r tools/coverage-requirements.txt
       - name: Run the gcov/gcovr self-check
         run: python tools/coverage_self_check.py --compiler g++-14 --gcov gcov-14

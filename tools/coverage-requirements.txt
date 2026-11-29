@@ -1,0 +1,22 @@
+# Pinned gcovr 8.6 and its dependencies for tools/coverage.py and
+# tools/coverage_self_check.py in CI (#131); install with --require-hashes.
+# Hashes are for the wheels CI's Python 3.12 on Linux x86-64 installs
+# (lxml and markupsafe are platform wheels). Regenerate with:
+#   python -m pip download gcovr==8.6 --only-binary=:all: --python-version 3.12 \
+#     --implementation cp --abi cp312 --platform manylinux_2_28_x86_64 \
+#     --platform manylinux2014_x86_64 --platform manylinux_2_17_x86_64 -d <dir>
+# and record the SHA-256 of each downloaded wheel.
+colorama==0.4.6 \
+    --hash=sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6
+colorlog==6.12.0 \
+    --hash=sha256:30d392604e9110045a2c2aeefc27d7a017abbab63f3a8aee594eac0801df784e
+gcovr==8.6 \
+    --hash=sha256:dbf9d87c38042752ad6f530aa8210427e22b526611bb7b7bfed0e81977d1f1ef
+jinja2==3.1.6 \
+    --hash=sha256:85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67
+lxml==6.2.1 \
+    --hash=sha256:0871dd64bfd2e230a8ed6d05edcd94add024f8449f973a19dfec53708917ffc8
+markupsafe==3.0.4 \
+    --hash=sha256:8e124f974786f831d6043728e38296969d3579db8896fe004682f5758e613581
+pygments==2.21.0 \
+    --hash=sha256:2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9
