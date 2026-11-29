@@ -1052,7 +1052,13 @@ namespace adaptive_json5::detail
       {
         return status::success();
       }
-      const std::uint32_t from = *low.value_if()->code_point;
+      // A class atom that is not a set always has a code point; a missing one means that invariant broke.
+      const auto& low_point = low.value_if()->code_point;
+      if (!low_point.has_value())
+      {
+        return status::failure(schema_error::from_storage(error::internal_fault()));
+      }
+      const std::uint32_t from = *low_point;
       if (!dash)
       {
         return builder.ranges.push_back(regex_range{from, from});
@@ -1073,7 +1079,12 @@ namespace adaptive_json5::detail
         const auto pushed = builder.ranges.push_back(regex_range{from, from});
         return pushed.has_value() ? builder.ranges.push_back(regex_range{c_hyphen, c_hyphen}) : pushed;
       }
-      const std::uint32_t to = *high.value_if()->code_point;
+      const auto& high_point = high.value_if()->code_point;
+      if (!high_point.has_value())
+      {
+        return status::failure(schema_error::from_storage(error::internal_fault()));
+      }
+      const std::uint32_t to = *high_point;
       return (to < from) ? pattern_error(builder, false) : builder.ranges.push_back(regex_range{from, to});
     }
 

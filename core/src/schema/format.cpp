@@ -250,21 +250,34 @@ namespace adaptive_json5::detail
     {
       constexpr std::uint32_t c_day_minutes = 1440U;
       constexpr std::uint32_t c_last_minute = 1439U; // 23:59
+      // The caller has matched the digits; an unreadable field allows no leap second.
+      const auto local_hours = decimal(text.substr(0U, 2U));
+      const auto local_minutes = decimal(text.substr(3U, 2U));
+      if (!local_hours.has_value() || !local_minutes.has_value())
+      {
+        return false;
+      }
       // MISRA rule: RULE-8-20-1 cpp/misra/unsigned-operation-with-constant-operands-wraps
       // MISRA justification: Index, offset, count and code-point arithmetic is bounded by a preceding check, the loop
       // condition, a container size or the Unicode range (code points <= 0x10FFFF, surrogate halves checked before
       // combining), so it cannot wrap; CodeQL does not follow these run-time bounds.
       // codeql::misra_deviation_next_line(DEV-101.177)
-      const std::uint32_t local = (*decimal(text.substr(0U, 2U)) * 60U) + *decimal(text.substr(3U, 2U));
+      const std::uint32_t local = (*local_hours * 60U) + *local_minutes;
       std::uint32_t shift = 0U;
       if (offset.size() == 6U)
       {
+        const auto offset_hours = decimal(offset.substr(1U, 2U));
+        const auto offset_minutes = decimal(offset.substr(4U, 2U));
+        if (!offset_hours.has_value() || !offset_minutes.has_value())
+        {
+          return false;
+        }
         // MISRA rule: RULE-8-20-1 cpp/misra/unsigned-operation-with-constant-operands-wraps
         // MISRA justification: Index, offset, count and code-point arithmetic is bounded by a preceding check, the
         // loop condition, a container size or the Unicode range (code points <= 0x10FFFF, surrogate halves checked
         // before combining), so it cannot wrap; CodeQL does not follow these run-time bounds.
         // codeql::misra_deviation_next_line(DEV-101.176)
-        shift = (*decimal(offset.substr(1U, 2U)) * 60U) + *decimal(offset.substr(4U, 2U));
+        shift = (*offset_hours * 60U) + *offset_minutes;
       }
       // UTC = local - offset: subtract a positive offset, add a negative one (mod one day).
       const bool positive = (offset.size() == 6U) && is_one_of(offset[0U], "+");

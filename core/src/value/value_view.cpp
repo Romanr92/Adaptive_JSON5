@@ -525,6 +525,12 @@ namespace adaptive_json5
         return result<value_view>::failure(*valid_member.error_if());
       }
 
+      // validate_member_record() rejects a member without a name; a missing one means that invariant broke.
+      if (!member.member_name.has_value())
+      {
+        return result<value_view>::failure(error::internal_fault());
+      }
+
       const auto equal = detail::utf8_name_equal(*member.member_name, name);
 
       if (!equal.has_value())

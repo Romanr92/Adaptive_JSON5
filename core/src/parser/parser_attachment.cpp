@@ -44,6 +44,12 @@ namespace adaptive_json5
           return document_access::attach_parsed_element(destination, frame.container, child);
         }
 
+        // An object member always has a pending name; a missing one means that invariant broke.
+        if (!frame.pending_name.has_value())
+        {
+          return status_result::failure(error::internal_fault());
+        }
+
         // MISRA rule: RULE-28-6-3 cpp/misra/object-used-while-in-potentially-moved-from-state
         // MISRA justification: The pending name is moved exactly once into the new member and is
         // reset after a successful attach; on failure the parse is abandoned, so the moved-from

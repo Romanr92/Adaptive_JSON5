@@ -123,12 +123,14 @@ namespace adaptive_json5
         return status_result::failure(*recognition.error_if());
       }
 
-      if (!recognized.value_if()->has_value())
+      auto& recognized_token = *recognized.value_if();
+
+      if (!recognized_token.has_value())
       {
         return status_result::failure(error::syntax_at(m_source.offset(), syntax_error_reason::unexpected_character));
       }
 
-      auto& token = **recognized.value_if();
+      auto& token = *recognized_token;
 
       std::size_t string_length = 0;
 
@@ -244,8 +246,14 @@ namespace adaptive_json5
 
       cursor candidate = m_source;
 
-      // The byte check above guarantees a recognized opening token.
+      // The byte check above guarantees a recognized opening token; a missing one means that
+      // invariant broke.
       const auto opening = consume_punctuation(candidate);
+
+      if (!opening.has_value())
+      {
+        return status_result::failure(error::internal_fault());
+      }
 
       const auto opened = open_container(m_document, m_frames, *opening, m_work);
 
@@ -430,12 +438,14 @@ namespace adaptive_json5
         return status_result::failure(*charged.error_if());
       }
 
-      if (!recognized.value_if()->has_value())
+      auto& recognized_name = *recognized.value_if();
+
+      if (!recognized_name.has_value())
       {
         return status_result::failure(error::syntax_at(m_source.offset(), syntax_error_reason::expected_member_name));
       }
 
-      auto& name = **recognized.value_if();
+      auto& name = *recognized_name;
 
       return accept_scanned_name(*frame, name, scan.source.offset());
     }

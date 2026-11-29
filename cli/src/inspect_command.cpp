@@ -655,8 +655,14 @@ namespace adaptive_json5::cli
     {
       return inspect_failure(selected, host, category::io, describe_io(read));
     }
+    // The option parser rejects inspect without --syntax; a missing one means that invariant broke.
+    if (!selected.syntax.has_value())
+    {
+      return inspect_failure(selected, host, category::internal, "missing --syntax");
+    }
+    const syntax_mode syntax = *selected.syntax;
     parse_options parse{};
-    parse.syntax = *selected.syntax;
+    parse.syntax = syntax;
     parse.duplicate_names = selected.duplicates;
     parse.limits = selected.limits;
     accounted_storage accounting{host.storage, parse.limits.max_owned_bytes};
@@ -676,7 +682,7 @@ namespace adaptive_json5::cli
       out.put_count(c_format_version);
       out.put(", \"input\": ");
       put_json_text(out, selected.input);
-      out.put((*selected.syntax == syntax_mode::json5) ? ", \"syntax\": \"json5\"" : ", \"syntax\": \"json\"");
+      out.put((syntax == syntax_mode::json5) ? ", \"syntax\": \"json5\"" : ", \"syntax\": \"json\"");
       out.put(", \"warnings\": [");
     }
     put_warnings(out, json, selected.input, *parsed.value_if(), text);

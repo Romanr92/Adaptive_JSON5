@@ -544,6 +544,14 @@ namespace adaptive_json5
     const string_measure& totals = **measured.value_if();
     const std::size_t start = totals.byte_offset;
 
+    // A successful measurement starts at an opening quote; a missing one means that invariant broke.
+    const auto opening = source.peek();
+
+    if (!opening.has_value())
+    {
+      return string_result::failure(error::internal_fault());
+    }
+
     // Both quote characters are one byte, so the body starts right after the opening quote.
     // MISRA rule: RULE-7-0-3 cpp/misra/no-character-numerical-value
     // MISRA justification: Tests whether the byte equals one specific character. An equality comparison between
@@ -551,7 +559,7 @@ namespace adaptive_json5
     // operands to int. The parser compares UTF-8 input bytes with character literals, so it relies on an ASCII-
     // compatible execution character set, where these characters are contiguous ranges.
     // codeql::misra_deviation_next_line(DEV-015.30)
-    const string_quote quote = (*source.peek() == '\'') ? string_quote::single : string_quote::double_quote;
+    const string_quote quote = (*opening == '\'') ? string_quote::single : string_quote::double_quote;
     cursor body = source;
     body.advance(1);
 

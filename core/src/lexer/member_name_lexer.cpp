@@ -80,9 +80,11 @@ namespace adaptive_json5
         return name_result::failure(*quoted.error_if());
       }
 
-      if (quoted.value_if()->has_value())
+      auto& quoted_token = *quoted.value_if();
+
+      if (quoted_token.has_value())
       {
-        auto& token = **quoted.value_if();
+        auto& token = *quoted_token;
 
         member_name_token name{std::move(token.value), token.byte_offset, token.byte_length, token.warning_count,
                                token.first_warning};
@@ -114,12 +116,14 @@ namespace adaptive_json5
         return name_result::failure(*identifier.error_if());
       }
 
-      if (!identifier.value_if()->has_value())
+      auto& identifier_token = *identifier.value_if();
+
+      if (!identifier_token.has_value())
       {
         return name_result::success(std::nullopt);
       }
 
-      auto& token = **identifier.value_if();
+      auto& token = *identifier_token;
 
       member_name_token name{std::move(token.value), token.byte_offset, token.byte_length, 0, std::nullopt};
 

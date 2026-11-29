@@ -111,7 +111,7 @@ namespace adaptive_json5
       const auto first = candidate.peek();
       bool has_integer = false;
 
-      if (detail::is_decimal_digit(first))
+      if (first.has_value() && detail::is_decimal_digit(first))
       {
         has_integer = true;
 

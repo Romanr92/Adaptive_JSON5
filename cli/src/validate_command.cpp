@@ -471,6 +471,16 @@ namespace adaptive_json5::cli
       report.add(diagnostic{severity::error, category::io, describe_io(read)});
       return report.finish(outcome::error, exit_failure);
     }
+    // The option parser rejects validate without --syntax; a missing one means that invariant broke.
+    if (!selected.syntax.has_value())
+    {
+      // MISRA rule: RULE-5-13-4 cpp/misra/unsigned-integer-literals-not-appropriately-suffixed
+      // MISRA justification: Aggregate initialization supplies the declared member defaults or value-initializes an
+      // unsigned member to zero.
+      // codeql::misra_deviation_next_line(DEV-203.27)
+      report.add(diagnostic{severity::error, category::internal, "missing --syntax"});
+      return report.finish(outcome::error, exit_failure);
+    }
     parse_options parse{};
     parse.syntax = *selected.syntax;
     parse.duplicate_names = selected.duplicates;
