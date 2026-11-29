@@ -198,6 +198,30 @@ namespace adaptive_json5
     };
 
     /**
+     * @brief Return the document that keeps copied schema values.
+     * @par Requirements
+     * P044; ADR 0006 O7.
+     * @return The document, or nullptr when it could not be created; compile_schema() rejects
+     * that case before compiling, so a nullptr later means that invariant broke.
+     * @par ID SWU-SCHEMA-456
+     */
+    document* value_store(compile_state& state) noexcept
+    {
+      return state.values.has_value() ? &*state.values : nullptr;
+    }
+
+    /**
+     * @brief Report a broken compiler invariant.
+     * @par Requirements
+     * P044; J5-045.
+     * @par ID SWU-SCHEMA-457
+     */
+    schema_error internal_compile_fault() noexcept
+    {
+      return schema_error::from_storage(error::internal_fault());
+    }
+
+    /**
      * @brief Charge compile work against max_compile_steps.
      * @par Requirements
      * P044; J5-047; ADR 0006 decision 5.
@@ -619,9 +643,8 @@ namespace adaptive_json5
                                 std::size_t child) noexcept
     {
       const auto name_span = entry.member_name_source_span();
-      const std::optional<source_span> where = (name_span.has_value() && name_span.value_if()->has_value())
-                                                 ? **name_span.value_if()
-                                                 : std::optional<source_span>{};
+      const std::optional<source_span> where =
+        name_span.has_value() ? *name_span.value_if() : std::optional<source_span>{};
       const auto program = detail::compile_regex(name, state.regex_code, state.regex_ranges, state.scratch, state.steps,
                                                  state.limits.max_compile_steps, where);
       if (!program.has_value())
@@ -1150,8 +1173,13 @@ namespace adaptive_json5
           return shape_error(value);
         }
       }
+      document* const store = value_store(state);
+      if (store == nullptr)
+      {
+        return status::failure(internal_compile_fault());
+      }
       const auto copied =
-        detail::copy_value(value, *state.values, state.result_storage, state.steps, state.limits.max_compile_steps);
+        detail::copy_value(value, *store, state.result_storage, state.steps, state.limits.max_compile_steps);
       if (!copied.has_value())
       {
         return status::failure(*copied.error_if());
@@ -1329,8 +1357,13 @@ namespace adaptive_json5
       if (required.has_value())
       {
         auto copied = detail::check_name_list(*required);
-        const auto copy = copied.has_value() ? detail::copy_value(*required, *state.values, state.result_storage,
-                                                                  state.steps, state.limits.max_compile_steps)
+        document* const store = value_store(state);
+        if (store == nullptr)
+        {
+          return status::failure(internal_compile_fault());
+        }
+        const auto copy = copied.has_value() ? detail::copy_value(*required, *store, state.result_storage, state.steps,
+                                                                  state.limits.max_compile_steps)
                                              : result<value_index, schema_error>::failure(*copied.error_if());
         if (!copy.has_value())
         {
@@ -1344,7 +1377,12 @@ namespace adaptive_json5
       {
         return status::success();
       }
-      const auto copy = detail::copy_dependency_arrays(*dependencies, *state.values, state.result_storage, state.steps,
+      document* const store = value_store(state);
+      if (store == nullptr)
+      {
+        return status::failure(internal_compile_fault());
+      }
+      const auto copy = detail::copy_dependency_arrays(*dependencies, *store, state.result_storage, state.steps,
                                                        state.limits.max_compile_steps);
       if (!copy.has_value())
       {
@@ -1424,8 +1462,13 @@ namespace adaptive_json5
       const auto& constant = found[static_cast<std::size_t>(schema_keyword::const_value)];
       if (constant.has_value())
       {
-        const auto copied = detail::copy_value(*constant, *state.values, state.result_storage, state.steps,
-                                               state.limits.max_compile_steps);
+        document* const store = value_store(state);
+        if (store == nullptr)
+        {
+          return status::failure(internal_compile_fault());
+        }
+        const auto copied =
+          detail::copy_value(*constant, *store, state.result_storage, state.steps, state.limits.max_compile_steps);
         if (!copied.has_value())
         {
           return status::failure(*copied.error_if());
@@ -1442,8 +1485,13 @@ namespace adaptive_json5
       {
         return shape_error(*values);
       }
+      document* const store = value_store(state);
+      if (store == nullptr)
+      {
+        return status::failure(internal_compile_fault());
+      }
       const auto copied =
-        detail::copy_value(*values, *state.values, state.result_storage, state.steps, state.limits.max_compile_steps);
+        detail::copy_value(*values, *store, state.result_storage, state.steps, state.limits.max_compile_steps);
       if (!copied.has_value())
       {
         return status::failure(*copied.error_if());
@@ -1507,7 +1555,12 @@ namespace adaptive_json5
     status compile_annotations(compile_state& state, const value_view& object, schema_node& node) noexcept
     {
       std::size_t copied = 0U;
-      const auto annotations = detail::copy_members_if(object, &is_annotation_name, *state.values, state.result_storage,
+      document* const store = value_store(state);
+      if (store == nullptr)
+      {
+        return status::failure(internal_compile_fault());
+      }
+      const auto annotations = detail::copy_members_if(object, &is_annotation_name, *store, state.result_storage,
                                                        state.steps, state.limits.max_compile_steps, copied);
       if (!annotations.has_value())
       {
@@ -2233,11 +2286,16 @@ namespace adaptive_json5
       compiled_schema schema = detail::compiled_schema_access::make(
         state.nodes.release(), node_count, state.edges.release(), edge_count, state.properties.release(),
         property_count, state.units.release(), unit_count, registry.size(), *root.value_if());
+      document* const store = value_store(state);
+      if (store == nullptr)
+      {
+        return compile_result::failure(internal_compile_fault());
+      }
       // MISRA rule: RULE-28-6-3 cpp/misra/object-used-while-in-potentially-moved-from-state
       // MISRA justification: The moved-from object is reassigned, reset or only destroyed; a result is moved out of
       // once.
       // codeql::misra_deviation_next_line(DEV-108.7)
-      detail::compiled_schema_access::attach_values(schema, std::move(*state.values));
+      detail::compiled_schema_access::attach_values(schema, std::move(*store));
       detail::compiled_schema_access::attach_regex(schema, state.regex_code.release(), state.regex_ranges.release());
       return compile_result::success(std::move(schema));
     }

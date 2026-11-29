@@ -29,7 +29,7 @@ namespace adaptive_json5
   // are explicitly declared in the class (= default or = delete), so nothing relies on a deprecated implicit
   // declaration.
   // codeql::misra_deviation_next_line(DEV-020.12)
-  class [[nodiscard]] result
+  class [[nodiscard]] result // NOLINT(cppcoreguidelines-special-member-functions): CT-004
   {
       /**
        * @brief Require non-throwing construction and destruction.

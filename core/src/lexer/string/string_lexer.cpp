@@ -63,10 +63,10 @@ namespace adaptive_json5
     // codeql::misra_deviation_next_line(DEV-020.60)
     struct string_body_state
     {
-        std::size_t max_units;
-        std::size_t warning_allowance;
-        decoded_string_builder* output;
-        const string_warning_sink* sink;
+        std::size_t max_units = 0U;
+        std::size_t warning_allowance = 0U;
+        decoded_string_builder* output = nullptr;
+        const string_warning_sink* sink = nullptr;
         string_checks checks;
         // MISRA rule: RULE-5-13-4 cpp/misra/unsigned-integer-literals-not-appropriately-suffixed
         // MISRA justification: Empty-brace value-initialization contains no integer literal. The tool reports the
@@ -544,6 +544,14 @@ namespace adaptive_json5
     const string_measure& totals = **measured.value_if();
     const std::size_t start = totals.byte_offset;
 
+    // A successful measurement starts at an opening quote; a missing one means that invariant broke.
+    const auto opening = source.peek();
+
+    if (!opening.has_value())
+    {
+      return string_result::failure(error::internal_fault());
+    }
+
     // Both quote characters are one byte, so the body starts right after the opening quote.
     // MISRA rule: RULE-7-0-3 cpp/misra/no-character-numerical-value
     // MISRA justification: Tests whether the byte equals one specific character. An equality comparison between
@@ -551,7 +559,7 @@ namespace adaptive_json5
     // operands to int. The parser compares UTF-8 input bytes with character literals, so it relies on an ASCII-
     // compatible execution character set, where these characters are contiguous ranges.
     // codeql::misra_deviation_next_line(DEV-015.30)
-    const string_quote quote = (*source.peek() == '\'') ? string_quote::single : string_quote::double_quote;
+    const string_quote quote = (*opening == '\'') ? string_quote::single : string_quote::double_quote;
     cursor body = source;
     body.advance(1);
 

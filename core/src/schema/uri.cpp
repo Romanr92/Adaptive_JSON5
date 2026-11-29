@@ -142,11 +142,8 @@ namespace adaptive_json5::detail
         {
           input.remove_prefix(3U);
         }
-        else if (input.substr(0U, 2U) == "./")
-        {
-          input.remove_prefix(2U);
-        }
-        else if (input.substr(0U, 3U) == "/./")
+        // RFC 3986 section 5.2.4 steps A and B: remove "./", or replace "/./" with "/"; both drop two bytes.
+        else if ((input.substr(0U, 2U) == "./") || (input.substr(0U, 3U) == "/./"))
         {
           input.remove_prefix(2U);
         }

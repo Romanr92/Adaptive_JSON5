@@ -2,4 +2,6 @@
 # Copyright 2026 Razvan-Stefan Roman
 name: MISRA C++ 2023
 packs:
-  - codeql/misra-cpp-coding-standards
+  # Pinned release of the CodeQL Coding Standards MISRA pack (#146); update deliberately and
+  # record the version in docs/ISO26262-safety/tool-confidence.md.
+  - codeql/misra-cpp-coding-standards@2.63.0

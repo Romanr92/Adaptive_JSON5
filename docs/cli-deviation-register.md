@@ -8,7 +8,7 @@ Status: all entries were **accepted** by the owner on 2026-11-27 (#57). Line num
 | --- | --- | --- |
 | DEV-201 | Bounded unsigned arithmetic | 45 |
 | DEV-202 | Character values | 5 |
-| DEV-203 | Aggregate initialization | 26 |
+| DEV-203 | Aggregate initialization | 27 |
 | DEV-204 | Special members | 16 |
 | DEV-205 | Numeric conversions | 13 |
 | DEV-206 | Namespace constants | 8 |
@@ -116,7 +116,7 @@ Numeric character handling could corrupt output. Diagnostic tests reparse strict
 | Field | Value |
 | --- | --- |
 | CodeQL queries | `cpp/misra/unsigned-integer-literals-not-appropriately-suffixed` |
-| Lines | 26 |
+| Lines | 27 |
 | Status | Accepted by the owner 2026-11-27 (#57) |
 
 ### Why this rule is deviated instead of fixed
@@ -157,6 +157,7 @@ An incorrect implicit initial value could alter dispatch or diagnostics. The mem
 | DEV-203.24 | `cli/src/validate_command.cpp:178` | `diagnostic item{};` | 5.13.4 | Accepted |
 | DEV-203.25 | `cli/src/validate_command.cpp:111` | `diagnostic item{};` | 5.13.4 | Accepted |
 | DEV-203.26 | `cli/src/validate_command.cpp:77` | `diagnostic item{};` | 5.13.4 | Accepted |
+| DEV-203.27 | `cli/src/validate_command.cpp:481` | `report.add(diagnostic{severity::error, category::internal, "missing --syntax"});` | 5.13.4 | Proposed (#146) |
 
 ## DEV-204: Special members
 

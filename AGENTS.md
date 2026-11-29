@@ -83,6 +83,11 @@ restriction, and never include `core/tests/` in production source lists.
   first step of the coverage job and in its own `coverage-self-check` workflow. That file
   is never built by CMake or counted in the library's coverage; when it changes, derive
   the expected values again by hand instead of copying them from a report.
+  For #146, the `clang-tidy` workflow and the end of the `misra-cpp` workflow run
+  `tools/static_analysis_gate.py`: CodeQL fails on any result not justified in the source,
+  clang-tidy on any finding not in `tools/clang-tidy-baseline.json`. Never add findings to
+  that baseline to make a check pass; a new finding is fixed by Romanr92 or justified as a
+  deviation for the owner's approval. Shrinking the baseline after fixes is allowed.
 - Run applicable GoogleTest units with exceptions OFF and RTTI OFF. Pull requests
   must pass all host unit-test jobs (Debug and Release), validation-test jobs, the
   schema-conformance jobs, formatting, the `tools` job, the sanitizer and fuzz jobs, the

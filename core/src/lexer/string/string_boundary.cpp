@@ -40,7 +40,7 @@ namespace adaptive_json5
     // every path assigns the real value before use. For constants and results, the value is read later in the
     // same function or template instantiation, which the tool does not track.
     // codeql::misra_deviation_next_line(DEV-007.17)
-    string_quote quote{};
+    string_quote quote = string_quote::double_quote;
     // MISRA rule: RULE-7-0-3 cpp/misra/no-character-numerical-value
     // MISRA justification: Tests whether the byte equals one specific character. An equality comparison between
     // two character operands does not use the numeric value; the tool reports the implicit promotion of both

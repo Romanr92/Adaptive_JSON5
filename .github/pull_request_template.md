@@ -35,7 +35,7 @@ Required merge checks (see `AGENTS.md`); tick what you ran locally, CI runs all 
 - [ ] Schema conformance (JSON-Schema-Test-Suite draft7) passes, exceptions OFF and ON.
 - [ ] Sanitizer (ASan + UBSan) and fuzz jobs pass.
 - [ ] Clang (second compiler) jobs pass.
-- [ ] Static analysis (clang-tidy, CodeQL with MISRA C++:2023) reports no new findings.
+- [ ] Static analysis reports no new findings (`clang-tidy` workflow; `misra-cpp`: CodeQL security and MISRA C++:2023).
 - [ ] clang-format 23.1.6 check passes.
 - [ ] Branch coverage does not drop (blocking once full branch coverage is reached).
 - [ ] New source files carry the SPDX and copyright header (`python tools/check_spdx.py`).

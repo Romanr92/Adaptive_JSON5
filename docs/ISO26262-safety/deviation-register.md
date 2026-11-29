@@ -1247,3 +1247,18 @@ Unit tests and ASan.
 | DEV-024.06 | `core/src/value/value_storage.cpp:207` | `m_storage = std::move(*allocation.value_if());` | The object is moved exactly once in this expression and is not read again afterwards; the reported accesses are the operand expressions that form this same move (for example value_if() on a result that still holds its value). | Proposed |
 | DEV-024.05 | `core/src/value/value_storage.cpp:293` | `m_identity = std::move(*token.value_if());` | The object is moved exactly once in this expression and is not read again afterwards; the reported accesses are the operand expressions that form this same move (for example value_if() on a result that still holds its value). | Proposed |
 | DEV-024.04 | `core/src/value/value_storage.cpp:299` | `m_storage = std::move(*allocation.value_if());` | The object is moved exactly once in this expression and is not read again afterwards; the reported accesses are the operand expressions that form this same move (for example value_if() on a result that still holds its value). | Proposed |
+
+---
+
+## clang-tidy suppressions (CT)
+
+clang-tidy (`.clang-tidy`, #146) findings that are kept on purpose. Each is suppressed in the
+source with `// NOLINT(check)` or `// NOLINTNEXTLINE(check)` next to its CT ID, or, for CT-003,
+by disabling the check in `.clang-tidy`. Status as for the MISRA records.
+
+| ID | Check | Locations | Why it is kept | Compensating measure | Status |
+| --- | --- | --- | --- | --- | --- |
+| CT-001 | `cppcoreguidelines-no-malloc` | `cli/src/host_io.cpp`, `allocate()` and `release()` | The host CLI's storage callbacks implement the library's C-style `storage_callbacks` interface with `std::malloc`/`std::free`; RAII is not possible across that interface. The CLI is host-only and QM. Same lines as DEV-208. | Allocation failure is returned as `allocation_failure`; every block is released through the paired callback; sanitizer runs. | Proposed (#146) |
+| CT-002 | `cppcoreguidelines-rvalue-reference-param-not-moved` | `core/src/value/document.cpp`, both `document::append_member()` overloads; `core/src/value/document_access.cpp`, `attach_parsed_member()` | The `&&` parameter states that the caller hands the name over, but the name is moved only on success, inside the attach function through a pointer; on failure the caller keeps it. Changing the public signature would break callers. | Units for successful and failed member attachment. | Proposed (#146) |
+| CT-003 | `cppcoreguidelines-avoid-const-or-ref-data-members` (disabled in `.clang-tidy`) | Reference members in `cli/src/inspect_command.cpp`, `cli/src/run_command.cpp`, `core/src/schema/evaluator.cpp`, `core/src/schema/regex.cpp` (10 members) | Short-lived context objects that borrow their inputs for one call; a reference states never-null and never-reseated, and these objects are never assigned. Pointers would add a null state without benefit. | The objects do not outlive the call that creates them (review); sanitizer runs. | Proposed (#146) |
+| CT-004 | `cppcoreguidelines-special-member-functions` | `includes/adaptive_json5/result.hpp`, class `result` | The class declares its copy and move constructors (to keep them `noexcept`) and deletes both assignments, but leaves the destructor implicit. Declaring it makes the MISRA audit query `implicit-declaration-of-copy-constructor-audit` report a deprecated implicit copy constructor; the implicit destructor is correct and non-throwing (static assertions). Same class as DEV-020.12. | Static assertions on non-throwing destruction; result units. | Proposed (#146) |

@@ -288,14 +288,16 @@ namespace adaptive_json5
       return scalar_result::failure(*string.error_if());
     }
 
-    if (string.value_if()->has_value())
+    auto& string_value = *string.value_if();
+
+    if (string_value.has_value())
     {
       // MISRA rule: RULE-28-6-3 cpp/misra/object-used-while-in-potentially-moved-from-state
       // MISRA justification: The object is moved exactly once in this expression and is not read again
       // afterwards; the reported accesses are the operand expressions that form this same move (for example
       // value_if() on a result that still holds its value).
       // codeql::misra_deviation_next_line(DEV-024.03)
-      scalar_token token{std::in_place_type<string_token>, std::move(**string.value_if())};
+      scalar_token token{std::in_place_type<string_token>, std::move(*string_value)};
       return detail::finish_scalar_token(source, candidate, std::move(token), mode);
     }
 
@@ -305,9 +307,11 @@ namespace adaptive_json5
       return scalar_result::failure(*number.error_if());
     }
 
-    if (number.value_if()->has_value())
+    const auto& number_value = *number.value_if();
+
+    if (number_value.has_value())
     {
-      scalar_token token{std::in_place_type<number_token>, **number.value_if()};
+      scalar_token token{std::in_place_type<number_token>, *number_value};
       return detail::finish_scalar_token(source, candidate, std::move(token), mode);
     }
 

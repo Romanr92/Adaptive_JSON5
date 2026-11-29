@@ -90,6 +90,10 @@ jobs:
           path: build/misra-sarif/
           if-no-files-found: error
           retention-days: 30
+      # Last, so the reports and badges above are produced either way (#146): every existing
+      # result is justified in the source, so any open result is a new finding.
+      - name: Block new CodeQL findings
+        run: python3 tools/static_analysis_gate.py codeql build/misra-open-sarif
 
   publish-badge:
     needs: misra-cpp

@@ -258,7 +258,9 @@ namespace adaptive_json5
       return primitive_result::failure(*recognition.error_if());
     }
 
-    if (!token.value_if()->has_value())
+    auto& scanned = *token.value_if();
+
+    if (!scanned.has_value())
     {
       return primitive_result::success(std::nullopt);
     }
@@ -276,7 +278,7 @@ namespace adaptive_json5
     value.byte_length = scan.source.offset() - source.offset();
 
     // Preserve metadata before transferring the token's owned string content.
-    if (const auto* string = std::get_if<string_token>(&**token.value_if()); string != nullptr)
+    if (const auto* string = std::get_if<string_token>(&*scanned); string != nullptr)
     {
       constexpr std::size_t c_retained_warning_entries = 1;
 
@@ -299,7 +301,7 @@ namespace adaptive_json5
       value.first_warning = string->first_warning;
     }
 
-    return append_scanned_primitive(destination, source, input, options, storage, work, **token.value_if(), value);
+    return append_scanned_primitive(destination, source, input, options, storage, work, *scanned, value);
   }
 
   namespace

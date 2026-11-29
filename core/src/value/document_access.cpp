@@ -24,6 +24,9 @@ namespace adaptive_json5
      * @brief Append a completed named value to a detached object without ancestor traversal.
      * @par ID SWU-VALUE-043
      */
+    // CT-002: the name is moved only on
+    // success, inside attach_to_detached_parent(); on failure the caller keeps it.
+    // NOLINTNEXTLINE(cppcoreguidelines-rvalue-reference-param-not-moved)
     status_result document_access::attach_parsed_member(document& values, value_index object, decoded_string&& name,
                                                         value_index child, source_span name_span,
                                                         std::size_t input_size) noexcept

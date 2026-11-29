@@ -181,7 +181,7 @@ namespace adaptive_json5::detail
         }
         if (*equal.value_if())
         {
-          return found::success(**member.value_if());
+          return found::success(*member.value_if());
         }
       }
     }

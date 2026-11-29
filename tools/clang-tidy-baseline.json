@@ -1,0 +1,7 @@
+{
+  "tool": "clang-tidy",
+  "version": "23.1.6",
+  "config": ".clang-tidy",
+  "note": "Existing findings that do not block (#146). Regenerate with python tools/static_analysis_gate.py clang-tidy --write-current tools/clang-tidy-baseline.json",
+  "findings": []
+}

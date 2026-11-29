@@ -183,8 +183,17 @@ namespace adaptive_json5
     // neither 'I' nor 'N', so it is left to the other recognizers, as before.
     cursor probe = candidate;
     const auto first_decoded = decode_utf8(probe);
-    const bool decodable = first_decoded.has_value() && first_decoded.value_if()->has_value();
-    const std::uint32_t first_scalar = decodable ? (*first_decoded.value_if())->value : std::uint32_t{};
+    std::uint32_t first_scalar = std::uint32_t{};
+
+    if (first_decoded.has_value())
+    {
+      const auto& decoded = *first_decoded.value_if();
+
+      if (decoded.has_value())
+      {
+        first_scalar = decoded->value;
+      }
+    }
     const bool infinity = (first_scalar == c_infinity_spelling.front());
     if (!infinity && (first_scalar != c_nan_spelling.front()))
     {

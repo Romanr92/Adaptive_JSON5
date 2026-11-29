@@ -178,6 +178,9 @@ namespace adaptive_json5
    * The cycle check walks the parent's ancestors: O(depth), bounded by the record count.
    * @par ID SWU-VALUE-032
    */
+  // CT-002: the name is moved only on
+  // success, inside attach_child(); on failure the caller keeps it (see @param name).
+  // NOLINTNEXTLINE(cppcoreguidelines-rvalue-reference-param-not-moved)
   status_result document::append_member(value_index object, decoded_string&& name, value_index child) noexcept
   {
     return detail::attach_child(m_values, m_root, object, child, &name);
@@ -201,6 +204,9 @@ namespace adaptive_json5
    * The cycle check walks the parent's ancestors: O(depth), bounded by the record count.
    * @par ID SWU-VALUE-033
    */
+  // CT-002: the name is moved only on
+  // success, inside attach_child(); on failure the caller keeps it (see @param name).
+  // NOLINTNEXTLINE(cppcoreguidelines-rvalue-reference-param-not-moved)
   status_result document::append_member(value_index object, decoded_string&& name, value_index child,
                                         adaptive_json5::source_span name_span, std::size_t input_size) noexcept
   {

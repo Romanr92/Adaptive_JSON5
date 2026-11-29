@@ -683,7 +683,7 @@ namespace adaptive_json5
 
         if (converted.has_value())
         {
-          return fast_result::success(*converted);
+          return fast_result::success(converted);
         }
       }
 #endif // ADAPTIVE_JSON5_EISEL_LEMIRE
@@ -709,9 +709,12 @@ namespace adaptive_json5
       using scale_result = result<std::optional<T>>;
       using limits = std::numeric_limits<T>;
 
-      constexpr auto c_overflow_scale = static_cast<std::size_t>(limits::max_exponent10 + 1);
+      // Computed as int (min_exponent10 is negative), then converted; both values are small and positive.
+      constexpr std::int32_t c_overflow_exponent = limits::max_exponent10 + 1;
+      constexpr auto c_overflow_scale = static_cast<std::size_t>(c_overflow_exponent);
       // 10^-c is below half the smallest subnormal, so such values always round to zero.
-      constexpr auto c_underflow_scale = static_cast<std::size_t>(limits::digits10 - limits::min_exponent10 + 3);
+      constexpr std::int32_t c_underflow_exponent = limits::digits10 - limits::min_exponent10 + 3;
+      constexpr auto c_underflow_scale = static_cast<std::size_t>(c_underflow_exponent);
 
       // Reject certain overflow before reserving scratch or loading digits.
       if (!parts.scale_negative && (parts.scale_magnitude > c_overflow_scale))
