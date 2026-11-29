@@ -187,7 +187,7 @@ so runner and toolchain drift shows without pull requests (#130):
 - `sanitizers`, `fuzz`, `compiler-diversity` (GCC 13 and Clang 18) and `misra-cpp`
   (CodeQL security queries and the MISRA C++:2023 pack, failing on any result not justified
   in the source); see `AGENTS.md`.
-- `clang-tidy`: clang-tidy 18 with `.clang-tidy` on the production sources, failing on
+- `clang-tidy`: clang-tidy 23.1.6 (pinned LLVM release) with `.clang-tidy` on the production sources, failing on
   findings not in `tools/clang-tidy-baseline.json` (`tools/static_analysis_gate.py`, #146).
 - `examples`: builds the example programs and checks their output. It is non-blocking.
 - `cli`: builds `adaptive_json5_examples` with the schema component and runs it on known
