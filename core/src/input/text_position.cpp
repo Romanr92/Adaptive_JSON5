@@ -119,12 +119,9 @@ namespace adaptive_json5
 } // namespace adaptive_json5
 
 // DO NOT MERGE: deliberate static-analysis violation for the one-time check of #146.
+// An octal constant compiles cleanly but breaks MISRA C++:2023 Rule 5.13.3.
 int aj5_static_analysis_probe(int value)
 {
-  int result;
-  if (value > 0)
-  {
-    result = 1;
-  }
-  return result;
+  const int octal = 010;
+  return value + octal;
 }
