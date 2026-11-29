@@ -63,10 +63,10 @@ namespace adaptive_json5
     // codeql::misra_deviation_next_line(DEV-020.60)
     struct string_body_state
     {
-        std::size_t max_units;
-        std::size_t warning_allowance;
-        decoded_string_builder* output;
-        const string_warning_sink* sink;
+        std::size_t max_units = 0U;
+        std::size_t warning_allowance = 0U;
+        decoded_string_builder* output = nullptr;
+        const string_warning_sink* sink = nullptr;
         string_checks checks;
         // MISRA rule: RULE-5-13-4 cpp/misra/unsigned-integer-literals-not-appropriately-suffixed
         // MISRA justification: Empty-brace value-initialization contains no integer literal. The tool reports the

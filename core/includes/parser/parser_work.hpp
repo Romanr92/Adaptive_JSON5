@@ -60,10 +60,10 @@ namespace adaptive_json5
     // codeql::misra_deviation_next_line(DEV-020.42)
     struct [[nodiscard]] limited_scan
     {
-        cursor source;            // Scan cursor positioned at start_offset.
-        std::size_t start_offset; // Original offset where the scan begins.
-        std::size_t view_end;     // Exclusive original offset where visible bytes end.
-        bool cut;                 // True when real input continues after view_end.
+        cursor source;                 // Scan cursor positioned at start_offset.
+        std::size_t start_offset = 0U; // Original offset where the scan begins.
+        std::size_t view_end = 0U;     // Exclusive original offset where visible bytes end.
+        bool cut = false;              // True when real input continues after view_end.
     };
 
     /**

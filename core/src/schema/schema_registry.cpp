@@ -110,7 +110,7 @@ namespace adaptive_json5
    * @par ID SWU-SCHEMA-121
    */
   schema_registry::schema_registry(accounted_storage& storage, owned_block&& entries, std::size_t capacity) noexcept
-      : m_storage(&storage), m_entries(std::move(entries)), m_capacity(capacity), m_size(0U)
+      : m_storage(&storage), m_entries(std::move(entries)), m_capacity(capacity)
   {
   }
 

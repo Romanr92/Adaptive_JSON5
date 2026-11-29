@@ -157,6 +157,15 @@ namespace adaptive_json5
       result& operator=(result&&) = delete;
 
       /**
+       * @brief Destroy the active value or error.
+       * @par Requirements
+       * P002; J5-003.
+       * @note Declared so that all five special members are explicit; the variant destroys the
+       * active alternative without throwing (see the static assertions above).
+       */
+      ~result() noexcept = default;
+
+      /**
        * @brief Report whether the result contains a success value.
        * @par Requirements
        * P002; J5-003.

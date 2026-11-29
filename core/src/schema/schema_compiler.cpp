@@ -643,9 +643,8 @@ namespace adaptive_json5
                                 std::size_t child) noexcept
     {
       const auto name_span = entry.member_name_source_span();
-      const std::optional<source_span> where = (name_span.has_value() && name_span.value_if()->has_value())
-                                                 ? **name_span.value_if()
-                                                 : std::optional<source_span>{};
+      const std::optional<source_span> where =
+        name_span.has_value() ? *name_span.value_if() : std::optional<source_span>{};
       const auto program = detail::compile_regex(name, state.regex_code, state.regex_ranges, state.scratch, state.steps,
                                                  state.limits.max_compile_steps, where);
       if (!program.has_value())

@@ -42,7 +42,7 @@ namespace adaptive_json5
       accounted_storage* m_storage;
       owned_block m_entries;
       std::size_t m_capacity;
-      std::size_t m_size;
+      std::size_t m_size = 0U;
 
       /**
        * @brief Store the borrowed storage and the empty entry table.
