@@ -165,7 +165,7 @@ the consuming project supplies them. No particular SDK or vendor port is mandate
 GitHub Actions runs these jobs for every pull request; updating a pull request cancels
 its older in-progress runs. The merge-check workflows (`unit-tests`, validation tests,
 `schema-conformance`, `formatting`, `tools`, `sanitizers`, `compiler-diversity`,
-`misra-cpp`, and `fuzz`) also run on every push to `main` and every Monday at 03:23 UTC,
+`misra-cpp`, `clang-tidy`, the two self-checks and `fuzz`) also run on every push to `main` and every Monday at 03:23 UTC,
 so runner and toolchain drift shows without pull requests (#130):
 
 - `unit-tests`: host GoogleTest on Ubuntu, exceptions OFF and ON, RTTI OFF, in `Debug`
@@ -185,7 +185,10 @@ so runner and toolchain drift shows without pull requests (#130):
 - `tools`: all Python units under `tools/tests` (packaging, import, parent-project probe,
   analyzers) and a byte-for-byte regeneration of the three generated tables.
 - `sanitizers`, `fuzz`, `compiler-diversity` (GCC 13 and Clang 18) and `misra-cpp`
-  (CodeQL with MISRA C++:2023); see `AGENTS.md`.
+  (CodeQL security queries and the MISRA C++:2023 pack, failing on any result not justified
+  in the source); see `AGENTS.md`.
+- `clang-tidy`: clang-tidy 18 with `.clang-tidy` on the production sources, failing on
+  findings not in `tools/clang-tidy-baseline.json` (`tools/static_analysis_gate.py`, #146).
 - `examples`: builds the example programs and checks their output. It is non-blocking.
 - `cli`: builds `adaptive_json5_examples` with the schema component and runs it on known
   example files (`ctest -L cli_smoke`), comparing exit codes and output with

@@ -48,6 +48,7 @@ high-performance computer. It is developed towards ISO 26262 ASIL B(D) and ISO/S
 
 | Check / metric | Status / report |
 | --- | --- |
+| clang-tidy | [![clang-tidy](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/clang-tidy.yml/badge.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/clang-tidy.yml) |
 | MISRA / CodeQL workflow | [![MISRA / CodeQL workflow](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/misra-cpp.yml/badge.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/misra-cpp.yml) |
 | Critical findings | [![Critical findings](https://raw.githubusercontent.com/Romanr92/Adaptive_JSON5/metrics-misra/misra-critical.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/misra-cpp.yml) |
 | High findings | [![High findings](https://raw.githubusercontent.com/Romanr92/Adaptive_JSON5/metrics-misra/misra-high.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/misra-cpp.yml) |
