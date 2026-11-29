@@ -431,7 +431,8 @@ def main():
     print("Downloading query packs and running analysis; HTML opens after completion.", flush=True)
     print(f"Analysis logs: {ROOT / database / 'log'}", flush=True)
     run("codeql", "database", "analyze", database,
-        "codeql/misra-cpp-coding-standards", "codeql/cpp-queries",
+        # Same pinned MISRA pack as .github/codeql/misra.yml (#146).
+        "codeql/misra-cpp-coding-standards@2.63.0", "codeql/cpp-queries",
         "--download", "--verbose", "--threads=0", "--format=sarifv2.1.0", f"--output={report}")
     data = apply_deviations(ROOT / report)
     findings = sum(not accepted_justifications(result) for item in data.get("runs", [])

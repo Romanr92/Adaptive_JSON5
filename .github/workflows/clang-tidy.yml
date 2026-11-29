@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
+name: clang-tidy
+
+# clang-tidy static analysis (#146): CERT C++, bugprone and selected C++ Core Guidelines
+# checks (.clang-tidy) on the production sources of the same build as the MISRA scan.
+# Findings recorded in tools/clang-tidy-baseline.json do not block; any other finding does.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # Weekly run catches runner and toolchain drift without PRs (#130).
+  schedule:
+    - cron: "23 3 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: clang-tidy-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  clang-tidy:
+    name: clang-tidy (Clang 18)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Install Clang, clang-tidy and Ninja
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes clang-18 clang-tidy-18 ninja-build
+          clang-tidy-18 --version
+      # The same configuration as the MISRA scan: parser, schema and CLI, exceptions and RTTI OFF.
+      - name: Configure and export the compilation database
+        run: >-
+          cmake -S . -B build/clang-tidy -G Ninja
+          -DCMAKE_CXX_COMPILER=clang++-18 -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+          -DADAPTIVE_JSON5_BUILD_LIBRARY=ON
+          -DADAPTIVE_JSON5_BUILD_EXECUTABLE=ON
+          -DADAPTIVE_JSON5_BUILD_TESTS=OFF
+          -DADAPTIVE_JSON5_BUILD_VALIDATION_TESTS=OFF
+          -DADAPTIVE_JSON5_BUILD_SCHEMA=ON
+          -DADAPTIVE_JSON5_ENABLE_EXCEPTIONS=OFF
+          -DADAPTIVE_JSON5_ENABLE_RTTI=OFF
+      - name: Run clang-tidy and block new findings
+        run: >-
+          python3 tools/static_analysis_gate.py clang-tidy --build-dir build/clang-tidy
+          --clang-tidy clang-tidy-18 --jobs "$(nproc)"
+          --write-current build/clang-tidy/clang-tidy-current.json
+      # The current findings, to review or to shrink the baseline once findings are fixed.
+      - name: Upload the current findings
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: clang-tidy-findings
+          path: build/clang-tidy/clang-tidy-current.json
+          if-no-files-found: warn
+          retention-days: 30
