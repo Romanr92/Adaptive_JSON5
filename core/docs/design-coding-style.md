@@ -200,6 +200,18 @@ The other conventions:
 - **Declare `const` wherever possible,** including local results and computed sizes.
 - **List private members first.** In a class, the `private:` section comes before `public:`.
 
+**Known gaps.** Four places in the parser do not follow these rules yet. The owner decided to
+change the code rather than record exceptions (#137); the work is tracked in #207:
+
+| Place | Rule not yet followed |
+| --- | --- |
+| Near-cut error reclassification, `limited_scan_error()` in `core/src/parser/parser_work.cpp` (#125) | Propagate the first error unchanged |
+| Single-use parser state, not rolled back after a failure (`parser_engine`, ADR 0003 decision 9) | Validate before changing state |
+| Limited scans charged after the scan (`finish_limited_scan()`, #125) | Charge before work |
+| `static_cast<void>(frames.pop())` in `parser_container_open.cpp` and `parser_container_close.cpp` (DEV-014) | Never ignore a returned result |
+
+Until #207 is resolved, new code follows the rules; these four places are not a precedent.
+
 ## Real-time profiles and freedom from interference
 
 Where a consuming real-time environment requires it, follow **IEEE Std
