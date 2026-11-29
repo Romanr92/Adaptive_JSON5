@@ -36,6 +36,24 @@ when relying on evolving guidance.
 - [MISRA C++:2023, official publication](https://misra.org.uk/product/misra-cpp2023/).
 - [SEI CERT C++ Coding Standard and published edition/errata](https://cmu-sei.github.io/secure-coding-standards/sei-cert-cpp-coding-standard/).
 
+### Editions and other standards
+
+| Standard | Edition used | Status in this project |
+| --- | --- | --- |
+| MISRA C++:2023 | First edition, October 2023 | Adopted baseline. Whether a technical corrigendum applies is **to be confirmed by the owner** against the licensed text; none is applied until then. |
+| SEI CERT C++ Coding Standard | 2016 edition with its official errata | Adopted. The online wiki is consulted for clarifications only, with its access date. |
+| AUTOSAR C++14 Coding Guidelines | R19-03, its last release | **Supplementary reference, not adopted.** It covers C++14 only, and MISRA C++:2023 incorporates most of it for C++17. It may be consulted where MISRA is silent; it is not a compliance target. |
+| BARR-C:2018 Embedded C Coding Standard | 2018 | **Supplementary reference, not adopted.** It is a C standard; its layout rules are tailored as below and its other rules are covered by MISRA C++:2023 and CERT C++. |
+
+BARR-C:2018 tailoring (where this project differs, and why):
+
+| BARR-C:2018 | This project | Reason |
+| --- | --- | --- |
+| Lines of at most 80 characters | At most 120 (`.clang-format` `ColumnLimit: 120`) | Long qualified C++ names and `noexcept`/`[[nodiscard]]` declarations; `clang-format` enforces the limit. |
+| Indent by 4 spaces | 2 spaces (`IndentWidth: 2`) | Repository style, applied by `clang-format`. |
+| C99 | C++17 | The library is a C++17 library (J5-001). |
+| No type inference (C has no `auto`) | `auto` allowed where the type is obvious from the right-hand side, for example `const auto parsed = parse(...)` with a `result<T>` | Keeps `result<T>` handling readable; the declared type is still checked by the compiler. |
+
 Apply the relevant rules to production C++, public headers, illustrative examples
 and test code. Identify host-only GoogleTest facilities and incorporated code
 separately when assessing applicability; their use is not evidence that they
@@ -53,8 +71,10 @@ exception mode; do not silently weaken either the standard or a project contract
 
 Adoption is a coding obligation, not a claim that existing code has completed a
 MISRA/CERT compliance assessment. Existing implementation requires review before
-any such claim. Automated quality checks remain GoogleTest units and formatting;
-this decision adds no static-analysis, certification or other automated gate.
+any such claim. The automated checks that support it, including static analysis
+with CodeQL and the MISRA C++:2023 query pack (#146), are listed in `AGENTS.md` and
+`docs/ISO26262-safety/verification-strategy.md`; adopting the standards does not by
+itself add a certification.
 
 ## Function size and complexity
 
@@ -112,7 +132,7 @@ The pinned host GoogleTest targets also receive the helper in the dependency
 setup with its `THIRD_PARTY` option, which keeps the language, exception, RTTI
 and sanitizer settings but not the project warning set; this does not establish
 dependency standards compliance. It also applies when compiler exceptions are
-enabled. Automated quality checks remain unit tests and formatting.
+enabled. The automated checks are listed in `AGENTS.md`.
 
 ## Control flow and error handling
 
@@ -145,7 +165,11 @@ status_result parser_stack::push(parser_frame&& frame, work_budget& work) noexce
 }
 ```
 
-Multiple `return` statements are therefore intended. MISRA C++:2008 required a single point
+Multiple `return` statements are therefore intended. They are safe because every resource is
+held by an RAII owner (`owned_block`, `document_storage_owner` and similar), whose destructor
+releases it on every early return; no path has to
+remember a manual clean-up. This is the rationale for not following the "one entry and one
+exit point" method of ISO 26262-6 Table 6, item 1a. MISRA C++:2008 required a single point
 of exit; MISRA C++:2023 is the selected baseline. This choice has not yet been checked
 against the licensed 2023 text: if that review finds a conflicting rule, record a deviation
 as described above rather than changing this convention silently.
@@ -167,7 +191,10 @@ The other conventions:
   subtraction form (`additional > limit - current`) so that the check itself cannot overflow.
 - **No recursion and no hidden allocation.** Iterate with explicit, bounded state. All memory
   comes from the caller's storage callbacks; never use the global heap outside the optional
-  hosted library.
+  hosted library. The hosted library (`AdaptiveJSON5::hosted`) is outside the safety scope
+  (QM only, `docs/ISO26262-safety/seooc-assumptions.md`): a safety-related build has
+  `ADAPTIVE_JSON5_BUILD_HOSTED=OFF` and links only `AdaptiveJSON5::parser`, so its heap use
+  needs no MISRA deviation. The MISRA scan does not analyse it.
 - **Braces on every branch,** even a single statement, and one condition per early return where
   that keeps the reason clear.
 - **Declare `const` wherever possible,** including local results and computed sizes.
