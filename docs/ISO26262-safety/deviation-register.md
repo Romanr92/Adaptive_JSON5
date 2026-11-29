@@ -3,7 +3,7 @@
 | Item | Value |
 | --- | --- |
 | Issues | [#137](https://github.com/Romanr92/Adaptive_JSON5/issues/137) deviation register; [#166](https://github.com/Romanr92/Adaptive_JSON5/issues/166) baseline MISRA findings |
-| Standard | MISRA C++:2023, applied as described in [coding-guidelines.md](coding-guidelines.md) |
+| Standard | MISRA C++:2023, first edition (October 2023), applied as described in [coding-guidelines.md](coding-guidelines.md). TC1:2026 is published but not adopted; its assessment is pending ([coding style](../../core/docs/design-coding-style.md#editions-and-other-standards)). Recorded 2026-11-29. |
 | Findings source | [misra-baseline-findings.md](misra-baseline-findings.md) (CodeQL `codeql/misra-cpp-coding-standards`) |
 | Purpose | Optional audit index. Status records historical review decisions. |
 | Scope | The parser library `AdaptiveJSON5::parser` and the optional schema component, as analysed by the `misra-cpp` workflow. The hosted add-on, the schema component and the testing CLI are QM only ([SEooC assumptions](seooc-assumptions.md)); the hosted add-on's heap use is therefore not a deviation and is not analysed. |

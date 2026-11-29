@@ -40,10 +40,25 @@ when relying on evolving guidance.
 
 | Standard | Edition used | Status in this project |
 | --- | --- | --- |
-| MISRA C++:2023 | First edition, October 2023 | Adopted baseline. Whether a technical corrigendum applies is **to be confirmed by the owner** against the licensed text; none is applied until then. |
+| MISRA C++:2023 | First edition, October 2023 (the edition this project's rules, deviations and review are based on; recorded 2026-11-29) | Adopted baseline. **Technical Corrigendum 1 (TC1:2026)** is published; MISRA states that it corrects the text and adds no new guidelines. It is **not adopted yet**: the TC1 assessment below is pending. |
 | SEI CERT C++ Coding Standard | 2016 edition with its official errata | Adopted. The online wiki is consulted for clarifications only, with its access date. |
 | AUTOSAR C++14 Coding Guidelines | R19-03, its last release | **Supplementary reference, not adopted.** It covers C++14 only, and MISRA C++:2023 incorporates most of it for C++17. It may be consulted where MISRA is silent; it is not a compliance target. |
 | BARR-C:2018 Embedded C Coding Standard | 2018 | **Supplementary reference, not adopted.** It is a C standard; its layout rules are tailored as below and its other rules are covered by MISRA C++:2023 and CERT C++. |
+
+**Pending MISRA C++:2023 TC1 assessment** (owner, before TC1 is adopted):
+
+1. Confirm the edition and revision of the licensed PDF; TC1:2026 is available to existing
+   purchasers through their MISRA account.
+2. Review MISRA's change summary for TC1 and decide whether any correction affects the code,
+   the [deviation register](../../docs/ISO26262-safety/deviation-register.md) or a rule
+   interpretation used here.
+3. Check the analyzer separately: the `misra-cpp` workflow uses the CodeQL pack
+   `codeql/misra-cpp-coding-standards` **without a pinned version** (`.github/codeql/misra.yml`),
+   so the exact pack version is not recorded today. Pin it, record its version and its
+   documented TC1 coverage. A successful analysis does not show that the pack supports TC1.
+
+Until then the baseline stays the first edition; TC1 is not marked adopted only because it is
+the latest version.
 
 BARR-C:2018 tailoring (where this project differs, and why):
 
