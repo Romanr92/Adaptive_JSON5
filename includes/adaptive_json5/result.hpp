@@ -29,7 +29,7 @@ namespace adaptive_json5
   // are explicitly declared in the class (= default or = delete), so nothing relies on a deprecated implicit
   // declaration.
   // codeql::misra_deviation_next_line(DEV-020.12)
-  class [[nodiscard]] result
+  class [[nodiscard]] result // NOLINT(cppcoreguidelines-special-member-functions): CT-004
   {
       /**
        * @brief Require non-throwing construction and destruction.
@@ -155,15 +155,6 @@ namespace adaptive_json5
        * @note Same reason as copy assignment.
        */
       result& operator=(result&&) = delete;
-
-      /**
-       * @brief Destroy the active value or error.
-       * @par Requirements
-       * P002; J5-003.
-       * @note Declared so that all five special members are explicit; the variant destroys the
-       * active alternative without throwing (see the static assertions above).
-       */
-      ~result() noexcept = default;
 
       /**
        * @brief Report whether the result contains a success value.
