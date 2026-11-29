@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # Weekly run catches runner and toolchain drift (ubuntu-latest, MSYS2 GCC) without PRs (#130).
+  # Weekly run catches runner and toolchain drift (runner image updates, MSYS2 GCC) without PRs (#130).
   schedule:
     - cron: "23 3 * * 1"
 
@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Install Clang and Ninja
@@ -43,7 +43,7 @@ jobs:
           -DADAPTIVE_JSON5_ENABLE_EXCEPTIONS=OFF
           -DADAPTIVE_JSON5_ENABLE_RTTI=OFF
       - name: Initialize CodeQL MISRA and security analysis
-        uses: github/codeql-action/init@v4
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: c-cpp
           build-mode: manual
@@ -55,7 +55,7 @@ jobs:
       - name: Trace Clang compilation
         run: cmake --build build/misra --parallel "$(nproc)" --target adaptive_json5_examples
       - name: Run CodeQL MISRA and security analysis
-        uses: github/codeql-action/analyze@v4
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: misra-cpp-2023-clang
           output: build/misra-sarif
@@ -74,7 +74,7 @@ jobs:
               --upload-sarif "build/misra-open-sarif/${report##*/}" --no-open
           done
       - name: Upload open CodeQL findings
-        uses: github/codeql-action/upload-sarif@v4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: misra-cpp-2023-clang
           sarif_file: build/misra-open-sarif
@@ -84,7 +84,7 @@ jobs:
           --output build/misra-sarif/misra.svg --output-dir build/misra-sarif
       - name: Upload MISRA reports
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: misra-report-html
           path: build/misra-sarif/

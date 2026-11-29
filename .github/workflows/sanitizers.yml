@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # Weekly run catches runner and toolchain drift (ubuntu-latest, MSYS2 GCC) without PRs (#130).
+  # Weekly run catches runner and toolchain drift (runner image updates, MSYS2 GCC) without PRs (#130).
   schedule:
     - cron: "23 3 * * 1"
 
@@ -30,7 +30,7 @@ jobs:
       matrix:
         exceptions: ['OFF', 'ON']
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       # J5-052: a comma-decimal locale, so the locale-independence unit test runs instead of skipping.
@@ -51,7 +51,7 @@ jobs:
         run: python3 tools/runtime_checks.py sanitizers --exceptions ${{ matrix.exceptions }} --jobs 4
       - name: Upload sanitizers report and evidence
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: sanitizers-report-html-${{ matrix.exceptions }}
           path: |
