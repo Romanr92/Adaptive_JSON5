@@ -30,6 +30,23 @@ def run(*args, cwd=None):
     return subprocess.check_output([str(arg) for arg in args], cwd=cwd, text=True).strip()
 
 
+def packaged_headers(includes):
+    """Return the public headers a release package installs, relative to includes/.
+
+    Packages ship the embedded parser only: they are built with ADAPTIVE_JSON5_BUILD_HOSTED=OFF
+    and ADAPTIVE_JSON5_BUILD_SCHEMA=OFF, and CMakeLists.txt then excludes every path component
+    named "hosted" or "schema" and the file "schema.hpp" (#131: the schema exclusion was missing
+    here, so every 0.2.1 package build failed its inventory check).
+    """
+    headers = set()
+    for path in includes.rglob("*.hpp"):
+        relative = path.relative_to(includes)
+        if "hosted" in relative.parts or "schema" in relative.parts or relative.name == "schema.hpp":
+            continue
+        headers.add(relative)
+    return headers
+
+
 def release_version(tag):
     """Return the CMake numeric version, retaining the caller's exact tag elsewhere."""
     match = re.fullmatch(r"v?(\d+\.\d+\.\d+)(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?", tag)
@@ -119,9 +136,7 @@ def main():
         subprocess.run(["cmake", "--install", str(build), "--prefix", str(stage)], check=True)
         if not (stage / "libadaptive_json5_parser.a").is_file():
             parser.error("Installed static .a archive is missing")
-        # Packages ship the embedded parser only; the optional hosted header is not installed.
-        expected = {p.relative_to(source / "includes") for p in (source / "includes").rglob("*.hpp")
-                    if "hosted" not in p.relative_to(source / "includes").parts}
+        expected = packaged_headers(source / "includes")
         actual = {p.relative_to(stage / "include") for p in (stage / "include").rglob("*.hpp")}
         if expected != actual:
             parser.error("Installed public-header inventory differs from supported headers")
