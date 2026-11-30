@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tarfile
 import tempfile
 import unittest
@@ -350,6 +351,17 @@ class InstalledPackageTests(unittest.TestCase):
                                       "REQUIRED COMPONENTS parser", version=PROJECT_VERSION)
         self.assertTrue(succeeded, output)
         self.assertIn("FOUND=[1]", output)
+
+    def test_release_header_inventory_matches_a_real_install(self):
+        # package_release.py compares the installed headers with packaged_headers(); a real
+        # parser-only install (hosted and schema OFF, as in packages) must match it exactly (#131).
+        sys.path.insert(0, str(REPOSITORY / "tools"))
+        import package_release  # noqa: E402
+        expected = package_release.packaged_headers(REPOSITORY / "includes")
+        installed = {p.relative_to(self.without_hosted / "include")
+                     for p in (self.without_hosted / "include").rglob("*.hpp")}
+        self.assertEqual(installed, expected)
+        self.assertFalse(any("schema" in p.parts or p.name == "schema.hpp" for p in expected))
 
     def test_missing_hosted_is_reported_when_optional(self):
         succeeded, output = self.find(self.without_hosted, "optional",

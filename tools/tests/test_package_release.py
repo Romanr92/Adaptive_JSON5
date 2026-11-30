@@ -18,6 +18,25 @@ package_release = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(package_release)
 
 
+class ChecksumFileTests(unittest.TestCase):
+    """SHA256SUMS inside the package (#131)."""
+
+    def test_every_file_is_listed_in_sha256sum_format(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as temporary:
+            stage = Path(temporary)
+            (stage / "include/adaptive_json5").mkdir(parents=True)
+            files = {"libadaptive_json5_parser.a": b"!<arch>\n", "include/adaptive_json5/error.hpp": b"// h\n"}
+            for name, data in files.items():
+                (stage / name).write_bytes(data)
+            package_release.write_checksums(stage)
+            package_release.write_checksums(stage)  # A rerun must not list the file itself.
+            lines = (stage / "SHA256SUMS").read_bytes().decode("utf-8").splitlines()
+            self.assertEqual(len(lines), len(files))
+            self.assertEqual(set(lines), {f"{hashlib.sha256(data).hexdigest()}  {name}"
+                                          for name, data in files.items()})
+
+
 class ReleaseTagTests(unittest.TestCase):
     def test_numeric_tag_used_by_published_release(self):
         self.assertEqual(package_release.release_version("0.1.0"), "0.1.0")

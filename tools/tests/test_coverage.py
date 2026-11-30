@@ -46,8 +46,14 @@ class GcovrVersionTests(unittest.TestCase):
         self.assertIn(f"gcovr=={coverage.GCOVR_VERSION}", problem)
 
     def test_workflow_installs_the_pinned_version(self):
-        workflow = (REPOSITORY / ".github/workflows/unit-test-coverage.yml").read_text(encoding="utf-8")
-        self.assertEqual(re.findall(r"gcovr==([0-9.]+)", workflow), [coverage.GCOVR_VERSION])
+        # Both coverage workflows install from the hashed requirements file (#131), which pins this version.
+        requirements = (REPOSITORY / "tools/coverage-requirements.txt").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r"^gcovr==([0-9.]+)", requirements, re.M), [coverage.GCOVR_VERSION])
+        for name in ("unit-test-coverage.yml", "coverage-self-check.yml"):
+            with self.subTest(workflow=name):
+                workflow = (REPOSITORY / ".github/workflows" / name).read_text(encoding="utf-8")
+                self.assertIn("pip install --require-hashes -r tools/coverage-requirements.txt", workflow)
+                self.assertNotIn("gcovr==", workflow)
 
     def test_script_rejects_a_mismatch_before_building(self):
         # Run the real entry point with a stub gcovr distribution of another version.

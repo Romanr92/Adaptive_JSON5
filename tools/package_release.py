@@ -30,6 +30,36 @@ def run(*args, cwd=None):
     return subprocess.check_output([str(arg) for arg in args], cwd=cwd, text=True).strip()
 
 
+def packaged_headers(includes):
+    """Return the public headers a release package installs, relative to includes/.
+
+    Packages ship the embedded parser only: they are built with ADAPTIVE_JSON5_BUILD_HOSTED=OFF
+    and ADAPTIVE_JSON5_BUILD_SCHEMA=OFF, and CMakeLists.txt then excludes every path component
+    named "hosted" or "schema" and the file "schema.hpp" (#131: the schema exclusion was missing
+    here, so every 0.2.1 package build failed its inventory check).
+    """
+    headers = set()
+    for path in includes.rglob("*.hpp"):
+        relative = path.relative_to(includes)
+        if "hosted" in relative.parts or "schema" in relative.parts or relative.name == "schema.hpp":
+            continue
+        headers.add(relative)
+    return headers
+
+
+def write_checksums(stage):
+    """Write SHA256SUMS in sha256sum format for every file of the package (#131).
+
+    An archive cannot hold its own checksum, so the .sha256 next to it checks the download,
+    while this file lets anyone check the extracted files: cd <package> && sha256sum -c SHA256SUMS.
+    """
+    lines = []
+    for path in sorted(p for p in stage.rglob("*") if p.is_file() and p.name != "SHA256SUMS"):
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        lines.append(f"{digest}  {path.relative_to(stage).as_posix()}\n")
+    (stage / "SHA256SUMS").write_text("".join(lines), encoding="utf-8", newline="\n")
+
+
 def release_version(tag):
     """Return the CMake numeric version, retaining the caller's exact tag elsewhere."""
     match = re.fullmatch(r"v?(\d+\.\d+\.\d+)(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?", tag)
@@ -41,7 +71,7 @@ def release_version(tag):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--platform", choices=PROFILES, required=True)
-    parser.add_argument("--version", required=True, help="Exact release tag, e.g. 0.2.1, v0.2.1 or 0.2.1-rc.1")
+    parser.add_argument("--version", required=True, help="Exact release tag, e.g. 0.2.2, v0.2.2 or 0.2.2-rc.1")
     parser.add_argument("--source-dir", type=Path, help="Released source checkout; defaults to this tool's repository")
     parser.add_argument("--build-dir", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, default=Path("dist"))
@@ -119,9 +149,7 @@ def main():
         subprocess.run(["cmake", "--install", str(build), "--prefix", str(stage)], check=True)
         if not (stage / "libadaptive_json5_parser.a").is_file():
             parser.error("Installed static .a archive is missing")
-        # Packages ship the embedded parser only; the optional hosted header is not installed.
-        expected = {p.relative_to(source / "includes") for p in (source / "includes").rglob("*.hpp")
-                    if "hosted" not in p.relative_to(source / "includes").parts}
+        expected = packaged_headers(source / "includes")
         actual = {p.relative_to(stage / "include") for p in (stage / "include").rglob("*.hpp")}
         if expected != actual:
             parser.error("Installed public-header inventory differs from supported headers")
@@ -136,6 +164,7 @@ def main():
         # consumer import helper. Its separate tooling revision is recorded above.
         shutil.copyfile(tooling / "cmake/ImportAdaptiveJSON5.cmake",
                         stage / "share/AdaptiveJSON5/cmake/ImportAdaptiveJSON5.cmake")
+        write_checksums(stage)
         timestamp = int(run("git", "show", "-s", "--format=%ct", "HEAD", cwd=source))
         # Normalize archive metadata, not library bytes: toolchain reproducibility is separate.
         with archive.open("wb") as output, gzip.GzipFile(fileobj=output, mode="wb", filename="", mtime=0) as compressed:

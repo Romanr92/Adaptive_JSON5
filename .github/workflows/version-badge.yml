@@ -28,7 +28,7 @@ jobs:
     timeout-minutes: 5
     steps:
       # A release event runs at the tagged commit; the generator comes from main.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event_name == 'release' && github.event.repository.default_branch || github.ref }}
           persist-credentials: false
@@ -48,7 +48,7 @@ jobs:
         run: |
           mkdir -p build/version
           python3 tools/metric_badges.py version release-tag.txt --output build/version/version.svg
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: version-badge
           path: build/version/
