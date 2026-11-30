@@ -223,6 +223,32 @@ The helper never acquires GoogleTest or changes parent flags.
    exception modes, hosts and compilers its CI runs covered, and what they did not.
 4. Create the tag and publish the release; the packages are built and attached below.
 
+## Verifying a release package
+
+Each release attaches, next to every `AdaptiveJSON5-<tag>-<profile>.tar.gz`:
+
+| Asset | Purpose |
+| --- | --- |
+| `<archive>.sha256` | Detects a corrupted download. It is uploaded with the archive, so it does not detect tampering on its own. |
+| `<archive>.json` | Build manifest: source commit, compiler, flags and toolchain identity. |
+| `<archive>.spdx.json` | SPDX 2.3 SBOM: the library, every file in the archive with SHA-1 and SHA-256, and the Unicode Character Database versions its tables come from (`tools/release_sbom.py`). |
+| `toolchain-<profile>.txt` | Exact toolchain package versions of the build (Ubuntu `dpkg`, MSYS2 `pacman`, AdaptivePi SDK checksum). |
+
+Tampering is detected through **GitHub artifact attestations** (Sigstore-signed): the release
+workflow attests SLSA build provenance and the SBOM for every archive (#131). Verify a
+downloaded archive with the GitHub CLI:
+
+```sh
+gh attestation verify AdaptiveJSON5-0.2.2-linux-x86_64-gcc.tar.gz --repo Romanr92/Adaptive_JSON5
+gh attestation verify AdaptiveJSON5-0.2.2-linux-x86_64-gcc.tar.gz --repo Romanr92/Adaptive_JSON5 \
+  --predicate-type https://spdx.dev/Document/v2.3
+```
+
+The first command proves that the archive was built by this repository's `release-library`
+workflow from the recorded commit; the second that its SBOM was attested for exactly that
+archive. Releases up to 0.2.1 have no packages, attestations or SBOMs (the 0.2.1 package
+builds failed; see #131).
+
 ## Building and publishing
 
 Native example, with GCC, CMake 3.25+, Ninja and Python 3.9+:
