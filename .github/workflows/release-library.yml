@@ -117,8 +117,8 @@ jobs:
         run: |
           {
             echo "# Toolchain used for the windows-x86_64-mingw-gcc package (MSYS2 UCRT64)"
-            pacman -Q mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-gcc-libs mingw-w64-ucrt-x86_64-binutils \
-              mingw-w64-ucrt-x86_64-crt-git mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
+            # Every installed UCRT64 toolchain package, whatever MSYS2 currently names them.
+            pacman -Q | grep -E '^mingw-w64-ucrt-x86_64-(gcc|binutils|crt|headers|winpthreads|libwinpthread|cmake|ninja)'
           } > dist/toolchain-windows-x86_64-mingw-gcc.txt
           cat dist/toolchain-windows-x86_64-mingw-gcc.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
