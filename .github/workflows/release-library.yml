@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Exact release tag (0.2.1 or v0.2.1); must match the CMake project version'
+        description: 'Exact release tag (0.2.2 or v0.2.2); must match the CMake project version'
         required: true
-        default: 0.2.1
+        default: 0.2.2
       publish:
         description: 'Attach packages to this existing release (build its tagged source)'
         type: boolean

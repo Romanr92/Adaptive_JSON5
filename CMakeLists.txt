@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Razvan-Stefan Roman
 cmake_minimum_required(VERSION 3.25)
-project(AdaptiveJSON5 VERSION 0.2.1 LANGUAGES CXX)
+project(AdaptiveJSON5 VERSION 0.2.2 LANGUAGES CXX)
 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)

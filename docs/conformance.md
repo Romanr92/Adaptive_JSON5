@@ -255,6 +255,7 @@ under a cross toolchain, and RTTI is OFF in every run. Packages are built `Relea
 | --- | --- | --- | --- | --- |
 | 0.2.0 | Debug only | OFF and ON | Linux x86-64 and aarch64 GCC 13.3.0; Windows MinGW GCC 16.2.0 | Release build, Clang, target execution |
 | 0.2.1 | Debug only | OFF and ON | Linux x86-64 and aarch64 GCC; Windows MinGW GCC; Clang 18 | Release build, target execution |
+| 0.2.2 | Debug and Release (Release on Linux x86-64), plus Eisel-Lemire OFF | OFF and ON | Linux x86-64 and aarch64 GCC 13; Windows MinGW GCC; Clang 18; clang-tidy 23.1.6 and CodeQL (MISRA C++:2023) static analysis | Release build on aarch64 and MinGW, target execution |
 
 Add a row for every release from the CI runs of its release commit (release checklist
 in [release packages](release-packages.md#release-checklist)). From the change that
