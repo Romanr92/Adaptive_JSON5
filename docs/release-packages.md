@@ -40,7 +40,8 @@ AdaptiveJSON5-<tag>-<profile>/
   include/adaptive_json5/          # Public .hpp files, except the optional hosted/ header
   lib/cmake/AdaptiveJSON5/        # Relocatable targets and version/build information
   build-info.json
-  share/AdaptiveJSON5/            # Licenses, dependency notices and import helper
+  share/AdaptiveJSON5/            # README, licenses, dependency notices and import helper
+  SHA256SUMS                      # SHA-256 of every file in the package
 ```
 
 Packages contain the embedded parser only. They are built with `ADAPTIVE_JSON5_BUILD_HOSTED=OFF`,
@@ -233,6 +234,11 @@ Each release attaches, next to every `AdaptiveJSON5-<tag>-<profile>.tar.gz`:
 | `<archive>.json` | Build manifest: source commit, compiler, flags and toolchain identity. |
 | `<archive>.spdx.json` | SPDX 2.3 SBOM: the library, every file in the archive with SHA-1 and SHA-256, and the Unicode Character Database versions its tables come from (`tools/release_sbom.py`). |
 | `toolchain-<profile>.txt` | Exact toolchain package versions of the build (Ubuntu `dpkg`, MSYS2 `pacman`, AdaptivePi SDK checksum). |
+
+Inside the package, `SHA256SUMS` lists the SHA-256 of every file; check an extracted package
+with `cd AdaptiveJSON5-<tag>-<profile> && sha256sum -c SHA256SUMS`. The package also contains
+the repository `README.md`, `LICENSE`, `NOTICE` and the Unicode license under
+`share/AdaptiveJSON5/`.
 
 Tampering is detected through **GitHub artifact attestations** (Sigstore-signed): the release
 workflow attests SLSA build provenance and the SBOM for every archive (#131). Verify a

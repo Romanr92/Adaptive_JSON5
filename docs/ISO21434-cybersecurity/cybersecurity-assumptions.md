@@ -336,10 +336,24 @@ uses no heap: only the integrator's buffer and the stack.
 At run time the parser library has no dependencies, so the input is the only way in.
 At build time there is a second one: the tools and data the library is built from.
 
-| Entry point | Risk | Planned protection |
+| Entry point | Risk | Protection |
 | --- | --- | --- |
 | Unicode data used to generate `unicode_tables.hpp` | Tampered data changes how characters are classified | Pinned version and checksum; tables checked by unit tests |
-| CI actions and runners | A compromised action changes what is built or released | Actions pinned to a full commit, least-privilege tokens (#131) |
+| CI actions and runners | A compromised action changes what is built or released | Every action pinned to a full commit SHA, fixed runner images, hash-pinned Python tools, Dependabot updates and least-privilege tokens (#131) |
 | Compiler and toolchain | A compromised compiler adds hidden code ("Reflections on Trusting Trust") | A blocking second compiler (#141); see [tool confidence](../ISO26262-safety/tool-confidence.md#4-reflections-on-trusting-trust) |
-| Release packages | A replaced archive reaches integrators | Checksums, an SBOM and signed releases (#131) |
+| Release packages | A replaced archive reaches integrators | Sigstore-signed GitHub attestations of build provenance and of the SPDX SBOM for every archive, a `SHA256SUMS` inside the package and a `.sha256` next to it, and a record of the exact toolchain (#131); integrators verify them (CA-04.1) |
 | GoogleTest (tests only) | A compromised test framework hides failures | Pinned commit; never linked into the library; self-check (#142) |
+
+### CA-04.1 Assumption: integrators verify what they use
+
+The integrator obtains release packages only from this repository's GitHub releases and,
+before using one, verifies it (owner decision, #131):
+
+1. `gh attestation verify <archive> --repo Romanr92/Adaptive_JSON5` passes: the archive was
+   built by this repository's `release-library` workflow from the recorded commit.
+2. The SBOM attestation passes for the same archive (`--predicate-type https://spdx.dev/Document/v2.3`).
+3. After extracting, `sha256sum -c SHA256SUMS` passes in the package folder.
+
+A `.sha256` file alone only detects a corrupted download, because it is published next to the
+archive. Integrators who build from source pin a release tag or an exact commit instead. The
+steps are described in [release packages](../release-packages.md#verifying-a-release-package).
