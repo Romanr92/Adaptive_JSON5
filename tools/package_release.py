@@ -47,6 +47,19 @@ def packaged_headers(includes):
     return headers
 
 
+def write_checksums(stage):
+    """Write SHA256SUMS in sha256sum format for every file of the package (#131).
+
+    An archive cannot hold its own checksum, so the .sha256 next to it checks the download,
+    while this file lets anyone check the extracted files: cd <package> && sha256sum -c SHA256SUMS.
+    """
+    lines = []
+    for path in sorted(p for p in stage.rglob("*") if p.is_file() and p.name != "SHA256SUMS"):
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        lines.append(f"{digest}  {path.relative_to(stage).as_posix()}\n")
+    (stage / "SHA256SUMS").write_text("".join(lines), encoding="utf-8", newline="\n")
+
+
 def release_version(tag):
     """Return the CMake numeric version, retaining the caller's exact tag elsewhere."""
     match = re.fullmatch(r"v?(\d+\.\d+\.\d+)(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?", tag)
@@ -151,6 +164,7 @@ def main():
         # consumer import helper. Its separate tooling revision is recorded above.
         shutil.copyfile(tooling / "cmake/ImportAdaptiveJSON5.cmake",
                         stage / "share/AdaptiveJSON5/cmake/ImportAdaptiveJSON5.cmake")
+        write_checksums(stage)
         timestamp = int(run("git", "show", "-s", "--format=%ct", "HEAD", cwd=source))
         # Normalize archive metadata, not library bytes: toolchain reproducibility is separate.
         with archive.open("wb") as output, gzip.GzipFile(fileobj=output, mode="wb", filename="", mtime=0) as compressed:
