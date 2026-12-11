@@ -134,7 +134,6 @@ flowchart TB
         Blocks["owned_block and storage_callbacks"]
         Provider["Caller-owned fallible storage provider"]
     end
-    Missing["Remaining: P034/P035 acceptance, duplicate policy and unified public root entry"]
     Caller --> EngineNow
     EngineNow --> Helpers
     EngineNow --> Scalar
@@ -172,8 +171,6 @@ flowchart TB
     Frames --> Blocks
     Blocks --> Account
     Account --> Provider
-    classDef pending fill:#fff3cd,stroke:#8a6500,color:#222
-    class Missing pending
 ```
 
 The storage arrows show the accounted-provider route used by parsing and intended

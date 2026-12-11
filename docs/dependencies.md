@@ -11,7 +11,7 @@ incorporated Unicode data retains its own license. See [LICENSE](../LICENSE).
 | JSONTestSuite `test_parsing` | `1ef36fa01286573e846ac449e8683f8833c5b26a` | MIT; LICENSES/JSONTestSuite-MIT.txt | Host-only conformance fixtures in tests/fixtures/third_party, unmodified subset; never shipped |
 | clang-format | 18.1.8 development package | Apache-2.0 WITH LLVM-exception for upstream LLVM; installed package may include additional notices | C++ formatting only |
 | Unicode Character Database | 17.0.0 and historical 3.0.0; exact source hashes in [manifest](../tools/unicode-data/sources.json) | Unicode License V3; full notice retained in LICENSES and generated header | Immutable parser classification tables; original inputs retained for offline regeneration |
-| Original supplied proposal | 2026-10-11 snapshot | User-provided project document | Historical Draft input in docs/requirements/proposals |
+| Original supplied proposal | 2026-10-11 snapshot | User-provided project document | Historical Draft input in [core/docs/requirements-proposal-json5-parser-repository.md](../core/docs/requirements-proposal-json5-parser-repository.md) |
 | Adapted repository skills | Source file SHAs recorded below | AdaptivePi repository Apache-2.0 context; independently rewritten here | Requirement guidance and GoogleTest workflow |
 
 The skill adaptations use the behaviors in
