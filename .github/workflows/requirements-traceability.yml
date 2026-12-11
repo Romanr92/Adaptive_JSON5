@@ -32,7 +32,7 @@ jobs:
         compiler: [g++-13, clang++-18]
         exceptions: ['OFF', 'ON']
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       # J5-052: a comma-decimal locale, so the locale-independence unit test runs instead of skipping.
@@ -65,7 +65,7 @@ jobs:
         run: ctest --test-dir build/traceability-tests --parallel "$(nproc)" --no-tests=error --output-junit results.xml
       - name: Preserve test results
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: traceability-junit-${{ matrix.compiler }}-${{ matrix.exceptions }}
           path: build/traceability-tests/results.xml
@@ -80,7 +80,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       # Only the analyzer's own units; the tools workflow runs all of tools/tests (#130).
@@ -88,7 +88,7 @@ jobs:
         run: python3 tools/tests/test_traceability.py
       - name: Download test results
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: traceability-junit-*
           path: evidence
@@ -107,7 +107,7 @@ jobs:
         run: python3 tools/traceability.py --unknown-badges build/traceability
       - name: Upload traceability report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: traceability-report-html
           path: build/traceability/

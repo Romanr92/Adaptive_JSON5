@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Exact release tag (0.2.1 or v0.2.1); must match the CMake project version'
+        description: 'Exact release tag (0.2.2 or v0.2.2); must match the CMake project version'
         required: true
-        default: 0.2.1
+        default: 0.2.2
       publish:
         description: 'Attach packages to this existing release (build its tagged source)'
         type: boolean
@@ -41,12 +41,12 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
       - name: Check out the source to package
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.PACKAGE_SOURCE_REF }}
           path: release-source
@@ -63,7 +63,18 @@ jobs:
           --platform "$PROFILE" --compiler g++-13
           --source-dir release-source
           --expected-commit "$(git -C release-source rev-parse HEAD)" --build-dir build/release-package
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      # Exact toolchain package versions, published next to the archive (#131).
+      - name: Record the toolchain versions
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          {
+            echo "# Toolchain used for the $PROFILE package ($(lsb_release -ds), $(uname -m))"
+            dpkg-query -W -f='${Package} ${Version}\n' g++-13 gcc-13 cpp-13 libstdc++-13-dev binutils ninja-build
+            cmake --version | head -1
+          } > "dist/toolchain-$PROFILE.txt"
+          cat "dist/toolchain-$PROFILE.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: package-${{ matrix.profile }}
           path: dist/*
@@ -73,12 +84,12 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
       - name: Check out the source to package
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.PACKAGE_SOURCE_REF }}
           path: release-source
@@ -100,7 +111,17 @@ jobs:
           --platform windows-x86_64-mingw-gcc --compiler g++
           --source-dir release-source
           --expected-commit "$(git -C release-source rev-parse HEAD)" --build-dir build/release-package
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      # Exact MSYS2 package versions, published next to the archive (#131).
+      - name: Record the toolchain versions
+        shell: msys2 {0}
+        run: |
+          {
+            echo "# Toolchain used for the windows-x86_64-mingw-gcc package (MSYS2 UCRT64)"
+            # Every installed UCRT64 toolchain package, whatever MSYS2 currently names them.
+            pacman -Q | grep -E '^mingw-w64-ucrt-x86_64-(gcc|binutils|crt|headers|winpthreads|libwinpthread|cmake|ninja)'
+          } > dist/toolchain-windows-x86_64-mingw-gcc.txt
+          cat dist/toolchain-windows-x86_64-mingw-gcc.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: package-windows-x86_64-mingw-gcc
           path: dist/*
@@ -113,12 +134,12 @@ jobs:
       SDK_URL: https://github.com/Romanr92/adaptive-pi/releases/download/v0.2.0/poky-glibc-x86_64-adaptive-pi-image-cortexa57-qemuarm64-toolchain-5.0.20.sh
       SDK_SHA256: abd5aeb0b6243362c8fafc88c33eb501f62354add112a6509d0ec974cec017d6
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
       - name: Check out the source to package
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.PACKAGE_SOURCE_REF }}
           path: release-source
@@ -142,25 +163,90 @@ jobs:
             --expected-commit "$(git -C release-source rev-parse HEAD)" \
             --toolchain "$OECORE_NATIVE_SYSROOT/usr/share/cmake/OEToolchainConfig.cmake" \
             --build-dir build/release-package
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+          # The SDK is pinned by its SHA-256; record it and its compiler next to the archive (#131).
+          {
+            echo "# Toolchain used for the adaptivepi-aarch64-yocto5.0.20-sdk0.2.0-gcc package"
+            echo "AdaptivePi SDK installer sha256 $SDK_SHA256"
+            $CXX --version | head -1
+          } > dist/toolchain-adaptivepi-aarch64-yocto5.0.20-sdk0.2.0-gcc.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: package-adaptivepi-aarch64-yocto5.0.20-sdk0.2.0-gcc
           path: dist/*
           if-no-files-found: error
 
+  # SPDX SBOM and GitHub artifact attestations (SLSA build provenance, SBOM) for every archive,
+  # also on manual dry runs (#131). Verify with:
+  #   gh attestation verify <archive> --repo Romanr92/Adaptive_JSON5
+  provenance:
+    needs: [linux, windows, adaptivepi]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        profile:
+          - linux-x86_64-gcc
+          - linux-aarch64-gcc
+          - windows-x86_64-mingw-gcc
+          - adaptivepi-aarch64-yocto5.0.20-sdk0.2.0-gcc
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: package-${{ matrix.profile }}
+          path: dist
+      - name: Check the archive and write its SPDX SBOM
+        id: sbom
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          cd dist
+          sha256sum --check --strict ./*.sha256
+          archive="AdaptiveJSON5-$PACKAGE_VERSION-$PROFILE.tar.gz"
+          python3 ../tools/release_sbom.py "$archive"
+          echo "archive=dist/$archive" >> "$GITHUB_OUTPUT"
+          echo "sbom=dist/$archive.spdx.json" >> "$GITHUB_OUTPUT"
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ steps.sbom.outputs.archive }}
+      - name: Attest the SBOM
+        uses: actions/attest-sbom@c604332985a26aa8cf1bdc465b92731239ec6b9e # v4.1.0
+        with:
+          subject-path: ${{ steps.sbom.outputs.archive }}
+          sbom-path: ${{ steps.sbom.outputs.sbom }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sbom-${{ matrix.profile }}
+          path: ${{ steps.sbom.outputs.sbom }}
+          if-no-files-found: error
+
   publish:
     if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.publish)
-    needs: [linux, windows, adaptivepi]
+    needs: [linux, windows, adaptivepi, provenance]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: package-*
           path: dist
           merge-multiple: true
-      - name: Attach all platform packages to the published release
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: sbom-*
+          path: dist
+          merge-multiple: true
+      - name: Attach all platform packages, SBOMs and toolchain records to the published release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

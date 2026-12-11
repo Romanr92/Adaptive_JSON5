@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # Weekly run catches runner and toolchain drift (ubuntu-latest, MSYS2 GCC) without PRs (#130).
+  # Weekly run catches runner and toolchain drift (runner image updates, MSYS2 GCC) without PRs (#130).
   schedule:
     - cron: "23 3 * * 1"
 
@@ -21,11 +21,11 @@ permissions:
 jobs:
   unit-tests:
     name: unit-tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       ADAPTIVE_JSON5_REQUIRE_COMMA_LOCALE: '1'
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       # J5-052: a comma-decimal locale, so the locale-independence unit test runs instead of skipping.
@@ -103,7 +103,7 @@ jobs:
       ADAPTIVE_JSON5_REQUIRE_COMMA_LOCALE: '1'
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       # J5-052: a comma-decimal locale, so the locale-independence unit test runs instead of skipping.

@@ -3,7 +3,7 @@
 Publishing a GitHub release runs `release-library.yml` for the released commit.
 Published prereleases are included; saving a draft does not publish packages.
 The numeric tag version must match `project(AdaptiveJSON5 VERSION ...)`, e.g.
-`0.2.1`, `v0.2.1`, `0.2.1-rc.1` or `v0.2.1-rc.1` for CMake version `0.2.1`.
+`0.2.2`, `v0.2.2`, `0.2.2-rc.1` or `v0.2.2-rc.1` for CMake version `0.2.2`.
 The optional `v` prefix is preserved in archive names and download URLs; use the
 exact tag when importing a package. Packaging does not establish
 parser conformance or ECU runtime verification.
@@ -16,7 +16,7 @@ parser conformance or ECU runtime verification.
 - Before 1.0, a patch bump is enough (for example `0.2.0` to `0.2.1`); the minor
   version moves at milestones (`0.3.0` at the end of M4).
 - Before 1.0, the package version file uses CMake's `ExactVersion` compatibility:
-  `find_package(AdaptiveJSON5 0.2.1 CONFIG)` finds a `0.2.1` package, while `0.2` and
+  `find_package(AdaptiveJSON5 0.2.2 CONFIG)` finds a `0.2.2` package, while `0.2` and
   `0.2.0` do not. `tools/tests/test_import_release.py` checks this on a real install.
 
 ## Targets and contents
@@ -40,7 +40,8 @@ AdaptiveJSON5-<tag>-<profile>/
   include/adaptive_json5/          # Public .hpp files, except the optional hosted/ header
   lib/cmake/AdaptiveJSON5/        # Relocatable targets and version/build information
   build-info.json
-  share/AdaptiveJSON5/            # Licenses, dependency notices and import helper
+  share/AdaptiveJSON5/            # README, licenses, dependency notices and import helper
+  SHA256SUMS                      # SHA-256 of every file in the package
 ```
 
 Packages contain the embedded parser only. They are built with `ADAPTIVE_JSON5_BUILD_HOSTED=OFF`,
@@ -105,7 +106,7 @@ match, as listed above.
 After extracting, set `CMAKE_PREFIX_PATH` to the package root and use:
 
 ```cmake
-find_package(AdaptiveJSON5 0.2.1 EXACT CONFIG REQUIRED COMPONENTS parser)
+find_package(AdaptiveJSON5 0.2.2 EXACT CONFIG REQUIRED COMPONENTS parser)
 target_link_libraries(my_application PRIVATE AdaptiveJSON5::parser)
 ```
 
@@ -116,7 +117,7 @@ The exported `AdaptiveJSON5_VERSION`, `AdaptiveJSON5_RELEASE_TAG`,
 `AdaptiveJSON5_COMPILER_VERSION`, `AdaptiveJSON5_TARGET_TRIPLE`,
 `AdaptiveJSON5_EXCEPTIONS` and `AdaptiveJSON5_RTTI` expose package information
 without a new C++ API. `AdaptiveJSON5_RELEASE_TAG` is the exact tag a release
-package was built from (for example `0.2.1` or `0.2.1-rc.1`); it is empty for a
+package was built from (for example `0.2.2` or `0.2.2-rc.1`); it is empty for a
 source build.
 
 Components: `parser` and `build_options` are always present. `hosted` is found
@@ -125,7 +126,7 @@ only when the optional hosted library is installed, which needs a source build w
 `COMPONENTS hosted` fails for them with a message saying so:
 
 ```cmake
-find_package(AdaptiveJSON5 0.2.1 EXACT CONFIG REQUIRED COMPONENTS parser hosted)
+find_package(AdaptiveJSON5 0.2.2 EXACT CONFIG REQUIRED COMPONENTS parser hosted)
 target_link_libraries(my_tool PRIVATE AdaptiveJSON5::hosted)
 ```
 
@@ -167,7 +168,7 @@ it does not edit AdaptivePi or implement manifest parsing. After the consumer's
 ```cmake
 include(cmake/ImportAdaptiveJSON5.cmake)
 adaptive_json5_import_release(
-    VERSION 0.2.1
+    VERSION 0.2.2
     SHA256 "<replace with the reviewed 64-digit archive SHA-256>"
 )
 target_link_libraries(my_application PRIVATE AdaptiveJSON5::parser)
@@ -223,12 +224,43 @@ The helper never acquires GoogleTest or changes parent flags.
    exception modes, hosts and compilers its CI runs covered, and what they did not.
 4. Create the tag and publish the release; the packages are built and attached below.
 
+## Verifying a release package
+
+Each release attaches, next to every `AdaptiveJSON5-<tag>-<profile>.tar.gz`:
+
+| Asset | Purpose |
+| --- | --- |
+| `<archive>.sha256` | Detects a corrupted download. It is uploaded with the archive, so it does not detect tampering on its own. |
+| `<archive>.json` | Build manifest: source commit, compiler, flags and toolchain identity. |
+| `<archive>.spdx.json` | SPDX 2.3 SBOM: the library, every file in the archive with SHA-1 and SHA-256, and the Unicode Character Database versions its tables come from (`tools/release_sbom.py`). |
+| `toolchain-<profile>.txt` | Exact toolchain package versions of the build (Ubuntu `dpkg`, MSYS2 `pacman`, AdaptivePi SDK checksum). |
+
+Inside the package, `SHA256SUMS` lists the SHA-256 of every file; check an extracted package
+with `cd AdaptiveJSON5-<tag>-<profile> && sha256sum -c SHA256SUMS`. The package also contains
+the repository `README.md`, `LICENSE`, `NOTICE` and the Unicode license under
+`share/AdaptiveJSON5/`.
+
+Tampering is detected through **GitHub artifact attestations** (Sigstore-signed): the release
+workflow attests SLSA build provenance and the SBOM for every archive (#131). Verify a
+downloaded archive with the GitHub CLI:
+
+```sh
+gh attestation verify AdaptiveJSON5-0.2.2-linux-x86_64-gcc.tar.gz --repo Romanr92/Adaptive_JSON5
+gh attestation verify AdaptiveJSON5-0.2.2-linux-x86_64-gcc.tar.gz --repo Romanr92/Adaptive_JSON5 \
+  --predicate-type https://spdx.dev/Document/v2.3
+```
+
+The first command proves that the archive was built by this repository's `release-library`
+workflow from the recorded commit; the second that its SBOM was attested for exactly that
+archive. Releases up to 0.2.1 have no packages, attestations or SBOMs (the 0.2.1 package
+builds failed; see #131).
+
 ## Building and publishing
 
 Native example, with GCC, CMake 3.25+, Ninja and Python 3.9+:
 
 ```sh
-python3 tools/package_release.py --version 0.2.1 \
+python3 tools/package_release.py --version 0.2.2 \
   --platform linux-x86_64-gcc --compiler g++-13 --build-dir build/release-package
 ```
 

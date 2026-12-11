@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
+# Dependabot keeps the SHA-pinned GitHub Actions current (#131, CS-04). Each update is a pull
+# request with the new full SHA and version comment, so it passes the same required checks,
+# including tools/tests/test_workflow_pins.py.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      github-actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"

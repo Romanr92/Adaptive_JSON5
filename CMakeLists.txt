@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Razvan-Stefan Roman
 cmake_minimum_required(VERSION 3.25)
-project(AdaptiveJSON5 VERSION 0.2.1 LANGUAGES CXX)
+project(AdaptiveJSON5 VERSION 0.2.2 LANGUAGES CXX)
 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
@@ -209,13 +209,14 @@ if(ADAPTIVE_JSON5_BUILD_LIBRARY)
         DESTINATION ${adaptive_json5_package_dir})
     install(FILES ${CMAKE_CURRENT_BINARY_DIR}/build-info.json
         DESTINATION ${CMAKE_INSTALL_DATADIR}/AdaptiveJSON5)
-    install(FILES LICENSE NOTICE DESTINATION
+    # README.md is the repository README, shipped as the package README (#131).
+    install(FILES LICENSE NOTICE README.md DESTINATION
         ${CMAKE_INSTALL_DATADIR}/AdaptiveJSON5)
     install(FILES docs/licensing.md docs/dependencies.md
         DESTINATION ${CMAKE_INSTALL_DATADIR}/AdaptiveJSON5/docs)
     install(FILES cmake/ImportAdaptiveJSON5.cmake
         DESTINATION ${CMAKE_INSTALL_DATADIR}/AdaptiveJSON5/cmake)
-    install(FILES LICENSES/GoogleTest-BSD-3-Clause.txt
-        LICENSES/Unicode-License-V3.txt
+    # Only material the installed library incorporates; GoogleTest is test-only (#131).
+    install(FILES LICENSES/Unicode-License-V3.txt
         DESTINATION ${CMAKE_INSTALL_DATADIR}/AdaptiveJSON5/LICENSES)
 endif()
