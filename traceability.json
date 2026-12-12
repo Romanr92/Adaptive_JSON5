@@ -26,16 +26,16 @@
     "stale_links": 0,
     "unmapped_tests": 3,
     "implementation": {
-      "count": 81,
-      "percent": 80.1
+      "count": 82,
+      "percent": 81.1
     },
     "tests": {
       "count": 79,
       "percent": 78.2
     },
     "passing": {
-      "count": 78,
-      "percent": 77.2
+      "count": 79,
+      "percent": 78.2
     }
   },
   "requirements": [
@@ -11928,7 +11928,30 @@
       "applicable": true,
       "reason": "",
       "design": [],
-      "implementation": [],
+      "implementation": [
+        {
+          "files": [
+            "includes/adaptive_json5/schema/compiled_schema.hpp",
+            "core/src/schema/schema_compiler.cpp"
+          ],
+          "symbols": [
+            "compile_schema"
+          ],
+          "note": "",
+          "problems": []
+        },
+        {
+          "files": [
+            "includes/adaptive_json5/schema/validate.hpp",
+            "core/src/schema/evaluator.cpp"
+          ],
+          "symbols": [
+            "validate"
+          ],
+          "note": "",
+          "problems": []
+        }
+      ],
       "tests": [
         {
           "id": "P055_Draft07Conformance.MatchesTheSuite",
@@ -11953,12 +11976,10 @@
           }
         }
       ],
-      "code_mapped": false,
+      "code_mapped": true,
       "test_mapped": true,
-      "tests_passing": false,
-      "gaps": [
-        "no code mapped"
-      ]
+      "tests_passing": true,
+      "gaps": []
     },
     {
       "id": "J5-099",
