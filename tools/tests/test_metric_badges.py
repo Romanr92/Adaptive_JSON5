@@ -37,9 +37,15 @@ class StackTests(unittest.TestCase):
 
     def test_parse_entry_points_and_the_largest_other_one(self):
         self.assertEqual(metric_badges.stack_values(self.REPORT), {
-            "stack-json5-document-parse.svg": ("stack json5_document::parse", "8272 B"),
-            "stack-parse-document.svg": ("stack parse_document", "7296 B"),
-            "stack-other-max.svg": ("stack other entry points (max)", "2176 B")})
+            "stack-json5-document-parse.svg": ("stack json5_document::parse", "8.1 KiB"),
+            "stack-parse-document.svg": ("stack parse_document", "7.1 KiB"),
+            "stack-other-max.svg": ("stack other entry points (max)", "2.1 KiB")})
+
+    def test_sizes_use_bytes_below_one_kib_and_kib_above(self):
+        cases = {0: "0 B", 736: "736 B", 1023: "1023 B", 1024: "1.0 KiB", 1536: "1.5 KiB", 8272: "8.1 KiB"}
+        for size, expected in cases.items():
+            with self.subTest(size=size):
+                self.assertEqual(metric_badges.stack_size(size), expected)
 
     def test_missing_entry_point_is_an_error(self):
         report = {"rows": [r for r in self.REPORT["rows"] if "parse_document" not in r["entry"]]}

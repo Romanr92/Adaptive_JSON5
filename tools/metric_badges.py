@@ -114,6 +114,13 @@ STACK_BADGES = {"stack-json5-document-parse.svg": ("stack json5_document::parse"
                 "stack-parse-document.svg": ("stack parse_document", "parse_document(")}
 
 
+def stack_size(size):
+    """Format a stack size: bytes below 1 KiB, else KiB (1024 bytes) with one decimal."""
+    if size < 1024:
+        return f"{size} B"
+    return f"{size / 1024:.1f} KiB"
+
+
 def stack_values(document):
     """Badge (label, message) per stack file from tools/stack_usage.py --json output."""
     rows = document["rows"]
@@ -124,10 +131,10 @@ def stack_values(document):
         matches = [r["worst_case_bytes"] for r in rows if pattern in r["entry"]]
         if not matches:
             raise ValueError("No stack figure for " + pattern)
-        badges[filename] = (label, f"{max(matches)} B")
+        badges[filename] = (label, stack_size(max(matches)))
     others = [r["worst_case_bytes"] for r in rows
               if not any(pattern in r["entry"] for _, pattern in STACK_BADGES.values())]
-    badges["stack-other-max.svg"] = ("stack other entry points (max)", f"{max(others)} B")
+    badges["stack-other-max.svg"] = ("stack other entry points (max)", stack_size(max(others)))
     return badges
 
 
