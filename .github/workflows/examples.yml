@@ -4,9 +4,11 @@ name: examples
 
 on:
   pull_request:
+  push:
+    branches: [main]
 
 concurrency:
-  group: examples-${{ github.event.pull_request.number }}
+  group: examples-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
