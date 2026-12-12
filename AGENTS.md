@@ -55,6 +55,9 @@ restriction, and never include `core/tests/` in production source lists.
   `docs/requirements-registry.json` and reports requirement → code → tests → result;
   it is not a merge requirement. Edit the registry, not the generated tables in
   `docs/traceability.md`, and run `python tools/traceability.py --write-docs`.
+  Also user-approved (#136, 2026-12-12), the informative `stack-usage` workflow measures
+  the worst-case stack per public entry point (`tools/stack_usage.py`) on every pull request
+  and publishes it as README badges after each merge; it is not a merge requirement.
   Also user-approved (#127), the informative `complexity-report` workflow lists
   production functions above the complexity limits of
   `core/docs/design-coding-style.md`; it is not a merge requirement.

@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Razvan-Stefan Roman
+name: stack-usage
+
+# Worst-case stack per public entry point (#136, tools/stack_usage.py), measured with the
+# compiler of the Linux x86-64 release package (GCC 13, CMake Release, exceptions and RTTI
+# OFF). Pull requests show the table in the job summary; after a push to main the figures
+# are published as README badges. Informative, not a merge requirement.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stack-usage-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  stack-usage:
+    name: worst-case stack usage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install GCC 13 and Ninja
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes g++-13 ninja-build
+      - name: Measure the worst-case stack per entry point
+        run: |
+          mkdir -p build/stack-report
+          python3 tools/stack_usage.py --compiler g++-13 --json build/stack-report/stack.json \
+            | tee build/stack-report/stack.md
+          cat build/stack-report/stack.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Generate the stack badges
+        run: >-
+          python3 tools/metric_badges.py stack build/stack-report/stack.json
+          --output build/stack-report/stack.svg --output-dir build/stack-report
+      - name: Upload the stack report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: stack-usage-report
+          path: build/stack-report/
+          if-no-files-found: error
+          retention-days: 30
+
+  publish-badge:
+    needs: stack-usage
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/publish-metric-badge.yml
+    with:
+      artifact: stack-usage-report
+      metric: stack
+      files: stack.svg,stack-json5-document-parse.svg,stack-parse-document.svg,stack-other-max.svg

@@ -97,7 +97,10 @@ Host figures, x86-64 MinGW-w64 GCC 15.2.0, CMake Release (`-O3`), exceptions and
 | `describe` (error) | 736 B |
 | `json5_value::at` | 504 B |
 
-The script lists all 58 entry points. Not included in a figure: the caller's storage
+The `stack-usage` workflow measures them again with the Linux x86-64 release compiler (GCC 13)
+on every pull request (job summary) and, after each merge, publishes the two parse entry points
+and the largest other one as README badges; those CI figures, not the host table above, are
+current for the Linux x86-64 package. The script lists all 58 entry points. Not included in a figure: the caller's storage
 callbacks, which the parser calls through function pointers (add their own stack), and
 external functions such as `memcpy`. A figure is valid only for that compiler, target and
 optimization level; measure again with the target toolchain, for example the AdaptivePi

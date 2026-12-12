@@ -28,6 +28,17 @@ high-performance computer. It is developed towards ISO 26262 ASIL B(D) and ISO/S
 | Function coverage | [![Function coverage](https://raw.githubusercontent.com/Romanr92/Adaptive_JSON5/metrics-coverage/coverage-functions.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/unit-test-coverage.yml) |
 | Branch coverage | [![Branch coverage](https://raw.githubusercontent.com/Romanr92/Adaptive_JSON5/metrics-coverage/coverage-branches.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/unit-test-coverage.yml) |
 
+### Embedded resources
+
+Worst-case stack per public entry point, measured after each merge with the Linux x86-64 release compiler (GCC 13, Release, exceptions and RTTI OFF); the caller's storage callbacks are not included. See [embedded integration](docs/embedded.md#stack-usage).
+
+| Metric | Status / report |
+| --- | --- |
+| Stack, `json5_document::parse` | [![Stack json5_document::parse](https://raw.githubusercontent.com/Romanr92/Adaptive_JSON5/metrics-stack/stack-json5-document-parse.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/stack-usage.yml) |
+| Stack, `parse_document` | [![Stack parse_document](https://raw.githubusercontent.com/Romanr92/Adaptive_JSON5/metrics-stack/stack-parse-document.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/stack-usage.yml) |
+| Stack, other entry points (max) | [![Stack other entry points](https://raw.githubusercontent.com/Romanr92/Adaptive_JSON5/metrics-stack/stack-other-max.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/stack-usage.yml) |
+| Stack workflow | [![Stack usage workflow](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/stack-usage.yml/badge.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/stack-usage.yml) |
+
 ### Testing and validation
 
 | Check | Workflow / report |
