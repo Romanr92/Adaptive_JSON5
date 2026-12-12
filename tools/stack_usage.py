@@ -86,13 +86,15 @@ def worst_case(symbol, nodes, edges, memo, active=()):
     return result
 
 
-def build(build_dir, compiler):
+def build(build_dir, compiler, toolchain=None):
     configure = ["cmake", "-S", str(REPOSITORY), "-B", str(build_dir), "-DCMAKE_BUILD_TYPE=Release",
                  "-DCMAKE_CXX_FLAGS=-fstack-usage -fcallgraph-info=su",
                  "-DADAPTIVE_JSON5_BUILD_LIBRARY=ON", "-DADAPTIVE_JSON5_BUILD_TESTS=OFF",
                  "-DADAPTIVE_JSON5_BUILD_SCHEMA=OFF", "-DADAPTIVE_JSON5_BUILD_HOSTED=OFF",
                  "-DADAPTIVE_JSON5_BUILD_EXECUTABLE=OFF", "-DADAPTIVE_JSON5_ENABLE_EXCEPTIONS=OFF",
-                 "-DADAPTIVE_JSON5_ENABLE_RTTI=OFF", f"-DCMAKE_CXX_COMPILER={compiler}"]
+                 "-DADAPTIVE_JSON5_ENABLE_RTTI=OFF"]
+    # A cross toolchain file selects its own compiler (for example the AdaptivePi SDK).
+    configure.append(f"-DCMAKE_TOOLCHAIN_FILE={toolchain.resolve()}" if toolchain else f"-DCMAKE_CXX_COMPILER={compiler}")
     if shutil.which("ninja"):
         configure += ["-G", "Ninja"]
     subprocess.run(configure, check=True, stdout=subprocess.DEVNULL)
@@ -117,11 +119,12 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("--build-dir", type=Path, default=REPOSITORY / "build" / "stack-usage")
     parser.add_argument("--compiler", default="g++", help="GCC C++ compiler (default: g++)")
+    parser.add_argument("--toolchain", type=Path, help="CMake toolchain file for a cross target")
     parser.add_argument("--no-build", action="store_true", help="analyse an existing build")
     parser.add_argument("--json", type=Path, help="also write the rows as JSON")
     args = parser.parse_args(argv)
     if not args.no_build:
-        build(args.build_dir, args.compiler)
+        build(args.build_dir, args.compiler, args.toolchain)
     try:
         rows = report(args.build_dir)
     except ValueError as error:
