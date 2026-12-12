@@ -16,6 +16,10 @@ target_compile_definitions(adaptive_json5_unit_tests PRIVATE
 adaptive_json5_add_unit(adaptive_json5_result_unit_tests result_units
     result_tests.cpp)
 
+# Data-model assumptions documented in docs/embedded.md (J5-101, #136).
+adaptive_json5_add_unit(adaptive_json5_data_model_unit_tests data_model_units
+    data_model_tests.cpp)
+
 adaptive_json5_add_unit(adaptive_json5_api_unit_tests api_configuration_units
     input_view_tests.cpp
     parse_options_tests.cpp)
