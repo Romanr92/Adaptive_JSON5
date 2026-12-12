@@ -259,7 +259,7 @@ namespace adaptive_json5
       }
 
       /**
-       * @brief Construct failure with a payload.
+       * @brief Construct a failed result containing an error.
        * @par Requirements
        * P002; J5-003.
        * @par ID SWU-API-019
