@@ -178,9 +178,10 @@ Doxygen blocks inside the enum body; keep its enumerator list uncluttered.
 
 ## Contracts that shape guidance
 
-- JSON5 is the default syntax selection. The future complete-document entry must
-  enforce complete input consumption; the current internal engine deliberately
-  returns a root prefix. Syntax acceptance differs from schema or consumer rejection.
+- JSON5 is the default syntax selection. The complete-document entries
+  (`parse_document`, `json5_document::parse`) enforce complete input consumption and
+  report trailing content; only the internal engine on its own returns a root prefix.
+  Syntax acceptance differs from schema or consumer rejection.
 - Own values, names and original number spellings. Preserve duplicate members
   generically; reject them only under an explicit policy.
 - Preserve decoded UTF-16 units without substitution; checked UTF-8 export and

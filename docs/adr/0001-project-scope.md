@@ -20,6 +20,9 @@ generic C++ library with native development rather than WSL.
 
 - Target compatible C++17 projects on Windows, Linux and macOS, plus OS-agnostic embedded integration after compilation into a compatible project. Supported
   compiler/platform combinations must be recorded from actual results.
+  *Amendment (#134, review DOC-10):* no macOS combination has been executed, so macOS is
+  a portability goal, not a supported target; release packages exclude it. The supported
+  combinations are those in the [conformance toolchain table](../conformance.md#toolchains).
 - Develop the JSON5 reader independently, with selectable strict JSON. Keep
   schema, CLI and editor components independently buildable and optional.
 - Preserve Apache-2.0. The proposal's suggested MIT license does not replace the
