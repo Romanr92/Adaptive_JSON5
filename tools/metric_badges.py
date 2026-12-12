@@ -109,6 +109,28 @@ def version_message(text):
     return tag
 
 
+# Public entry points shown as separate stack badges (#136); the rest is summarized as the largest.
+STACK_BADGES = {"stack-json5-document-parse.svg": ("stack json5_document::parse", "json5_document::parse("),
+                "stack-parse-document.svg": ("stack parse_document", "parse_document(")}
+
+
+def stack_values(document):
+    """Badge (label, message) per stack file from tools/stack_usage.py --json output."""
+    rows = document["rows"]
+    if not rows:
+        raise ValueError("The stack report has no entry points")
+    badges = {}
+    for filename, (label, pattern) in STACK_BADGES.items():
+        matches = [r["worst_case_bytes"] for r in rows if pattern in r["entry"]]
+        if not matches:
+            raise ValueError("No stack figure for " + pattern)
+        badges[filename] = (label, f"{max(matches)} B")
+    others = [r["worst_case_bytes"] for r in rows
+              if not any(pattern in r["entry"] for _, pattern in STACK_BADGES.values())]
+    badges["stack-other-max.svg"] = ("stack other entry points (max)", f"{max(others)} B")
+    return badges
+
+
 def svg(label, message, color="#17669b"):
     left = len(label) * 7 + 16
     right = len(message) * 7 + 16
@@ -118,9 +140,9 @@ def svg(label, message, color="#17669b"):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("kind", choices=("coverage", "misra", "version"))
+    parser.add_argument("kind", choices=("coverage", "misra", "version", "stack"))
     parser.add_argument("sources", nargs="+", type=Path,
-                        help="gcovr summary, SARIF files, or a text file holding the latest release tag")
+                        help="gcovr summary, SARIF files, stack_usage.py JSON, or a text file holding the latest release tag")
     parser.add_argument("--output", type=Path, help="Combined badge (retained for existing consumers)")
     parser.add_argument("--output-dir", type=Path, help="Directory for separate, short metric badges")
     args = parser.parse_args(argv)
@@ -131,7 +153,10 @@ def main(argv=None):
         badges = {"version.svg": (label, message)}
     else:
         documents = [json.loads(path.read_text(encoding="utf-8")) for path in args.sources]
-        if args.kind == "coverage":
+        if args.kind == "stack":
+            badges = stack_values(documents[0])
+            message = " | ".join(f"{label.removeprefix('stack ')} {value}" for label, value in badges.values())
+        elif args.kind == "coverage":
             values = coverage_values(documents[0])
             message = " | ".join(f"{key} {value}" for key, value in values.items())
             badges = {f"coverage-{key}.svg": (key, value) for key, value in values.items()}
@@ -139,7 +164,7 @@ def main(argv=None):
             counts = misra_counts(documents)
             message = " | ".join(f"{key} {value}" for key, value in counts.items())
             badges = {f"misra-{key}.svg": (key, str(value)) for key, value in counts.items()}
-        label = "unit coverage" if args.kind == "coverage" else "MISRA / CodeQL"
+        label = {"coverage": "unit coverage", "misra": "MISRA / CodeQL", "stack": "worst-case stack"}[args.kind]
     if args.output is not None:
         args.output.write_text(svg(label, message), encoding="utf-8")
     if args.output_dir is not None:

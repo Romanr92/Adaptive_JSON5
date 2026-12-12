@@ -5565,6 +5565,17 @@
       ],
       "tests": [
         {
+          "file": "tests/api/data_model_tests.cpp",
+          "names": [
+            "J5_101_DataModel.BytesAreOctets",
+            "J5_101_DataModel.SignedIntegersAreTwosComplement",
+            "J5_101_DataModel.FixedWidthAndPointerSizedIntegersExist",
+            "J5_101_DataModel.PublicTypesNeedNoExtendedAlignment",
+            "J5_101_DataModel.ExecutionCharactersAreAscii",
+            "J5_101_DataModel.FloatingTypesAreIeee754"
+          ]
+        },
+        {
           "file": "tests/schema/integration_tests.cpp",
           "names": [
             "J5_101_FixedStorage.SchemaRunsInFixedCallerBuffers"

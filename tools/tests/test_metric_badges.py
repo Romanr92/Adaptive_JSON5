@@ -24,6 +24,39 @@ def document(scores):
                       "results": [{"ruleId": str(i)} for i in range(len(scores))]}]}
 
 
+class StackTests(unittest.TestCase):
+    """Worst-case stack badges from tools/stack_usage.py --json (#136)."""
+
+    REPORT = {"compiler": "g++-13", "rows": [
+        {"entry": "static result<json5_document> adaptive_json5::json5_document::parse(input_view, void*)",
+         "worst_case_bytes": 8272},
+        {"entry": "result<parsed_document> adaptive_json5::parse_document(input_view, const parse_options&)",
+         "worst_case_bytes": 7296},
+        {"entry": "result<double> adaptive_json5::json5_value::as_double() const", "worst_case_bytes": 1792},
+        {"entry": "result<number_order> adaptive_json5::compare_numbers(const owned_number&)", "worst_case_bytes": 2176}]}
+
+    def test_parse_entry_points_and_the_largest_other_one(self):
+        self.assertEqual(metric_badges.stack_values(self.REPORT), {
+            "stack-json5-document-parse.svg": ("stack json5_document::parse", "8272 B"),
+            "stack-parse-document.svg": ("stack parse_document", "7296 B"),
+            "stack-other-max.svg": ("stack other entry points (max)", "2176 B")})
+
+    def test_missing_entry_point_is_an_error(self):
+        report = {"rows": [r for r in self.REPORT["rows"] if "parse_document" not in r["entry"]]}
+        with self.assertRaisesRegex(ValueError, "parse_document"):
+            metric_badges.stack_values(report)
+
+    def test_command_writes_the_badges(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            (directory / "stack.json").write_text(json.dumps(self.REPORT), encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                metric_badges.main(["stack", str(directory / "stack.json"), "--output", str(directory / "stack.svg"),
+                                    "--output-dir", str(directory)])
+            for name in ("stack.svg", *metric_badges.STACK_BADGES, "stack-other-max.svg"):
+                ET.parse(directory / name)  # Well-formed SVG.
+
+
 class CoverageTests(unittest.TestCase):
     def test_formats_independent_values_and_retains_combined_message(self):
         data = {"line_percent": 12.34, "function_percent": 56.78, "branch_percent": 90}
