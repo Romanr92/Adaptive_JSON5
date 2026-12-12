@@ -3611,7 +3611,26 @@
       "status": "Draft",
       "issue": 53,
       "section": "core",
-      "implementation": [],
+      "implementation": [
+        {
+          "files": [
+            "includes/adaptive_json5/schema/compiled_schema.hpp",
+            "core/src/schema/schema_compiler.cpp"
+          ],
+          "symbols": [
+            "compile_schema"
+          ]
+        },
+        {
+          "files": [
+            "includes/adaptive_json5/schema/validate.hpp",
+            "core/src/schema/evaluator.cpp"
+          ],
+          "symbols": [
+            "validate"
+          ]
+        }
+      ],
       "tests": [
         {
           "file": "tests/validation/schema_conformance_tests.cpp",

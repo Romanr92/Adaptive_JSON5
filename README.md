@@ -37,30 +37,30 @@ Worst-case stack per public entry point, measured after each merge with the Linu
 | Stack, `json5_document::parse` | [![Stack json5_document::parse](https://raw.githubusercontent.com/Romanr92/Adaptive_JSON5/metrics-stack/stack-json5-document-parse.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/stack-usage.yml) |
 | Stack, `parse_document` | [![Stack parse_document](https://raw.githubusercontent.com/Romanr92/Adaptive_JSON5/metrics-stack/stack-parse-document.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/stack-usage.yml) |
 | Stack, other entry points (max) | [![Stack other entry points](https://raw.githubusercontent.com/Romanr92/Adaptive_JSON5/metrics-stack/stack-other-max.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/stack-usage.yml) |
-| Stack workflow | [![Stack usage workflow](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/stack-usage.yml/badge.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/stack-usage.yml) |
+| Stack workflow | [![Stack usage workflow](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/stack-usage.yml/badge.svg?branch=main&event=push)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/stack-usage.yml) |
 
 ### Testing and validation
 
 | Check | Workflow / report |
 | --- | --- |
-| Unit tests | [![Unit tests](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/unit-tests.yml/badge.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/unit-tests.yml) |
-| Compiler diversity | [![GCC and Clang tests](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/compiler-diversity.yml/badge.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/compiler-diversity.yml) |
-| JSON / JSON5 validation | [![Validation tests](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/validation-tests.yml/badge.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/validation-tests.yml) |
-| Coverage workflow | [![Unit test coverage workflow](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/unit-test-coverage.yml/badge.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/unit-test-coverage.yml) |
-| Sanitizers | [![ASan and UBSan](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/sanitizers.yml/badge.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/sanitizers.yml) |
-| Fuzzing | [![libFuzzer](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/fuzz.yml/badge.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/fuzz.yml) |
-| gcovr self-check | [![gcovr self-check](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/coverage-self-check.yml/badge.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/coverage-self-check.yml) |
-| GoogleTest self-check | [![GoogleTest self-check](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/gtest-self-check.yml/badge.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/gtest-self-check.yml) |
-| Tool units and table regeneration | [![Tools](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/tools.yml/badge.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/tools.yml) |
-| JSON Schema Draft-07 conformance | [![Schema conformance](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/schema-conformance.yml/badge.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/schema-conformance.yml) |
-| CLI smoke tests | [![CLI smoke tests](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/cli.yml/badge.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/cli.yml) |
+| Unit tests | [![Unit tests](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/unit-tests.yml/badge.svg?branch=main&event=push)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/unit-tests.yml) |
+| Compiler diversity | [![GCC and Clang tests](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/compiler-diversity.yml/badge.svg?branch=main&event=push)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/compiler-diversity.yml) |
+| JSON / JSON5 validation | [![Validation tests](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/validation-tests.yml/badge.svg?branch=main&event=push)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/validation-tests.yml) |
+| Coverage workflow | [![Unit test coverage workflow](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/unit-test-coverage.yml/badge.svg?branch=main&event=push)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/unit-test-coverage.yml) |
+| Sanitizers | [![ASan and UBSan](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/sanitizers.yml/badge.svg?branch=main&event=push)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/sanitizers.yml) |
+| Fuzzing | [![libFuzzer](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/fuzz.yml/badge.svg?branch=main&event=push)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/fuzz.yml) |
+| gcovr self-check | [![gcovr self-check](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/coverage-self-check.yml/badge.svg?branch=main&event=push)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/coverage-self-check.yml) |
+| GoogleTest self-check | [![GoogleTest self-check](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/gtest-self-check.yml/badge.svg?branch=main&event=push)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/gtest-self-check.yml) |
+| Tool units and table regeneration | [![Tools](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/tools.yml/badge.svg?branch=main&event=push)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/tools.yml) |
+| JSON Schema Draft-07 conformance | [![Schema conformance](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/schema-conformance.yml/badge.svg?branch=main&event=push)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/schema-conformance.yml) |
+| CLI smoke tests | [![CLI smoke tests](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/cli.yml/badge.svg?branch=main&event=push)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/cli.yml) |
 
 ### Static analysis
 
 | Check / metric | Status / report |
 | --- | --- |
-| clang-tidy | [![clang-tidy](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/clang-tidy.yml/badge.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/clang-tidy.yml) |
-| MISRA / CodeQL workflow | [![MISRA / CodeQL workflow](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/misra-cpp.yml/badge.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/misra-cpp.yml) |
+| clang-tidy | [![clang-tidy](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/clang-tidy.yml/badge.svg?branch=main&event=push)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/clang-tidy.yml) |
+| MISRA / CodeQL workflow | [![MISRA / CodeQL workflow](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/misra-cpp.yml/badge.svg?branch=main&event=push)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/misra-cpp.yml) |
 | Critical findings | [![Critical findings](https://raw.githubusercontent.com/Romanr92/Adaptive_JSON5/metrics-misra/misra-critical.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/misra-cpp.yml) |
 | High findings | [![High findings](https://raw.githubusercontent.com/Romanr92/Adaptive_JSON5/metrics-misra/misra-high.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/misra-cpp.yml) |
 | Medium findings | [![Medium findings](https://raw.githubusercontent.com/Romanr92/Adaptive_JSON5/metrics-misra/misra-medium.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/misra-cpp.yml) |
@@ -75,8 +75,8 @@ level. Ordinary MISRA findings without a security score remain unrated.
 
 | Check | Status / report |
 | --- | --- |
-| Formatting | [![Formatting](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/formatting.yml/badge.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/formatting.yml) |
-| Examples | [![Examples](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/examples.yml/badge.svg)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/examples.yml) |
+| Formatting | [![Formatting](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/formatting.yml/badge.svg?branch=main&event=push)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/formatting.yml) |
+| Examples | [![Examples](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/examples.yml/badge.svg?branch=main&event=push)](https://github.com/Romanr92/Adaptive_JSON5/actions/workflows/examples.yml) |
 | License | [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-17669b)](LICENSE) |
 
 <details>
@@ -102,7 +102,8 @@ level. Ordinary MISRA findings without a security score remain unrated.
   check; [Apache-2.0 license](LICENSE).
 
 Measured badges show the last successfully published `main` analysis. Workflow
-badges show job status separately, so a failed newer run remains visible. Follow
+badges show the newest run on `main` after a push or merge, so a failed newer run on
+`main` remains visible, while pull requests and release dry runs do not change them. Follow
 any badge to its workflow or report source, and see
 [CI checks and reports](#ci-checks-and-reports) for downloadable HTML artifacts.
 
@@ -426,6 +427,7 @@ in `CMAKE_PREFIX_PATH`. Before 1.0 the package accepts only its exact version, s
 - [Example programs](examples/README.md): reading files, typed values and errors.
 - [Release packages](docs/release-packages.md): prebuilt static libraries, checksums and
   offline use.
+- [Changelog](CHANGELOG.md): release notes and known anomalies of every release.
 
 **Using the library**
 

@@ -222,7 +222,13 @@ The helper never acquires GoogleTest or changes parent flags.
 3. Add a row for the release to the
    [evidence scope table](conformance.md#evidence-scope-per-release): build types,
    exception modes, hosts and compilers its CI runs covered, and what they did not.
-4. Create the tag and publish the release; the packages are built and attached below.
+4. Write the release notes from the [template](../CHANGELOG.md#release-notes-template)
+   in [`CHANGELOG.md`](../CHANGELOG.md), including the known anomalies from the
+   known-limits tables of the safety and cybersecurity manuals.
+5. Pin the README quick start (`GIT_TAG`) and the version examples in this document to
+   the new tag.
+6. Create the tag and publish the release with the `CHANGELOG.md` entry as its text; the
+   packages are built and attached below.
 
 ## Verifying a release package
 
@@ -252,8 +258,9 @@ gh attestation verify AdaptiveJSON5-0.2.2-linux-x86_64-gcc.tar.gz --repo Romanr9
 
 The first command proves that the archive was built by this repository's `release-library`
 workflow from the recorded commit; the second that its SBOM was attested for exactly that
-archive. Releases up to 0.2.1 have no packages, attestations or SBOMs (the 0.2.1 package
-builds failed; see #131).
+archive. Releases before 0.2.2 have no attestations or SBOMs; 0.1.0 has packages with
+`.sha256` files only, and 0.2.0 and 0.2.1 have no packages (their package builds failed;
+see #131).
 
 ## Building and publishing
 

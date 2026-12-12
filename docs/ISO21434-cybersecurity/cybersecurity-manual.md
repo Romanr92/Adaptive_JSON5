@@ -129,8 +129,9 @@ functional safety. If you use the library in a safety-related function, fill in 
 
 ## 6. Supply chain and updates
 
-- [ ] **C-6.1** You build from a tagged release and verify its checksums and, once
-  available, its signature or attestation.
+- [ ] **C-6.1** You build from a tagged release and verify its checksums and, from 0.2.2,
+  its build provenance and SBOM attestations
+  ([how](../release-packages.md#verifying-a-release-package)).
   → [CA-04](cybersecurity-assumptions.md#ca-04-supply-chain-the-second-way-in), #131
 - [ ] **C-6.2** You follow the project's security advisories and update when a fix is
   released.
@@ -163,11 +164,14 @@ you use.
 
 | Topic | Effect for you | Tracked in |
 | --- | --- | --- |
-| `at(i)` loops are quadratic | A loop of `at(i)` over a large array is slow; use `children()` instead (C-4.6) | #154 |
-| Sanitizer and fuzz runs not implemented yet | Less evidence against memory corruption than planned | #132 |
-| Static analysis not implemented yet | Less evidence than planned | #146 |
-| Releases not yet signed or attested; no SBOM | You can check integrity with checksums only | #131 |
+| `at(i)` loops are quadratic | A loop of `at(i)` over a large array is slow; use `children()` instead (C-4.6) | By design; `children()` added in #154 |
+| Releases before 0.2.2 are not attested and have no SBOM | For 0.2.0 and 0.2.1 there are no packages; 0.1.0 packages can be checked with checksums only. Use 0.2.2 or later (C-6.1) | #131 |
 | Private vulnerability reporting not yet switched on | Reports go through a short public issue first | [`SECURITY.md`](../../SECURITY.md) |
+
+The known anomalies of each release, with workarounds, are listed in
+[`CHANGELOG.md`](../../CHANGELOG.md). Sanitizer and fuzz runs (#132) and static
+analysis (#146), listed here as missing in earlier versions of this manual, now run on
+every pull request as merge requirements.
 
 For #128 / ADR 0007, document construction and mutation are internal facilities;
 consumers must not use them to modify parsed documents. Public indices are

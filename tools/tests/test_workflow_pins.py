@@ -49,6 +49,20 @@ class WorkflowPinTests(unittest.TestCase):
         self.assertTrue(used, "no workflow publishes a metric badge")
         self.assertEqual({where: metric for where, metric in used.items() if metric not in allowed}, {})
 
+    def test_readme_workflow_badges_show_main_push_runs(self):
+        # Without the filter a badge shows the newest run of any branch or event, so a failing
+        # pull request or release dry run turns a README badge red (#135).
+        readme = (WORKFLOWS.parents[1] / "README.md").read_text(encoding="utf-8")
+        badges = re.findall(r"actions/workflows/([\w.-]+\.yml)/badge\.svg([^)\s]*)", readme)
+        self.assertTrue(badges, "README has no workflow badges")
+        problems = [f"{name}: badge query '{query}'" for name, query in badges
+                    if query != "?branch=main&event=push"]
+        for name, _ in badges:
+            on_block = re.search(r"^on:\n((?:[ \t]+.*\n|\n)*)", (WORKFLOWS / name).read_text(encoding="utf-8"), re.M)
+            if not on_block or not re.search(r"^  push:\n    branches: \[main\]", on_block[1], re.M):
+                problems.append(f"{name}: no push trigger on main, so its badge has no status")
+        self.assertEqual(problems, [])
+
     def test_the_check_finds_workflows(self):
         self.assertGreater(len(list(WORKFLOWS.glob("*.yml"))), 10)
 
