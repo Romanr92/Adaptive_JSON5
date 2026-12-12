@@ -426,8 +426,14 @@ Each parse reads the input twice. The first pass checks the syntax and every lim
 and counts what the document needs, without allocating. The second pass builds the
 document into storage reserved once at exactly those sizes.
 
-- **Invalid or over-limit input fails before any allocation.** Syntax errors,
-  trailing content and every limit in the table above are found in the first pass.
+- **Invalid or over-limit input fails before any allocation**, with two exceptions.
+  Syntax errors, trailing content and the size, depth, length and count limits in the
+  table above are found in the first pass. Two limits are not:
+  - `max_owned_bytes` is enforced by `accounted_storage` when the second pass reserves
+    storage, so a document whose exact sizes exceed it fails there, after earlier
+    reservations of the same parse (which are released when the parse fails).
+  - `max_work_units` is charged in both passes, so a budget that the first pass does not
+    exhaust can still run out in the second.
 - **A successful parse makes few, fixed-size allocations:** a one-byte identity
   token, a block for all values, one for any open-container frames, plus one per
   string, member name and

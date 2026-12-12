@@ -167,7 +167,7 @@ concurrently; a shared storage provider needs caller synchronization. See
 
 ## Regression checklist mapping
 
-Parser rows of the [minimum unit regression checklist](requirements.md#minimum-unit-regression-checklist).
+Parser rows of the [minimum unit regression checklist](../core/docs/requirements-quality.md#minimum-unit-regression-checklist).
 Schema, editor and manifest rows are outside P041.
 
 | Checklist row | Covering suites |

@@ -35,7 +35,7 @@ MSVC compiler, it selects GCC from PATH unless a compiler/toolchain is selected
 in the environment. Existing usable build configurations remain incremental.
 
 CTest registers each individual GoogleTest case, including parameterized cases.
-The final summary counts cases rather than executables (currently 98 cases).
+The final summary counts cases rather than executables.
 
 **Launch Unit Test** and **Launch Executable** first ask CMake's native build system
 to update their targets. Changed sources, included headers or build files trigger

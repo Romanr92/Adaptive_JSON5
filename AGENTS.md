@@ -4,8 +4,8 @@
 
 Read `README.md`, `docs/requirements.md`, `docs/traceability.md` and the relevant
 ADR/skill before requirement, design or unit-test work. Use active J5 contracts,
-their status, dependencies and documented deviations. The proposal under
-`docs/requirements/proposals/` is preserved Draft source material; later user
+their status, dependencies and documented deviations. The proposal in
+`core/docs/requirements-proposal-json5-parser-repository.md` is preserved Draft source material; later user
 instructions and the adapted requirements supersede conflicting proposal text.
 Do not silently change a requirement or invent implementation evidence.
 
@@ -136,18 +136,13 @@ GoogleTest is acquired and built through CMake FetchContent for host unit tests
 only. Keep the immutable revision and offline source override; tests-disabled
 consumer builds must not acquire or link the host test framework.
 
-For core parser work, follow the [official-specification implementation sequence](core/docs/requirements-json5-implementation-order.md).
-P001–P066 are ordered so all prerequisites come earlier; existing J5 IDs remain
-unchanged for issue and requirement traceability. Optional schema/editor/CLI work
-does not block this core parser sequence.
+For core parser work, follow the implementation sequence described in
+[requirements](docs/requirements.md) (P001–P066, the official-specification order).
 
 The P001–P066 parser and optional-component checklist is the documented baseline
 and requires no user review or approval before implementation work. Follow official
 source semantics and marked project additions. Record implementation and unit
 evidence separately; AI agents still do not change production code.
-
-The sequential baseline now includes optional schema P042–P055, CLI/example
-P056–P059 and VS Code P060–P066. Core parser P001–P041 remains independent.
 
 ## Safety and security impact in pull requests
 
