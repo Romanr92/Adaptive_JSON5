@@ -46,7 +46,7 @@ jobs:
           script: |
             const fs = require('fs');
             const metric = process.env.METRIC;
-            if (!['coverage', 'misra', 'traceability', 'version'].includes(metric)) throw new Error('Unknown metric');
+            if (!['coverage', 'misra', 'stack', 'traceability', 'version'].includes(metric)) throw new Error('Unknown metric');
             const files = (process.env.FILES || `${metric}.svg`).split(',').map((name) => name.trim());
             if (files.some((name) => !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name))) throw new Error('Invalid file name');
             const { owner, repo } = context.repo;
