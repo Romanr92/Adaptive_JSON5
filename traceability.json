@@ -5,19 +5,19 @@
   "configurations": {
     "g++-13-OFF": {
       "available": true,
-      "detail": "1004 tests"
+      "detail": "1010 tests"
     },
     "g++-13-ON": {
       "available": true,
-      "detail": "1004 tests"
+      "detail": "1010 tests"
     },
     "clang++-18-OFF": {
       "available": true,
-      "detail": "1004 tests"
+      "detail": "1010 tests"
     },
     "clang++-18-ON": {
       "available": true,
-      "detail": "1004 tests"
+      "detail": "1010 tests"
     }
   },
   "metrics": {
@@ -17167,6 +17167,72 @@
         }
       ],
       "tests": [
+        {
+          "id": "J5_101_DataModel.BytesAreOctets",
+          "file": "tests/api/data_model_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "J5_101_DataModel.SignedIntegersAreTwosComplement",
+          "file": "tests/api/data_model_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "J5_101_DataModel.FixedWidthAndPointerSizedIntegersExist",
+          "file": "tests/api/data_model_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "J5_101_DataModel.PublicTypesNeedNoExtendedAlignment",
+          "file": "tests/api/data_model_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "J5_101_DataModel.ExecutionCharactersAreAscii",
+          "file": "tests/api/data_model_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
+        {
+          "id": "J5_101_DataModel.FloatingTypesAreIeee754",
+          "file": "tests/api/data_model_tests.cpp",
+          "problem": "",
+          "results": {
+            "g++-13-OFF": "passed",
+            "g++-13-ON": "passed",
+            "clang++-18-OFF": "passed",
+            "clang++-18-ON": "passed"
+          }
+        },
         {
           "id": "J5_101_FixedStorage.SchemaRunsInFixedCallerBuffers",
           "file": "tests/schema/integration_tests.cpp",
