@@ -36,6 +36,19 @@ class WorkflowPinTests(unittest.TestCase):
                     if re.search(r"runs-on:.*-latest\b", line)]
         self.assertEqual(problems, [])
 
+    def test_every_published_metric_is_accepted_by_the_publisher(self):
+        # publish-metric-badge.yml rejects unknown metric names; a caller that passes a new one
+        # fails only after merging, when the badge is published (#136: "stack" was missing).
+        publisher = (WORKFLOWS / "publish-metric-badge.yml").read_text(encoding="utf-8")
+        allowed = set(re.findall(r"'([a-z0-9-]+)'", re.search(r"if \(!\[([^\]]*)\]\.includes\(metric\)\)", publisher)[1]))
+        used = {}
+        for name, number, line in workflow_lines():
+            match = re.match(r"^\s+metric:\s*([a-z0-9-]+)\s*$", line)
+            if match and name != "publish-metric-badge.yml":
+                used[f"{name}:{number}"] = match[1]
+        self.assertTrue(used, "no workflow publishes a metric badge")
+        self.assertEqual({where: metric for where, metric in used.items() if metric not in allowed}, {})
+
     def test_the_check_finds_workflows(self):
         self.assertGreater(len(list(WORKFLOWS.glob("*.yml"))), 10)
 
