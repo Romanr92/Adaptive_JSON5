@@ -134,12 +134,17 @@ release you use.
 
 | Topic | Effect for you | Tracked in |
 | --- | --- | --- |
-| The plain `as_double()` / `as_float()` still use document storage for numbers that need scratch (LOG-02; LOG-01 and LOG-11 fixed in #124) | Concurrent reads of one document are not safe without `as_double(scratch)` / `as_float(scratch)`; C-2.2 applies | #124; ADR 0005 |
-| `at(i)` loops are quadratic in array size | Long run times when every element is read with `at(i)`; use `children()` | #154 |
-| ARC-03 supported mutation surface removed; internal facilities remain unsupported | C-3.3 still applies. Local host evidence exists; required CI and independent review remain outstanding | #128; ADR 0007 |
+| The plain `as_double()` / `as_float()` still use document storage for numbers that need scratch (LOG-02; LOG-01 and LOG-11 fixed in #124) | Concurrent reads of one document are not safe without `as_double(scratch)` / `as_float(scratch)`; C-2.2 applies | By design: ADR 0005 decision 5 |
+| `at(i)` loops are quadratic in array size | Long run times when every element is read with `at(i)`; use `children()` | By design; `children()` added in #154 |
+| ARC-03 supported mutation surface removed; internal facilities remain unsupported | C-3.3 still applies. The checks run in the required CI on every change; independent review is outstanding, as for every safety document (C-4.3) | #128; ADR 0007 |
 | A wrong release size among several outstanding blocks is detected only when it exceeds what the other blocks can hold (ME-03, after #125) | The byte counter can be too low by the difference; C-3.8 applies | A-09 |
-| Stack use not measured yet | You cannot yet check stack use against a documented figure (C-2.1) | #136 |
-| Sanitizer, fuzz, Clang and coverage checks not implemented yet | Less verification evidence than planned | #132, #141 |
+| Stack use is measured on the host compiler only | Worst-case stack per public entry point is recorded for the Linux x86-64 release compiler, without your storage callbacks; check it with your compiler and options (C-2.1, C-4.2) | [Embedded integration](../embedded.md#stack-usage), #136 |
+| Branch coverage is measured but does not block merges yet | Coverage can drop without failing a pull request until the M4 target is reached | [Verification strategy, section 3](verification-strategy.md#3-structural-coverage) |
+
+The known anomalies of each release, with workarounds, are listed in
+[`CHANGELOG.md`](../../CHANGELOG.md). Sanitizer, fuzz and Clang checks (#132, #141),
+listed here as missing in earlier versions of this manual, now run on every pull
+request as merge requirements.
 
 ## 6. Where to find everything
 

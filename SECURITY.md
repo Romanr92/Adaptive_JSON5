@@ -41,7 +41,8 @@ These two points will be defined when **1.0.0** is released:
   then, reports are handled on a best-effort basis.
 - **Known problems in released versions:** how a problem found in an already published
   release is announced and how the fix is released. Until then, known problems are
-  listed in the release notes (see #135).
+  listed under **Known anomalies** in each release's entry in
+  [`CHANGELOG.md`](CHANGELOG.md) and in its GitHub release text.
 
 ## What counts as a vulnerability
 

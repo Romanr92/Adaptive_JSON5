@@ -427,6 +427,7 @@ in `CMAKE_PREFIX_PATH`. Before 1.0 the package accepts only its exact version, s
 - [Example programs](examples/README.md): reading files, typed values and errors.
 - [Release packages](docs/release-packages.md): prebuilt static libraries, checksums and
   offline use.
+- [Changelog](CHANGELOG.md): release notes and known anomalies of every release.
 
 **Using the library**
 

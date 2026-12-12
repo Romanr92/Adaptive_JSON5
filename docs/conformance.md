@@ -36,6 +36,9 @@ this review.
 - No embedded device has run this code: host units do not establish device execution,
   universal compiler support or certification.
 
+The release notes and known anomalies of every release, with workarounds, are in
+[`CHANGELOG.md`](../CHANGELOG.md).
+
 ## Toolchains
 
 | Toolchain | Status | Evidence |
@@ -258,7 +261,8 @@ under a cross toolchain, and RTTI is OFF in every run. Packages are built `Relea
 | 0.2.2 | Debug and Release (Release on Linux x86-64), plus Eisel-Lemire OFF | OFF and ON | Linux x86-64 and aarch64 GCC 13; Windows MinGW GCC; Clang 18; clang-tidy 23.1.6 and CodeQL (MISRA C++:2023) static analysis | Release build on aarch64 and MinGW; target execution, except one manual consumer smoke run of the AdaptivePi package on QEMU AArch64 ([evidence](evidence/2026-12-12-adaptivepi-qemu-aarch64-smoke.md)) |
 
 Add a row for every release from the CI runs of its release commit (release checklist
-in [release packages](release-packages.md#release-checklist)). From the change that
+in [release packages](release-packages.md#release-checklist)), and link it from the
+release's entry in [`CHANGELOG.md`](../CHANGELOG.md). From the change that
 added it (#130), the `unit-tests` workflow also runs a `Release` leg with the packaging
 flags; releases after it list `Debug and Release` once that leg has run on the release
 commit.
