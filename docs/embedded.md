@@ -145,6 +145,12 @@ representative target, the AdaptivePi AArch64 profile (Yocto 5.0.20 SDK, Cortex-
 This plan changes the current rule that GoogleTest is host-only, so it needs the
 owner's decision before any of it is implemented.
 
+Until then, one manual consumer smoke test exists: the published 0.2.2 AdaptivePi package,
+linked into an AdaptivePi application, parsed a document correctly on QEMU AArch64
+(Cortex-A57, Poky 5.0.20, Linux PREEMPT_RT); see the
+[evidence record](evidence/2026-12-12-adaptivepi-qemu-aarch64-smoke.md). It is not the unit
+suite on a target.
+
 ## Optional schema and CLI components
 
 `AdaptiveJSON5::schema` (`ADAPTIVE_JSON5_BUILD_SCHEMA`) and the CLI
