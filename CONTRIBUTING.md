@@ -24,7 +24,9 @@ For each implementation change:
 4. Retain named unit mappings/results and update essential API/ownership/error/limit,
    provenance and usage contracts where behavior changes. No per-issue documentation
    report or implementation narrative is required.
-5. Submit a focused pull request using the template.
+5. If the change closes or narrows a gap listed in the safety or security documents,
+   update them in the same pull request (see the template's safety and security section).
+6. Submit a focused pull request using the template.
 
 The automated quality checks are unit tests, validation tests, formatting, sanitizer
 runs, fuzzing, branch coverage, a second compiler (Clang) and static analysis
@@ -109,7 +111,7 @@ installed, and public headers compile without the private include root.
 [handle an error](examples/handle_error.cpp). It also holds JSON/JSON5 inputs,
 intentional failures, an optional schema and a planned requirement demonstration
 manifest. Enable `ADAPTIVE_JSON5_BUILD_EXECUTABLE`, or use the `debug-example` preset,
-to build the programs. The command-line executable will be implemented later.
+to build the programs, including the minimal testing CLI (P056–P059, [cli/](cli/)).
 
 **Package version.** The current CMake package version identifies the development
 package, not a supported parser release.

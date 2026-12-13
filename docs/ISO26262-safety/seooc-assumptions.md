@@ -118,6 +118,15 @@ the main software-level methods of ISO 26262-6 and the confirmation measures of
 ISO 26262-2, in our own words. It is a guide, not a copy of the standard: check the
 licensed standard for the exact, complete tables.
 
+> **Illustrative only (R2-FS-08, #156).** These tables were written from memory and
+> have not been checked against the licensed standard. Do not use them to decide what
+> your project must do. Two rows are known to be simplified and are marked †:
+> static code analysis at ASIL A, and the independence row, where ISO 26262-2 sets the
+> independence per confirmation measure rather than one level per ASIL. The
+> project's own decisions (ASIL B(D), branch coverage, MC/DC as extra evidence) are in
+> the [safety plan](safety-plan.md) and the [verification strategy](verification-strategy.md)
+> and do not depend on these tables.
+
 **Legend**
 
 | Value | Meaning | Mark in the standard |
@@ -147,7 +156,7 @@ expected, so every row is optional, although good engineering practice still app
 | --- | --- | --- | --- | --- | --- |
 | Walk-through (informal review) | Optional | Required | Advised | Optional | Optional |
 | Inspection (formal review with roles and checklists) | Optional | Advised | Required | Required | Required |
-| Static code analysis | Optional | Advised | Required | Required | Required |
+| Static code analysis † | Optional | Advised | Required | Required | Required |
 | Control flow and data flow analysis | Optional | Advised | Advised | Required | Required |
 | Formal verification | Optional | Optional | Optional | Advised | Advised |
 | Requirements-based tests | Optional | Required | Required | Required | Required |
@@ -179,9 +188,10 @@ expected, so every row is optional, although good engineering practice still app
 | Confirmation reviews of work products by someone other than the author | Optional | Required | Required | Required | Required |
 | Functional safety audit (is the process being followed?) | Optional | Optional | Advised | Required | Required |
 | Functional safety assessment (is the result safe?) | Optional | Optional | Advised | Required | Required |
-| Independence of the reviewer or assessor | — | Another person | Another person | Another team | Another department or organization |
+| Independence of the reviewer or assessor † | — | Another person | Another person | Another team | Another department or organization |
 
-The required independence also grows with the ASIL. The levels are usually written I0
+The required independence also grows with the ASIL, and differs per confirmation
+measure (†). The levels are usually written I0
 to I3: I0 means the measure should be done, I1 by a different person, I2 by a person
 from a different team, and I3 by a person from a different department or organization.
 
