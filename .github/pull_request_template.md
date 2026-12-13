@@ -22,6 +22,10 @@ request, including documentation-only changes. AI agents must fill it in too.
   (`docs/ISO21434-cybersecurity/cybersecurity-assumptions.md`).
 - [ ] This change **does** affect them. Affected SSR, CSR or assumption IDs and how:
   <!-- for example: SSR-02 and CSR-02, a new limit is enforced; A-05, unchanged -->
+- [ ] If this change closes or narrows a gap listed in the safety or security documents
+  (safety and cybersecurity manuals, software safety analysis, TARA, cybersecurity case,
+  verification strategy, `CHANGELOG.md` known anomalies), those documents are updated in
+  this pull request. Not applicable otherwise.
 
 ## Validation
 

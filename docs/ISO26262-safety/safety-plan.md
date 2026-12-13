@@ -92,7 +92,7 @@ Owner of all work products: Romanr92.
 | 3 | Software safety requirements | [Section K of `docs/requirements.md`](../requirements.md#k-software-safety-requirements-iso-26262) | Draft, SSR-01 to SSR-08 |
 | 4 | Software architecture and safety analysis (FMEA, dependent failure analysis) | [`software-safety-analysis.md`](software-safety-analysis.md); architecture in [`core/docs/design-architecture.md`](../../core/docs/design-architecture.md) | Draft: FMEA rows and dependent failure analysis reviewed with the owner. A separate interface view of the architecture is still to do. |
 | 5 | Coding guidelines, building on the MISRA fail-fast rules (see #137) | [`coding-guidelines.md`](coding-guidelines.md) | Draft |
-| 6 | Verification and structural coverage strategy | [`verification-strategy.md`](verification-strategy.md) | Draft; most new checks still to be implemented (#132, #141) |
+| 6 | Verification and structural coverage strategy | [`verification-strategy.md`](verification-strategy.md) | Draft; sanitizers, fuzzing, Clang and static analysis in place (#132, #141, #146); coverage not blocking until M4, MC/DC planned |
 | 7 | Tool confidence evaluation (ISO 26262-8, clause 11) | [`tool-confidence.md`](tool-confidence.md) | Draft |
 | 8 | Traceability | [`traceability.md`](traceability.md), chain kept in [`docs/traceability.md`](../traceability.md#safety-traceability-iso-26262) | Draft; structure in place, most links still missing |
 | 9 | Safety Manual for integrators | [`safety-manual.md`](safety-manual.md) | Draft |
