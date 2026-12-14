@@ -43,7 +43,7 @@ jobs:
           -DADAPTIVE_JSON5_ENABLE_EXCEPTIONS=OFF
           -DADAPTIVE_JSON5_ENABLE_RTTI=OFF
       - name: Initialize CodeQL MISRA and security analysis
-        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           languages: c-cpp
           build-mode: manual
@@ -55,7 +55,7 @@ jobs:
       - name: Trace Clang compilation
         run: cmake --build build/misra --parallel "$(nproc)" --target adaptive_json5_examples
       - name: Run CodeQL MISRA and security analysis
-        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           category: misra-cpp-2023-clang
           output: build/misra-sarif
@@ -74,7 +74,7 @@ jobs:
               --upload-sarif "build/misra-open-sarif/${report##*/}" --no-open
           done
       - name: Upload open CodeQL findings
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           category: misra-cpp-2023-clang
           sarif_file: build/misra-open-sarif
