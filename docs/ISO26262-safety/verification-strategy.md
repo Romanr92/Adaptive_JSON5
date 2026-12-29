@@ -131,6 +131,10 @@ No PR/check runs were available for the tested production commit. Planned V4,
 V5, V8 and V9 checks and independent reviews remain outstanding; this evidence
 does not promote any SSR/CSR or safety/cybersecurity case to verified/approved.
 
+> **Later status (#156):** V4, V5, V8 and V9 have since been implemented (#132, #141,
+> #146) and run as required checks on every change, so these units now run under them.
+> Independent review is still outstanding.
+
 ## Issue #141 compiler-diversity evidence
 
 The [compiler-diversity PR run](https://github.com/Romanr92/Adaptive_JSON5/actions/runs/43890049540)

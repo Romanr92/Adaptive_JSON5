@@ -20,17 +20,17 @@ No claim is made that any requirement is verified yet.
 | ID | Method | Why it matters for security | Status |
 | --- | --- | --- | --- |
 | V1, V2 | Unit tests and validation tests over third-party fixtures | Show the shared CSRs (CSR-01 to CSR-05) through their SSRs | In place |
-| V4 | Sanitizer runs: the tests rebuilt with AddressSanitizer and UndefinedBehaviorSanitizer plus libstdc++ bounds assertions (see the safety verification strategy, V4), blocking every pull request | Detect memory corruption and undefined behaviour, the basis of T-01 | Planned (#132) |
-| V5 | Fuzzing: a libFuzzer harness for a fixed time on every pull request, blocking on a crash, plus a longer weekly run | Finds input nobody thought of (T-01, T-03) | Planned (#132) |
-| V8 | A blocking second compiler (Clang) | Guards against a single faulty or compromised compiler (T-05) | Planned (#141) |
+| V4 | Sanitizer runs: the tests rebuilt with AddressSanitizer and UndefinedBehaviorSanitizer plus libstdc++ bounds assertions (see the safety verification strategy, V4), blocking every pull request | Detect memory corruption and undefined behaviour, the basis of T-01 | In place (#132); a merge requirement |
+| V5 | Fuzzing: a libFuzzer harness for a fixed time on every pull request, blocking on a crash, plus a longer weekly run | Finds input nobody thought of (T-01, T-03) | In place (#132): parser harness (both syntax modes and both duplicate policies) and schema harness; a merge requirement |
+| V8 | A blocking second compiler (Clang) | Guards against a single faulty or compromised compiler (T-05) | In place (#141): Clang 18 jobs are a merge requirement |
 
 ## 2. Added for security
 
 | ID | Method | What it shows | Threats | Blocks a PR? | Status |
 | --- | --- | --- | --- | --- | --- |
-| SV-1 | **Vulnerability scanning** of the pinned dependencies and CI actions, for example with Dependabot alerts or OSV-Scanner | No known vulnerability in what the library is built and tested with | T-05 | Alerts are handled as issues under `SECURITY.md` | Planned (#131) |
-| SV-2 | **Security-focused fuzz targets**, in addition to the general harness: secure mode on and off, very long strings and numbers, deep nesting, many and duplicate members, zero bytes, control characters and unpaired surrogates | The specific TARA threats are exercised directly | T-01, T-02, T-03, T-06 | Yes, as part of V5 | Planned (#132; secure mode targets with #145) |
-| SV-3 | **Static analysis**: clang-tidy (including the CERT C++ checks) and CodeQL with its security queries and the MISRA C++:2023 query pack from the CodeQL Coding Standards project | Code patterns that lead to vulnerabilities, and coding-standard violations | T-01, T-04, T-06 | Yes, for **new** findings; existing findings are tracked as a backlog | Planned (#146) |
+| SV-1 | **Vulnerability scanning** of the pinned dependencies and CI actions, for example with Dependabot alerts or OSV-Scanner | No known vulnerability in what the library is built and tested with | T-05 | Alerts are handled as issues under `SECURITY.md` | Partial (#131): Dependabot version updates for the GitHub Actions; no alert scanning of the FetchContent-pinned GoogleTest or the Python tools yet |
+| SV-2 | **Security-focused fuzz targets**, in addition to the general harness: secure mode on and off, very long strings and numbers, deep nesting, many and duplicate members, zero bytes, control characters and unpaired surrogates | The specific TARA threats are exercised directly | T-01, T-02, T-03, T-06 | Yes, as part of V5 | Partial: the general parser harness covers long strings and numbers, deep nesting and duplicate members with both duplicate policies; there is no secure-mode target yet (#145) |
+| SV-3 | **Static analysis**: clang-tidy (including the CERT C++ checks) and CodeQL with its security queries and the MISRA C++:2023 query pack from the CodeQL Coding Standards project | Code patterns that lead to vulnerabilities, and coding-standard violations | T-01, T-04, T-06 | Yes, for **new** findings; existing findings are tracked as a backlog | In place (#146): clang-tidy baseline empty; every CodeQL result is justified in the source; a merge requirement |
 | SV-4 | **Security review of the public API**, in every milestone security review | No API that interprets content, leaks memory contents, or invites misuse | T-02, T-04, T-06 | No | Planned |
 
 ## 3. Penetration testing
