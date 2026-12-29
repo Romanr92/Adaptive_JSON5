@@ -4729,6 +4729,10 @@
         {
           "files": ["core/includes/schema/json_pointer.hpp", "core/src/schema/json_pointer.cpp"],
           "symbols": ["escape_pointer_token"]
+        },
+        {
+          "files": ["includes/adaptive_json5/schema/compiled_schema.hpp", "core/src/schema/schema_compiler.cpp"],
+          "symbols": ["resource_uri", "attach_resource_uris"]
         }
       ],
       "tests": [
@@ -4769,6 +4773,16 @@
           "file": "cli/test/cli_diagnostics_tests.cpp",
           "names": [
             "P057_Diagnostics.LocateFailures"
+          ]
+        },
+        {
+          "file": "tests/schema/validate_tests.cpp",
+          "names": [
+            "J5_064_ResourceUri.NamesTheReferencedResource",
+            "J5_064_ResourceUri.ReturnsTheRegisteredUriForAResourceWithItsOwnId",
+            "J5_064_ResourceUri.ReturnsTheNormalizedUri",
+            "J5_064_ResourceUri.RejectsAnIndexOutOfRange",
+            "J5_064_ResourceUri.MovesWithTheSchema"
           ]
         }
       ]
