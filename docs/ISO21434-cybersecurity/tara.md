@@ -57,11 +57,11 @@ matters for each:
 
 | ID | In the library | Planned in the library | By the integrator |
 | --- | --- | --- | --- |
-| T-01 | No heap; every access bounds-checked; checked size arithmetic; no recursion; input/buffer overlap detected ([SSR-01, SSR-08](../requirements.md#k-software-safety-requirements-iso-26262)) | Blocking sanitizer and fuzz runs (#132), second compiler (#141) | Memory protection (MPU, PMP, MMU), stack guard regions, ASLR where the OS offers it ([CA-03](cybersecurity-assumptions.md#ca-03-how-memory-is-laid-out-and-why-it-matters)) |
+| T-01 | No heap; every access bounds-checked; checked size arithmetic; no recursion; input/buffer overlap detected ([SSR-01, SSR-08](../requirements.md#k-software-safety-requirements-iso-26262)) | — (blocking sanitizer and fuzz runs, #132, and a second compiler, #141, are in place) | Memory protection (MPU, PMP, MMU), stack guard regions, ASLR where the OS offers it ([CA-03](cybersecurity-assumptions.md#ca-03-how-memory-is-laid-out-and-why-it-matters)) |
 | T-02 | The `reject_duplicates` duplicate-name policy; `member()` reports an ambiguous name as an error under the default policy | **Secure mode** (section 5) | Use secure mode, or at least `reject_duplicates`, for security-relevant data. **Authenticate the source**: a successful parse only means the syntax is valid, not that the sender is genuine |
-| T-03 | Inclusive resource limits and the work budget ([SSR-02](../requirements.md#k-software-safety-requirements-iso-26262)); repeated `as_double()` reads give their scratch back, and `member()` is one linear pass (#124, [ADR 0005](../adr/0005-allocation-free-number-reads.md)); linear iteration over arrays and objects with `children()` (#154) | Fuzz targets for very long numbers and many members (#132, SV-2) | Choose every limit for the use case ([A-04](../ISO26262-safety/seooc-assumptions.md#a-04-the-integrator-sets-the-resource-limits)); watchdog or timing supervision |
+| T-03 | Inclusive resource limits and the work budget ([SSR-02](../requirements.md#k-software-safety-requirements-iso-26262)); repeated `as_double()` reads give their scratch back, and `member()` is one linear pass (#124, [ADR 0005](../adr/0005-allocation-free-number-reads.md)); linear iteration over arrays and objects with `children()` (#154) | Dedicated fuzz targets for very long numbers and many members (SV-2); the general harness already reaches them (#132) | Choose every limit for the use case ([A-04](../ISO26262-safety/seooc-assumptions.md#a-04-the-integrator-sets-the-resource-limits)); watchdog or timing supervision |
 | T-04 | Errors carry a code, a byte offset and an optional range, not memory contents; a copy of the input is kept only if the integrator enables `retain_copy` (off by default) | — | Decide where error messages and retained input go; do not send them to untrusted receivers |
-| T-05 | Pinned GoogleTest commit; Unicode tables checked by unit tests | Pinned CI actions, hashed tool installs, SBOM and signed or attested releases (#131); second compiler (#141) | Verify release checksums and signatures; build from a tagged release |
+| T-05 | Pinned GoogleTest commit; Unicode tables checked by unit tests; pinned CI actions, hashed tool installs, SBOM and attested releases from 0.2.2 (#131); a blocking second compiler (#141) | Vulnerability alert scanning beyond the Actions (SV-1) | Verify release checksums and attestations; build from a tagged release |
 | T-06 | The library never runs or interprets values or member names: no evaluation, no format strings. To the library, a string is just text with an exact length | **Secure mode** rejects zero bytes, control characters and unpaired surrogates (section 5) | Treat every string and member name as untrusted. Escape it for its destination (shell, path, log, script). Always use the returned length: `as_string()` writes no terminating zero byte, and strings may contain zero bytes inside them. Append a terminator only after checking both |
 
 Full escaping cannot live in the library, because the right escaping depends on where
@@ -99,8 +99,8 @@ another untrusted source. It is available: `secure_parse_options()` in
 
 ## 6. Residual risks
 
-- Until the sanitizer and fuzz runs exist (#132), the evidence for T-01 is limited to
-  unit and validation tests.
+- Sanitizer and fuzz runs (#132) and static analysis (#146) block every pull request, but
+  they find only what the tests and the fuzzer reach; they are not a proof of memory safety (T-01).
 - The plain `as_double()` / `as_float()` still take scratch from the document's storage
   for numbers outside the scratch-free range (#124, ADR 0005 decision 5). Repeated reads
   no longer use the buffer up, but such reads share document state, so concurrent reads
@@ -109,6 +109,6 @@ another untrusted source. It is available: `secure_parse_options()` in
 - `at(index)` walks from the first element, so an `at(i)` loop over a large array is
   quadratic. The library offers linear iteration with `children()` (#154); the residual
   risk is an integrator who loops with `at(i)` anyway (T-03, manual C-4.6).
-- Until secure mode exists, T-02 and T-06 rely on the integrator's own checks, apart
-  from `reject_duplicates`.
+- Secure mode (#145) is opt-in. Without it, T-02 and T-06 rely on the integrator's own
+  checks, apart from `reject_duplicates`.
 - Impact ratings and risk values remain the integrator's job.
