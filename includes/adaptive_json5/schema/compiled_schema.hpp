@@ -86,6 +86,8 @@ namespace adaptive_json5
       std::optional<document> m_values{}; // Copied const/enum values (P047).
       owned_block m_regex_code{};         // Compiled patterns (P049).
       owned_block m_regex_ranges{};
+      owned_block m_resource_text{}; // Normalized base URI of each resource, back to back (J5-064).
+      owned_block m_resource_uris{}; // One offset/length pair per resource into m_resource_text (J5-064).
 
       compiled_schema() noexcept = default;
 
@@ -128,6 +130,19 @@ namespace adaptive_json5
        * @par ID SWU-SCHEMA-079
        */
       [[nodiscard]] std::size_t resource_count() const noexcept;
+
+      /**
+       * @brief Return the base URI a resource was registered under.
+       * @par Requirements
+       * P046; J5-064; ADR 0006 decision 13.
+       * @param resource A diagnostic's or annotation's schema_resource.
+       * @return The normalized base URI, or std::nullopt when resource >= resource_count().
+       * @note The text is stored in compile_options::result_storage and stays valid as long
+       * as this compiled schema; it never refers to the registry. Combined with
+       * format_schema_location(), it gives the absolute keyword location.
+       * @par ID SWU-SCHEMA-458
+       */
+      [[nodiscard]] std::optional<std::string_view> resource_uri(std::size_t resource) const noexcept;
 
       /**
        * @brief Return the total number of unknown keywords across all nodes.

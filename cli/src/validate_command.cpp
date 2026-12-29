@@ -244,6 +244,8 @@ namespace adaptive_json5::cli
       item.keyword = name.empty() ? std::string_view{"false"} : name;
       item.schema_pointer = std::string_view{
         schema_pointer.data(), (schema_size < schema_pointer.size()) ? schema_size : schema_pointer.size()};
+      // The text lives in the compiled schema, which outlives report.add() below.
+      item.schema_uri = schema.resource_uri(failed.schema_resource).value_or(std::string_view{});
       item.instance_pointer = std::string_view{
         instance_pointer.data(),
         (*instance_size.value_if() < instance_pointer.size()) ? *instance_size.value_if() : instance_pointer.size()};

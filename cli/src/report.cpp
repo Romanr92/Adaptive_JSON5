@@ -347,6 +347,12 @@ namespace adaptive_json5::cli
       m_out.put(", ");
       put_key(m_out, "schema_pointer");
       put_json_text(m_out, item.schema_pointer);
+      if (!item.schema_uri.empty())
+      {
+        m_out.put(", ");
+        put_key(m_out, "schema_uri");
+        put_json_text(m_out, item.schema_uri);
+      }
     }
   }
 

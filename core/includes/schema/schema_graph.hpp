@@ -323,6 +323,14 @@ namespace adaptive_json5::detail
       static void attach_regex(compiled_schema& schema, owned_block&& code, owned_block&& ranges) noexcept;
 
       /**
+       * @brief Give a compiled schema its resource URI text and ranges.
+       * @par Requirements
+       * P046; J5-064.
+       * @par ID SWU-SCHEMA-459
+       */
+      static void attach_resource_uris(compiled_schema& schema, owned_block&& text, owned_block&& ranges) noexcept;
+
+      /**
        * @brief Borrow the regex instruction and range tables.
        * @par Requirements
        * P049; J5-060.

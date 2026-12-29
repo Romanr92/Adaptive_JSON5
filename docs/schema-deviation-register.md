@@ -440,6 +440,7 @@ Unit tests, the schema fuzzer, the sanitizer runs and the allocation-failure and
 | DEV-103.53 | `core/src/schema/regex.cpp:552` | `ast_node node{};` | 5.13.4 | Accepted |
 | DEV-103.54 | `core/src/schema/regex.cpp:817` | `property_selector selector{};` | 5.13.4 | Accepted |
 | DEV-103.55 | `core/src/schema/regex.cpp:781` | `property_selector selector{};` | 5.13.4 | Accepted |
+| DEV-103.56 | `core/src/schema/schema_compiler.cpp:2111` | `node_range resource_range{};` | 5.13.4 | Proposed |
 
 ## DEV-104: Rule 15.0.1, special member functions
 
@@ -627,6 +628,8 @@ Unit tests, the schema fuzzer, the sanitizer runs and the allocation-failure and
 | DEV-107.12 | `core/src/schema/schema_compiler.cpp:2282` | `static_cast<const regex_range*>(schema.m_regex_ranges.data())};` | 8.2.6 | Accepted |
 | DEV-107.13 | `core/src/schema/schema_compiler.cpp:2281` | `return regex_tables{static_cast<const regex_inst*>(schema.m_regex_code.data()),` | 8.2.6 | Accepted |
 | DEV-107.14 | `core/src/schema/evaluator.cpp:1995` | `return static_cast<const schema_annotation*>(m_annotations.data()) + index;` | 8.2.6 | Accepted |
+| DEV-107.15 | `core/src/schema/schema_compiler.cpp:2413` | `const detail::node_range range = static_cast<const detail::node_range*>(m_resource_uris.data())[resource];` | 8.2.6 | Proposed |
+| DEV-107.16 | `core/src/schema/schema_compiler.cpp:2418` | `return std::string_view{static_cast<const char*>(m_resource_text.data()) + range.first, range.count};` | 8.2.6 | Proposed |
 
 ## DEV-108: Rule 28.6.3, objects after a move
 
