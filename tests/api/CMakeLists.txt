@@ -85,6 +85,7 @@ set(adaptive_json5_public_headers
     security_reason.hpp
     syntax_error_reason.hpp
     text_position.hpp
+    version.hpp
     memory/accounted_storage.hpp
     memory/buffer_arena.hpp
     memory/document_storage_owner.hpp
@@ -118,6 +119,16 @@ foreach(header IN LISTS adaptive_json5_public_headers)
         CONTENT "// Public-header unit compilation: no other includes.\n#include <adaptive_json5/${header}>\n")
     target_sources(adaptive_json5_public_library_unit_tests PRIVATE "${header_unit}")
 endforeach()
+
+# J5-093: the generated version header matches project(VERSION) and the build options.
+adaptive_json5_add_unit(adaptive_json5_version_unit_tests version_units
+    version_tests.cpp)
+target_compile_definitions(adaptive_json5_version_unit_tests PRIVATE
+    "ADAPTIVE_JSON5_TEST_PROJECT_VERSION=\"${PROJECT_VERSION}\""
+    ADAPTIVE_JSON5_TEST_VERSION_MAJOR=${PROJECT_VERSION_MAJOR}
+    ADAPTIVE_JSON5_TEST_VERSION_MINOR=${PROJECT_VERSION_MINOR}
+    ADAPTIVE_JSON5_TEST_VERSION_PATCH=${PROJECT_VERSION_PATCH}
+    ADAPTIVE_JSON5_TEST_EISEL_LEMIRE=$<BOOL:${ADAPTIVE_JSON5_EISEL_LEMIRE}>)
 
 # The hosted convenience API is a separate optional target (J5-101), linked only here.
 adaptive_json5_add_unit(adaptive_json5_hosted_parse_unit_tests hosted_parse_units

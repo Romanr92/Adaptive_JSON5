@@ -50,6 +50,24 @@ option(ADAPTIVE_JSON5_EISEL_LEMIRE
 set(ADAPTIVE_JSON5_INSTALL_ARCHIVEDIR "${CMAKE_INSTALL_LIBDIR}" CACHE STRING
     "Static archive install directory; release bundles use . beside include/")
 include(cmake/PackageMetadata.cmake)
+
+# J5-093: the public version header, generated from project(VERSION) and the build options
+# that affect consumers, so the version is written in one place only.
+foreach(adaptive_json5_cfg IN ITEMS EXCEPTIONS RTTI)
+    if(ADAPTIVE_JSON5_ENABLE_${adaptive_json5_cfg})
+        set(ADAPTIVE_JSON5_CFG_${adaptive_json5_cfg} true)
+    else()
+        set(ADAPTIVE_JSON5_CFG_${adaptive_json5_cfg} false)
+    endif()
+endforeach()
+if(ADAPTIVE_JSON5_EISEL_LEMIRE)
+    set(ADAPTIVE_JSON5_CFG_EISEL_LEMIRE true)
+else()
+    set(ADAPTIVE_JSON5_CFG_EISEL_LEMIRE false)
+endif()
+set(ADAPTIVE_JSON5_GENERATED_INCLUDE_DIR "${PROJECT_BINARY_DIR}/generated/includes")
+configure_file(includes/adaptive_json5/version.hpp.in
+    "${ADAPTIVE_JSON5_GENERATED_INCLUDE_DIR}/adaptive_json5/version.hpp" @ONLY)
 set(ADAPTIVE_JSON5_GOOGLETEST_SOURCE_DIR "" CACHE PATH
     "Existing GoogleTest 1.17.0 source checkout")
 if(ADAPTIVE_JSON5_GOOGLETEST_SOURCE_DIR)
@@ -200,6 +218,8 @@ if(ADAPTIVE_JSON5_BUILD_LIBRARY)
     install(DIRECTORY includes/adaptive_json5 DESTINATION
         ${CMAKE_INSTALL_INCLUDEDIR}
         FILES_MATCHING PATTERN "*.hpp" ${adaptive_json5_header_excludes})
+    install(FILES "${ADAPTIVE_JSON5_GENERATED_INCLUDE_DIR}/adaptive_json5/version.hpp"
+        DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/adaptive_json5)
     install(EXPORT AdaptiveJSON5Targets FILE AdaptiveJSON5Targets.cmake
         NAMESPACE AdaptiveJSON5:: DESTINATION ${adaptive_json5_package_dir})
     install(FILES ${CMAKE_CURRENT_BINARY_DIR}/AdaptiveJSON5Config.cmake

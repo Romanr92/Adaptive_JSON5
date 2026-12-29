@@ -9,6 +9,7 @@ target_link_libraries(adaptive_json5_parser PUBLIC
 target_include_directories(adaptive_json5_parser
     PUBLIC
         $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/includes>
+        $<BUILD_INTERFACE:${ADAPTIVE_JSON5_GENERATED_INCLUDE_DIR}>
         $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
     PRIVATE "${PROJECT_SOURCE_DIR}/core/includes")
 adaptive_json5_configure_target(adaptive_json5_parser)

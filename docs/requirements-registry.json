@@ -5443,7 +5443,12 @@
           "files": [
             "docs/dependencies.md"
           ],
-          "note": "Pinned dependency versions are documented; no public version or configuration information exists yet to unit-test"
+          "note": "Pinned dependency versions are documented"
+        },
+        {
+          "files": ["includes/adaptive_json5/version.hpp.in", "core/src/common/version.cpp", "CMakeLists.txt", "tools/package_release.py"],
+          "symbols": ["version_info", "c_header_version", "library_version"],
+          "note": "CMake generates adaptive_json5/version.hpp with the package version and the exception, RTTI and Eisel-Lemire build options; library_version() returns the values the library was compiled with, so a consumer can compare them with the header it includes"
         },
         {
           "files": ["CMakeLists.txt", "docs/release-packages.md"],
@@ -5460,6 +5465,14 @@
           "names": [
             "P059_Version.ReportsToolLibraryAndBuildOptions",
             "P059_Version.CapabilitiesCarryTheVersions"
+          ]
+        },
+        {
+          "file": "tests/api/version_tests.cpp",
+          "names": [
+            "J5_093_Version.HeaderMatchesTheCMakeVersion",
+            "J5_093_Version.HeaderReportsTheBuildOptions",
+            "J5_093_Version.LibraryMatchesTheHeader"
           ]
         }
       ]

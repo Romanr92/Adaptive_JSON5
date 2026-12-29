@@ -31,7 +31,7 @@ library was checked to be byte-identical before and after.
 | --- | --- | --- |
 | API | SWU-API-043 | SWU-API-044 |
 | CLI | SWU-CLI-117 | SWU-CLI-118 |
-| COMMON | SWU-COMMON-003 | SWU-COMMON-004 |
+| COMMON | SWU-COMMON-004 | SWU-COMMON-005 |
 | DIAGNOSTICS | SWU-DIAGNOSTICS-018 | SWU-DIAGNOSTICS-019 |
 | HOSTED | SWU-HOSTED-005 | SWU-HOSTED-006 |
 | INPUT | SWU-INPUT-011 | SWU-INPUT-012 |
@@ -221,6 +221,7 @@ Host-only command-line tool under `cli/` (P056–P059, ADR 0009); not part of th
 | SWU-COMMON-001 | used | `checked_add(std::size_t, std::size_t, resource_limit_reason)` | `core/includes/common/checked_size.hpp` | — |
 | SWU-COMMON-002 | used | `checked_multiply(std::size_t, std::size_t, resource_limit_reason)` | `core/includes/common/checked_size.hpp` | — |
 | SWU-COMMON-003 | used | `detail::as_internal_fault(const error &)` | `core/includes/common/internal_link.hpp` | — |
+| SWU-COMMON-004 | used | `library_version()` | `includes/adaptive_json5/version.hpp.in` | `core/src/common/version.cpp` |
 
 ## DIAGNOSTICS
 
