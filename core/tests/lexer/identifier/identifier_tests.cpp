@@ -821,4 +821,46 @@ namespace
     });
   /* ================================== End Test_J5_023 ================================== */
 
+  /* ================================== Test_J5_046 ==================================== */
+  /**
+   * @brief Storage that rejects every request as an owned-byte limit, like accounted storage.
+   * @par Requirements
+   * J5-046; J5-048.
+   */
+  result<void*> reject_owned_bytes(void*, std::size_t, std::size_t) noexcept
+  {
+    return result<void*>::failure(error::limit_without_location(resource_limit_reason::owned_bytes));
+  }
+
+  /**
+   * @brief Release callback for storage that never allocates.
+   * @par Requirements
+   * J5-046.
+   */
+  void release_nothing(void*, void*, std::size_t, std::size_t) noexcept {}
+
+  /*
+   * Check that an owned-byte limit from storage is reported without an input position.
+   * Arrange: An identifier after two leading bytes, and storage that rejects with owned_bytes.
+   * Act: Consume the identifier.
+   * Expect: resource_limit (owned_bytes) without a byte offset; the cursor does not move.
+   */
+  TEST(J5_046_IdentifierStorage, ReportsOwnedByteLimitsWithoutLocation)
+  {
+    /* Arrange */
+    const std::string input = "  name";
+    cursor source({input.data(), input.size()});
+    source.advance(2U);
+    const storage_callbacks storage{nullptr, &reject_owned_bytes, &release_nothing};
+    /* Act */
+    const auto actual = consume_identifier(source, storage, input.size());
+    /* Expect */
+    ASSERT_FALSE(actual.has_value());
+    EXPECT_EQ(actual.error_if()->code(), error_code::resource_limit);
+    EXPECT_EQ(actual.error_if()->limit_reason(), resource_limit_reason::owned_bytes);
+    EXPECT_FALSE(actual.error_if()->has_byte_offset());
+    EXPECT_EQ(source.offset(), 2U);
+  }
+  /* ================================== End Test_J5_046 ================================ */
+
 } // namespace

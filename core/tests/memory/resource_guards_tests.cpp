@@ -2,14 +2,18 @@
 // Copyright 2026 Razvan-Stefan Roman
 #include "../../../tests/shared_infrastructure/guard_provider.hpp"
 #include "adaptive_json5/memory/accounted_storage.hpp"
+#include "adaptive_json5/memory/buffer_arena.hpp"
 #include "adaptive_json5/options.hpp"
+#include "memory/decoded_string_builder.hpp"
 #include "memory/resource_budget.hpp"
 #include "memory/work_budget.hpp"
 
+#include <array>
 #include <cstddef>
 #include <cstdlib>
 #include <gtest/gtest.h>
 #include <limits>
+#include <optional>
 #include <ostream>
 #include <type_traits>
 #include <utility>
@@ -604,4 +608,81 @@ namespace
   }
   /* ----------------------------------------------------------------------------------- */
   /* ================================= End Test_J5_049 ================================= */
+  /* =================================== Test_J5_046 =================================== */
+  /**
+   * @brief Upstream allocator that reports success without an address.
+   * @par Requirements
+   * J5-046.
+   */
+  result<void*> succeed_without_address(void*, std::size_t, std::size_t) noexcept
+  {
+    return result<void*>::success(nullptr);
+  }
+
+  /**
+   * @brief Release callback for an upstream that never hands out storage.
+   * @par Requirements
+   * J5-046.
+   */
+  void release_nothing(void*, void*, std::size_t, std::size_t) noexcept {}
+
+  /*
+   * Verify the documented defensive answers of the storage adapters.
+   * Arrange: Accounted storage over a guarded provider and over an upstream that returns a null
+   *          address; a buffer arena; a decoded-string builder; a budget with max_string_units 3.
+   * Act: Request zero bytes through the accounting callback; allocate through the null upstream;
+   *      release into an arena with no live block, and release a null block while two blocks are live;
+   *      reserve the builder twice; reserve string units from a count already above the limit.
+   * Expect: invalid_argument, allocation_failure; the empty-arena release is ignored and the null
+   *         release counts one release without rewinding the used mark; internal_error and
+   *         resource_limit (string).
+   */
+  TEST(J5_046_StorageAdapters, AnswerInvalidRequestsWithoutSideEffects)
+  {
+    /* Arrange */
+    guard_provider provider;
+    accounted_storage accounting{provider.callbacks(), 64U};
+    accounted_storage null_upstream{storage_callbacks{nullptr, &succeed_without_address, &release_nothing}, 64U};
+    alignas(std::max_align_t) std::array<unsigned char, 64> bytes{};
+    buffer_arena arena{bytes.data(), bytes.size()};
+    decoded_string_builder builder{provider.callbacks(), 8U};
+    resource_limits limits;
+    limits.max_string_units = 3U;
+    resource_budget budget{limits};
+    /* Act */
+    const storage_callbacks counted = accounting.callbacks();
+    const auto zero = counted.allocate(counted.context, 0U, 1U);
+    const storage_callbacks null_counted = null_upstream.callbacks();
+    const auto missing = null_counted.allocate(null_counted.context, 8U, 1U);
+    const storage_callbacks arena_storage = arena.callbacks();
+    arena_storage.deallocate(arena_storage.context, bytes.data(), 8U, 1U);
+    const std::size_t used_before = arena.used();
+    const auto first = arena_storage.allocate(arena_storage.context, 8U, 1U);
+    const auto last = arena_storage.allocate(arena_storage.context, 8U, 1U);
+    ASSERT_TRUE(first.has_value());
+    ASSERT_TRUE(last.has_value());
+    arena_storage.deallocate(arena_storage.context, nullptr, 8U, 1U);
+    const std::size_t live_after_null = arena.live_allocations();
+    const std::size_t used_after_null = arena.used();
+    arena_storage.deallocate(arena_storage.context, *first.value_if(), 8U, 1U);
+    ASSERT_TRUE(builder.reserve_exact(2U).has_value());
+    const auto second = builder.reserve_exact(2U);
+    const auto over = budget.reserve_string_units(4U, 1U);
+    /* Expect */
+    ASSERT_FALSE(zero.has_value());
+    EXPECT_EQ(zero.error_if()->access_reason(),
+              std::optional<access_error_reason>{access_error_reason::invalid_argument});
+    ASSERT_FALSE(missing.has_value());
+    EXPECT_EQ(missing.error_if()->code(), error_code::allocation_failure);
+    EXPECT_EQ(null_upstream.current_bytes(), 0U);
+    EXPECT_EQ(used_before, 0U);
+    EXPECT_EQ(live_after_null, 1U);
+    EXPECT_EQ(used_after_null, 16U);
+    EXPECT_EQ(arena.live_allocations(), 0U);
+    ASSERT_FALSE(second.has_value());
+    EXPECT_EQ(second.error_if()->code(), error_code::internal_error);
+    ASSERT_FALSE(over.has_value());
+    EXPECT_EQ(over.error_if()->limit_reason(), std::optional<resource_limit_reason>{resource_limit_reason::string});
+  }
+  /* ================================= End Test_J5_046 ================================= */
 } // namespace

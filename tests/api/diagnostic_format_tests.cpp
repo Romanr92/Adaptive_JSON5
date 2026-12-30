@@ -4,9 +4,11 @@
 #include "adaptive_json5/access_error_reason.hpp"
 #include "adaptive_json5/diagnostic_format.hpp"
 #include "adaptive_json5/error.hpp"
+#include "adaptive_json5/input.hpp"
 #include "adaptive_json5/options.hpp"
 #include "adaptive_json5/parser.hpp"
 #include "adaptive_json5/resource_limit_reason.hpp"
+#include "adaptive_json5/security_reason.hpp"
 #include "adaptive_json5/syntax_error_reason.hpp"
 #include "adaptive_json5/text_position.hpp"
 #include "adaptive_json5/value/numeric_conversion_reason.hpp"
@@ -160,6 +162,11 @@ namespace
                    "line: 2, column: 5: resource limit exceeded"},
       message_case{"AllocationFailure", error::without_location(error_code::allocation_failure), "allocation failure"},
       message_case{"InternalError", error::internal_fault(), "internal error"},
+      message_case{"SecurityWithoutReason", error::without_location(error_code::security_policy),
+                   "rejected by secure mode"},
+      message_case{"DuplicateMemberWithoutFirstPosition",
+                   error::duplicate_member(source_span{1U, 3U}, source_span{c_at, 3U}),
+                   "line: 2, column: 5: duplicate member name"},
       message_case{"UnknownCode", error::without_location(static_cast<error_code>(99)), "unknown error"}),
     case_name<message_case>);
   // Issue #125: each limit reason names its option; located and unlocated forms share the text.
@@ -210,6 +217,22 @@ namespace
                    "index belongs to another document"},
       message_case{"UnknownAccessReason", error::access_failure(static_cast<access_error_reason>(99)),
                    "wrong type or invalid access"}),
+    case_name<message_case>);
+  // CSR-07: each secure-mode reason has its own text.
+  INSTANTIATE_TEST_SUITE_P(
+    SecurityReasons, D96_FormatMessage,
+    testing::Values(
+      message_case{"ZeroByte", error::security_at_range(source_span{c_at, 1U}, security_reason::zero_byte),
+                   "line: 2, column: 5: zero byte in string or member name"},
+      message_case{"NameControlCharacter",
+                   error::security_at_range(source_span{c_at, 1U}, security_reason::name_control_character),
+                   "line: 2, column: 5: control character in member name"},
+      message_case{"UnpairedSurrogate",
+                   error::security_at_range(source_span{c_at, 6U}, security_reason::unpaired_surrogate),
+                   "line: 2, column: 5: unpaired surrogate escape"},
+      message_case{"UnknownSecurityReason",
+                   error::security_at_range(source_span{c_at, 1U}, static_cast<security_reason>(99)),
+                   "line: 2, column: 5: rejected by secure mode"}),
     case_name<message_case>);
   INSTANTIATE_TEST_SUITE_P(
     NumericReasons, D96_FormatMessage,

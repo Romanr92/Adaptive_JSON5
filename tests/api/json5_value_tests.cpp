@@ -147,7 +147,8 @@ namespace
   /* Verify the kind checks and kind() for every kind.
    * Arrange: The configuration document.
    * Act: Query each kind check on one value of each kind.
-   * Expect: Exactly one check is true per value; all are false for an error.
+   * Expect: Exactly one check is true per value; all are false for an error, whose size and
+   *         float accessors fail as well.
    */
   TEST(J5_030_Json5Value, ReportsEveryKind)
   {
@@ -170,6 +171,11 @@ namespace
     EXPECT_FALSE(missing.is_null() || missing.is_boolean() || missing.is_string() || missing.is_number() ||
                  missing.is_array() || missing.is_object());
     EXPECT_FALSE(missing.kind().has_value());
+    // A value of another kind answers false to every other check.
+    EXPECT_FALSE(root.is_null() || root.is_boolean() || root.is_string() || root.is_number() || root.is_array());
+    // A failed lookup reports its error from the size and float accessors as well.
+    EXPECT_FALSE(missing.size().has_value());
+    EXPECT_FALSE(missing.as_float(storage_callbacks{}).has_value());
   }
 
   /* ----------------------------------------------------------------------------------- */
@@ -177,7 +183,7 @@ namespace
   /* Verify member names match decoded names exactly, whatever their source spelling.
    * Arrange: Members spelled with escapes, single quotes, an identifier and non-ASCII text.
    * Act: Look them up by plain UTF-8 names.
-   * Expect: Each is found; a different case or a prefix is not.
+   * Expect: Each is found; a different case or a prefix is not; a name that is not UTF-8 fails.
    */
   TEST(J5_033_Json5Value, MatchesDecodedNamesExactly)
   {
@@ -194,6 +200,8 @@ namespace
     expect_error(root.member("AB"), error_code::wrong_type_or_access);
     expect_error(root.member("a"), error_code::wrong_type_or_access);
     expect_error(root.member("abc"), error_code::wrong_type_or_access);
+    // A lookup name that is not UTF-8 cannot match and reports the encoding error.
+    expect_error(root.member("\xFF"), error_code::encoding);
   }
   /* ================================= End Test_J5_033 ================================= */
   /* =================================== Test_J5_039 =================================== */

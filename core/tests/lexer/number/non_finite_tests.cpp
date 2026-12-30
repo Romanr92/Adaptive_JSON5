@@ -104,6 +104,7 @@ namespace
         non_finite_case{"MinusNaN", "-NaN", non_finite_outcome::accepted, number_kind::nan, 0},
         non_finite_case{"UpperInfinity", "INFINITY", non_finite_outcome::no_match, number_kind::infinity, 1},
         non_finite_case{"UpperNan", "NAN", non_finite_outcome::no_match, number_kind::nan, 1},
+        non_finite_case{"MalformedFirstByte", "\xFF", non_finite_outcome::no_match, number_kind::nan, 0},
         non_finite_case{"LowerLastNan", "Nan", non_finite_outcome::no_match, number_kind::nan, 2},
         non_finite_case{"WrongInfinityLast", "InfinitY", non_finite_outcome::no_match, number_kind::infinity, 7},
         non_finite_case{"SignedMismatch", "-InFinity", non_finite_outcome::no_match, number_kind::infinity, 0},

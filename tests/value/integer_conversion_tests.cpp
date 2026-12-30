@@ -6,6 +6,7 @@
 #include "adaptive_json5/input.hpp"
 #include "adaptive_json5/options.hpp"
 #include "adaptive_json5/parser.hpp"
+#include "adaptive_json5/resource_limit_reason.hpp"
 #include "adaptive_json5/value/integer_conversion.hpp"
 #include "adaptive_json5/value/numeric_conversion.hpp"
 #include "adaptive_json5/value/numeric_conversion_reason.hpp"
@@ -279,6 +280,8 @@ namespace
                       signed_ok("PlusSign", "+1", destination::int32, 1),
                       signed_ok("PointZero", "1.0", destination::int32, 1),
                       signed_ok("Exponent", "1e2", destination::int32, 100),
+                      signed_ok("PlusExponent", "1e+2", destination::int32, 100),
+                      signed_ok("UppercaseExponent", "1E2", destination::int32, 100),
                       signed_ok("FractionScaled", "1.5e1", destination::int32, 15),
                       signed_ok("TrailingZerosCancelExponent", "100e-2", destination::int32, 1),
                       signed_ok("NegativeZero", "-0.0", destination::int32, 0),
@@ -353,6 +356,8 @@ namespace
     const auto as_unsigned = to_unsigned_integer(empty);
     const auto as_signed = to_signed_integer(empty);
     const auto as_int = to_integer<std::int32_t>(empty);
+    const auto as_int8 = to_integer<std::int8_t>(empty);
+    const auto as_uint16 = to_integer<std::uint16_t>(empty);
     const auto integral = is_integral_number(empty);
     const auto moved_value = to_integer<std::int32_t>(moved);
     /* Expect */
@@ -362,10 +367,52 @@ namespace
     EXPECT_EQ(as_signed.error_if()->code(), error_code::wrong_type_or_access);
     ASSERT_FALSE(as_int.has_value());
     EXPECT_EQ(as_int.error_if()->code(), error_code::wrong_type_or_access);
+    ASSERT_FALSE(as_int8.has_value());
+    EXPECT_EQ(as_int8.error_if()->code(), error_code::wrong_type_or_access);
+    ASSERT_FALSE(as_uint16.has_value());
+    EXPECT_EQ(as_uint16.error_if()->code(), error_code::wrong_type_or_access);
     ASSERT_FALSE(integral.has_value());
     EXPECT_EQ(integral.error_if()->code(), error_code::wrong_type_or_access);
     ASSERT_TRUE(moved_value.has_value());
     EXPECT_EQ(*moved_value.value_if(), 1);
+  }
+
+  /* ----------------------------------------------------------------------------------- */
+
+  /* Verify every work ceiling below the cost of a conversion is reported as a work limit.
+   * Arrange: Own "1.5e1" and each work ceiling from zero until the conversion succeeds.
+   * Act: Convert to an unsigned integer with each ceiling.
+   * Expect: resource_limit until the first ceiling that is enough, then the exact value 15.
+   */
+  TEST(J5_048_IntegerConversion, ReportsEveryWorkCeilingBelowTheCost)
+  {
+    /* Arrange */
+    guard_provider provider;
+    const auto number = make_number(provider, "1.5e1");
+    ASSERT_TRUE(number.has_value());
+    constexpr std::size_t c_sweep_limit = 256U;
+    std::size_t limit = 0U;
+    bool converted = false;
+    for (; (limit < c_sweep_limit) && !converted; ++limit)
+    {
+      numeric_conversion_options options{};
+      options.max_work_units = limit;
+      /* Act */
+      const auto actual = to_unsigned_integer(*number.value_if(), options);
+      /* Expect */
+      if (actual.has_value())
+      {
+        EXPECT_EQ(*actual.value_if(), 15U);
+        converted = true;
+      }
+      else
+      {
+        EXPECT_EQ(actual.error_if()->limit_reason(), std::optional<resource_limit_reason>{resource_limit_reason::work})
+          << limit;
+      }
+    }
+    EXPECT_TRUE(converted);
+    EXPECT_GT(limit, 1U);
   }
 
   /* ----------------------------------------------------------------------------------- */

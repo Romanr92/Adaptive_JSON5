@@ -19,6 +19,7 @@
 #include <gtest/gtest.h>
 #include <ios>
 #include <limits>
+#include <optional>
 #include <ostream>
 #include <string>
 #include <string_view>
@@ -826,6 +827,116 @@ namespace
     options.max_scratch_bytes = c_ample_scratch;
     return to_float_target ? to_float(number, scratch.callbacks(), options).has_value()
                            : to_double(number, scratch.callbacks(), options).has_value();
+  }
+
+  /* Verify every work limit before an exact conversion succeeds reports resource_limit (work).
+   * Arrange: Spellings that take the exact path: a long fraction, a long mantissa with a negative
+   *          exponent, a long hexadecimal integer, values near float rounding ties and an underflow
+   *          to zero.
+   * Act: Convert each with every work limit until it succeeds, to double and to float.
+   * Expect: Only resource_limit (work) before success.
+   */
+  TEST(J5_049_ConversionWorkSweep, ReportsEveryWorkLimitBeforeSuccess)
+  {
+    /* Arrange */
+    const char* const spellings[] = {"0.100000000000000000000000001",
+                                     "123456789012345678901234567890e-10",
+                                     "-0x123456789ABCDEF0123456789",
+                                     "1.00000005960464477539062500000001",
+                                     "16777217.0000000000000000000001",
+                                     "1e-50"};
+    for (const char* spelling : spellings)
+    {
+      guard_provider number_storage;
+      const auto number = make_number(number_storage, spelling);
+      ASSERT_TRUE(number.has_value()) << spelling;
+      for (const bool to_float_target : {false, true})
+      {
+        bool succeeded{};
+        /* Act */
+        for (std::size_t work = 0U; (work < 8000U) && !succeeded; ++work)
+        {
+          guard_provider scratch;
+          floating_conversion_options options{};
+          options.max_work_units = work;
+          options.max_scratch_bytes = c_ample_scratch;
+          options.underflow = floating_underflow_policy::allow_zero;
+          std::optional<error> failure{};
+          if (to_float_target)
+          {
+            const auto converted = to_float(*number.value_if(), scratch.callbacks(), options);
+            failure = converted.has_value() ? std::nullopt : std::optional<error>{*converted.error_if()};
+          }
+          else
+          {
+            const auto converted = to_double(*number.value_if(), scratch.callbacks(), options);
+            failure = converted.has_value() ? std::nullopt : std::optional<error>{*converted.error_if()};
+          }
+          succeeded = !failure.has_value();
+          if (!succeeded)
+          {
+            EXPECT_EQ(failure->limit_reason(), resource_limit_reason::work) << spelling << " " << work;
+          }
+        }
+        /* Expect */
+        EXPECT_TRUE(succeeded) << spelling << (to_float_target ? " float" : " double");
+      }
+    }
+  }
+
+  /* Verify conversion edges of the sign, exponent letter, hexadecimal digits and fast paths.
+   * Arrange: Spellings with a plus sign, an uppercase exponent on the exact path, lowercase
+   *          hexadecimal digits beyond 16 digits, a hexadecimal integer above 2^53, a negative exact
+   *          integer, an Eisel-Lemire product that carries into its high word, and 1e309.
+   * Act: Convert each to double, and the negative integer also to float.
+   * Expect: The correctly rounded values, and out_of_range for 1e309.
+   */
+  TEST(J5_037_FloatingConversion, ConvertsSignExponentAndFastPathEdges)
+  {
+    /* Arrange */
+    guard_provider number_storage;
+    guard_provider scratch;
+    floating_conversion_options options{};
+    options.max_work_units = c_ample_work;
+    options.max_scratch_bytes = c_ample_scratch;
+    const std::pair<const char*, double> cases[] = {
+      {"+1.5", 1.5},
+      {"+12345678901234567890123.5", 12345678901234567890123.5},
+      {"1.2345678901234567890123E-5", 1.2345678901234567890123E-5},
+      {"0xabcdef0123456789abc", 0xabcdef0123456789abc.0p0},
+      {"0x20000000000001", 9007199254740993.0},
+      {"-3", -3.0},
+      {"3576981637287202451e34", 3576981637287202451e34}};
+    for (const auto& [spelling, expected] : cases)
+    {
+      const auto number = make_number(number_storage, spelling);
+      ASSERT_TRUE(number.has_value()) << spelling;
+      /* Act */
+      const auto converted = to_double(*number.value_if(), scratch.callbacks(), options);
+      /* Expect */
+      ASSERT_TRUE(converted.has_value()) << spelling;
+      EXPECT_EQ(*converted.value_if(), expected) << spelling;
+    }
+    const auto negative = make_number(number_storage, "-3");
+    const auto too_large = make_number(number_storage, "1e309");
+    ASSERT_TRUE(negative.has_value());
+    ASSERT_TRUE(too_large.has_value());
+    const auto as_float = to_float(*negative.value_if(), scratch.callbacks(), options);
+    const auto wide = make_number(number_storage, "123456789e20");
+    const auto too_large_float = make_number(number_storage, "1e39");
+    ASSERT_TRUE(wide.has_value());
+    ASSERT_TRUE(too_large_float.has_value());
+    const auto wide_float = to_float(*wide.value_if(), scratch.callbacks(), options);
+    const auto float_overflow = to_float(*too_large_float.value_if(), scratch.callbacks(), options);
+    ASSERT_TRUE(wide_float.has_value());
+    EXPECT_EQ(*wide_float.value_if(), 123456789e20F);
+    ASSERT_FALSE(float_overflow.has_value());
+    const auto overflow = to_double(*too_large.value_if(), scratch.callbacks(), options);
+    ASSERT_TRUE(as_float.has_value());
+    EXPECT_EQ(*as_float.value_if(), -3.0F);
+    ASSERT_FALSE(overflow.has_value());
+    EXPECT_EQ(overflow.error_if()->numeric_reason(), numeric_conversion_reason::out_of_range);
+    EXPECT_EQ(scratch.m_live_bytes, 0U);
   }
 
   /* Verify each conversion path needs exactly its measured work, so a refactor of the

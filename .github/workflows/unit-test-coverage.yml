@@ -45,7 +45,7 @@ jobs:
       # The report and badges are still produced for a failing run.
       - name: Build and run units, generate coverage HTML
         id: coverage
-        run: python tools/coverage.py --compiler g++-14 --gcov gcov-14 --fail-under 90
+        run: python tools/coverage.py --compiler g++-14 --gcov gcov-14 --fail-under 90 --parser-branches
       - name: Generate measured coverage badges
         if: ${{ !cancelled() && hashFiles('build/coverage/report/summary.json') != '' }}
         run: >-

@@ -229,7 +229,9 @@ namespace
                                              measure_case{"DigitIsNoNameStrict", "1:", syntax_mode::strict_json},
                                              measure_case{"ColonIsNoName", ":", syntax_mode::json5},
                                              measure_case{"InvalidIdentifierEscape", "\\u0031:", syntax_mode::json5},
-                                             measure_case{"UnterminatedName", "\"ab", syntax_mode::json5}),
+                                             measure_case{"UnterminatedName", "\"ab", syntax_mode::json5},
+                                             measure_case{"MalformedStartStrict", "\xFF:", syntax_mode::strict_json},
+                                             measure_case{"EmptyStrict", "", syntax_mode::strict_json}),
                            [](const ::testing::TestParamInfo<measure_case>& param_info)
                            {
                              return param_info.param.name;

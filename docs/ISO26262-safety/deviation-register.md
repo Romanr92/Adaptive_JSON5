@@ -1027,8 +1027,8 @@ Code review.
 | --- | --- |
 | Rule | MISRA C++:2023 Rule 15.0.1 |
 | CodeQL query | `cpp/misra/improperly-provided-special-member-functions(-audit)` |
-| Lines | 58 |
-| Status | Proposed (#166) |
+| Lines | 62 |
+| Status | Proposed (#166); DEV-020.62 approved 2026-12-30 (#220) |
 
 ### Why this rule is deviated instead of fixed
 
@@ -1105,6 +1105,7 @@ Code review.
 | DEV-020.59 | `core/src/diagnostics/diagnostic_format.cpp:222` | `struct description` | Audit result only: the class declares no special members of the listed kind, so the compiler provides them implicitly and consistently (rule of zero). CodeQL cannot analyse them because implicit members that are never odr-used are not in its database. | Proposed |
 | DEV-020.61 | `core/src/value/number_analysis.cpp:28` | `struct decimal_exponent` | Audit result only: the class declares no special members of the listed kind, so the compiler provides them implicitly and consistently (rule of zero). CodeQL cannot analyse them because implicit members that are never odr-used are not in its database. | Proposed |
 | DEV-020.60 | `core/src/lexer/string/string_lexer.cpp:64` | `struct string_body_state` | Audit result only: the class declares no special members of the listed kind, so the compiler provides them implicitly and consistently (rule of zero). CodeQL cannot analyse them because implicit members that are never odr-used are not in its database. | Proposed |
+| DEV-020.62 | `includes/adaptive_json5/version.hpp.in:27` | `struct version_info` | 15.0.1 | Audit result only: the class declares no special members of the listed kind, so the compiler provides them implicitly and consistently (rule of zero). CodeQL cannot analyse them because implicit members that are never odr-used are not in its database. | Approved (2026-12-30, Romanr92) |
 
 ---
 

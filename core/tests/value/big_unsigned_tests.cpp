@@ -629,6 +629,45 @@ namespace
 
   /* ----------------------------------------------------------------------------------- */
 
+  /* Verify the zero and exhausted-work edges of reserve, subtract and assign.
+   * Arrange: A loaded value 12345, a zero value and an empty work budget.
+   * Act: Reserve the loaded value again, subtract with no work, subtract zero, assign with no work and
+   *      assign from zero.
+   * Expect: internal_error for the reservation, resource_limit (work) for the exhausted calls with the
+   *         value kept, and the zero operations leave 12345 and zero.
+   */
+  TEST(J5_037_BigUnsigned, HandlesZeroOperandsAndExhaustedWork)
+  {
+    /* Arrange */
+    guard_provider provider;
+    work_budget work{c_ample_work};
+    big_unsigned value{provider.callbacks()};
+    big_unsigned zero{provider.callbacks()};
+    big_unsigned target{provider.callbacks()};
+    ASSERT_TRUE(load_digits(value, "12345", 10U, work));
+    ASSERT_TRUE(target.reserve(2U).has_value());
+    work_budget none{0U};
+    /* Act */
+    const auto reserved = value.reserve(1U);
+    const auto starved_subtract = value.subtract(value, none);
+    const auto zero_subtract = value.subtract(zero, work);
+    const auto starved_assign = target.assign(value, none);
+    const auto zero_assign = target.assign(zero, work);
+    /* Expect */
+    ASSERT_FALSE(reserved.has_value());
+    EXPECT_EQ(reserved.error_if()->code(), error_code::internal_error);
+    ASSERT_FALSE(starved_subtract.has_value());
+    EXPECT_EQ(starved_subtract.error_if()->limit_reason(), resource_limit_reason::work);
+    EXPECT_TRUE(zero_subtract.has_value());
+    ASSERT_FALSE(starved_assign.has_value());
+    EXPECT_EQ(starved_assign.error_if()->limit_reason(), resource_limit_reason::work);
+    EXPECT_TRUE(zero_assign.has_value());
+    EXPECT_TRUE(target.is_zero());
+    EXPECT_FALSE(value.is_zero());
+  }
+
+  /* ----------------------------------------------------------------------------------- */
+
   /* Verify results beyond the reservation fail before mutation and never allocate.
    * Arrange: Load 65535 into exactly one reserved limb; keep a destination with no reservation.
    * Act: Append a digit, shift by three bits and copy into the destination.

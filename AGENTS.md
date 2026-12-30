@@ -44,7 +44,12 @@ restriction, and never include `core/tests/` in production source lists.
   `tests/` for a fixed time on every pull request and blocks only on a crash,
   timeout or out-of-memory, with a longer weekly run. Branch coverage is measured
   on every pull request and blocks once full branch coverage is reached (target:
-  end of M4); MC/DC is measured with GCC 14 and reported without blocking. By the
+  end of M4); MC/DC is measured with GCC 14 and reported without blocking. For #220,
+  `tools/coverage.py --parser-branches` fails on any uncovered parser branch that has no
+  Approved entry in `tools/coverage-justifications.json`. Add a unit for a reachable
+  branch; propose an entry (status Proposed) only for an unreachable one, with its
+  reason. Only the owner sets Approved; never add or approve an entry to make the
+  check pass. By the
   owner's decision of 2026-11-08 for the ISO/SAE 21434 work (#139), static analysis
   is also allowed: clang-tidy and CodeQL, including the MISRA C++:2023 query pack,
   blocking new findings (#146). These are build, CI and test-code work, so agents may

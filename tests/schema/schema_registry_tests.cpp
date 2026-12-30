@@ -50,6 +50,7 @@ namespace
     EXPECT_EQ(relative.error_if()->code(), schema_error_code::invalid_registration);
     EXPECT_EQ(relative.error_if()->registration_reason(), registration_reason::relative_uri);
     EXPECT_TRUE(first.has_value());
+    EXPECT_EQ(first.error_if(), nullptr);
     ASSERT_FALSE(duplicate.has_value());
     EXPECT_EQ(duplicate.error_if()->registration_reason(), registration_reason::duplicate_uri);
     EXPECT_EQ(fixture.registry.value_if()->size(), 1U);

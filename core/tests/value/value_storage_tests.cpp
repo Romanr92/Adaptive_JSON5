@@ -49,6 +49,26 @@ namespace
   }
   /* ----------------------------------------------------------------------------------- */
   /*
+   * Arrange: Growable storage with a limit of four records that already holds one record.
+   * Act: Reserve two records exactly.
+   * Expect: internal_error, because an exact reservation is made only while the storage is empty;
+   *         the stored record survives.
+   */
+  TEST(J5_046_Document, ReserveExactRejectsStorageThatAlreadyGrew)
+  {
+    /* Arrange */
+    document_provider provider;
+    detail::value_storage storage{provider.callbacks(), 4};
+    ASSERT_TRUE(storage.append(detail::value_record{}).has_value());
+    /* Act */
+    const auto exact = storage.reserve_exact(2);
+    /* Expect */
+    ASSERT_FALSE(exact.has_value());
+    EXPECT_EQ(exact.error_if()->code(), error_code::internal_error);
+    EXPECT_EQ(storage.size(), 1U);
+  }
+  /* ----------------------------------------------------------------------------------- */
+  /*
    * ReserveExactAllocatesTokenAndRecordsAndNeverGrows.
    * Arrange: Storage with a limit of four records.
    * Act: Reserve two exactly, append three records, then reserve again.
