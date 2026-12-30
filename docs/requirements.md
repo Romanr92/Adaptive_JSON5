@@ -1,11 +1,11 @@
 # Public API requirements
 
-Status: parser requirements are **Accepted** or **Implemented**, and schema, CLI,
-editor and consumer-example requirements are **Draft**, as recorded per row in
-[traceability](traceability.md). The compiled parser, owned value model, numeric
-operations and diagnostics through P040 are implemented and have host unit
-evidence. P041 claim status is recorded in [conformance](conformance.md).
-The schema engine, validation CLI and editor remain later delivery steps.
+Status: parser, schema and CLI requirements are **Implemented**, except the review
+contracts J5-007 and J5-100 and the validation CLI J5-070 (**Accepted**). Editor requirements (J5-072–J5-082) are
+**Draft**, and the consumer-example requirements J5-083–J5-090 are **Obsolete** (moved
+to AdaptivePi). The status of each row is recorded in [traceability](traceability.md).
+P041 claim status is recorded in [conformance](conformance.md). The editor remains a
+later delivery step.
 Implementation and passing tests do not promote these requirement rows to Verified.
 
 This backlog is adapted from the user-supplied standalone parser proposal dated
