@@ -5574,7 +5574,55 @@
         {
           "file": "tests/api/grammar_evidence_tests.cpp",
           "names": [
-            "P040/J5_097_Equivalence.DecodesToReferenceDocument"
+            "P040/J5_097_Equivalence.DecodesToReferenceDocument",
+            "P040/J5_094_DocumentTruncation.RejectsEveryProperPrefix"
+          ]
+        },
+        {
+          "file": "tests/api/complete_document_tests.cpp",
+          "names": [
+            "J5_026_CompleteTruncation.RejectsEveryUnfinishedNestedPrefix",
+            "P037/J5_047_CompleteLimit.EnforcesInclusiveConfiguredBoundaries",
+            "J5_051_CompleteReuse.PreservesLiveDocumentsAcrossFailedAndSuccessfulCalls"
+          ]
+        },
+        {
+          "file": "tests/api/strict_json_tests.cpp",
+          "names": [
+            "J5_047_StrictLimit.EnforcesInclusiveInputBoundary"
+          ]
+        },
+        {
+          "file": "core/tests/unicode/utf8_tests.cpp",
+          "names": [
+            "J5_009_Utf8Truncated.RejectsEveryTruncatedMultibytePrefix"
+          ]
+        },
+        {
+          "file": "core/tests/parser/parser_engine_tests.cpp",
+          "names": [
+            "J5_013_ContainerTruncation.RejectsEveryUnfinishedNestedPrefix",
+            "J5_048_ContainerAllocation.ReleasesEveryFailedAllocationAndAllowsFreshEngine"
+          ]
+        },
+        {
+          "file": "tests/schema/integration_tests.cpp",
+          "names": [
+            "J5_048_SchemaTraversal.MetaSchemaCheckAtTheParserDepthBoundary",
+            "J5_048_SchemaTraversal.DepthBudgetBoundaryOnDeepInstances",
+            "J5_051_SchemaReuse.RegistryIsReusableAfterSyntaxOomAndLimitFailures"
+          ]
+        },
+        {
+          "file": "tests/schema/validate_tests.cpp",
+          "names": [
+            "P046_Budgets.LimitsAreInclusive"
+          ]
+        },
+        {
+          "file": "core/tests/schema/schema_edge_tests.cpp",
+          "names": [
+            "P044_EdgeCases.CycleNotContainingTheStart"
           ]
         }
       ]
