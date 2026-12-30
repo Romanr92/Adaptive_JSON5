@@ -1,0 +1,4 @@
+{
+  "description": "Parser branches no unit test can reach (#220). Each entry names the file, the stripped source line ('code'), its occurrence among identical lines in that file (default 1) and the branch index gcovr reports for that line. tools/coverage.py --parser-branches accepts an uncovered parser branch only with status Approved, which only the owner sets; Proposed entries still fail the gate. Never add an entry to make the gate pass: add a unit when the branch is reachable.",
+  "branches": []
+}

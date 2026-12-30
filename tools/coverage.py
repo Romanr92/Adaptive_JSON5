@@ -104,6 +104,118 @@ def check_thresholds(summary_path, minimum):
     return 2 if failed else 0
 
 
+JUSTIFICATIONS = ROOT / "tools" / "coverage-justifications.json"
+
+
+def component_of(path):
+    """Return the component a repository-relative source path belongs to (#220).
+
+    The parser is everything in the core and its public headers that is not the optional
+    schema component or the hosted add-on; the CLI is cli/.
+    """
+    if path.startswith("cli/"):
+        return "cli"
+    if (path.startswith(("includes/adaptive_json5/schema/", "core/includes/schema/", "core/src/schema/"))
+            or path == "includes/adaptive_json5/schema.hpp"):
+        return "schema"
+    if path.startswith(("includes/adaptive_json5/hosted/", "core/src/hosted/")):
+        return "hosted"
+    return "parser"
+
+
+def uncovered_branches(report, source_root=ROOT):
+    """Yield (component, file, line number, branch index, occurrence, code) per uncovered branch.
+
+    code is the stripped source line, and occurrence counts earlier lines of the same file with
+    the same code (1 for the first), so that a justification survives unrelated line moves.
+    """
+    for entry in report["files"]:
+        path = entry["file"].replace("\\", "/")
+        source = source_root / path
+        text = source.read_text(encoding="utf-8").splitlines() if source.is_file() else []
+        stripped = [line.strip() for line in text]
+        for line in sorted(entry["lines"], key=lambda item: item["line_number"]):
+            number = line["line_number"]
+            code = stripped[number - 1] if 0 < number <= len(stripped) else ""
+            # Count identical source lines, not report lines, so the key depends on the code only.
+            occurrence = stripped[:number].count(code) if code else 1
+            for index, branch in enumerate(line.get("branches", [])):
+                if branch.get("count", 0) == 0:
+                    yield component_of(path), path, number, index, occurrence, code
+
+
+def component_totals(report):
+    """Return {component: [covered, total]} branch counts."""
+    totals = {}
+    for entry in report["files"]:
+        component = component_of(entry["file"].replace("\\", "/"))
+        counts = totals.setdefault(component, [0, 0])
+        for line in entry["lines"]:
+            for branch in line.get("branches", []):
+                counts[1] += 1
+                counts[0] += 1 if branch.get("count", 0) > 0 else 0
+    return totals
+
+
+def justification_key(item):
+    return (item["file"], item["code"], item.get("occurrence", 1), item["branch"])
+
+
+def check_parser_branches(report, justifications, source_root=ROOT):
+    """Return (problems, approved, proposed) for the parser branch gate (#220).
+
+    Every uncovered parser branch needs a justification with status Approved. A Proposed
+    justification is listed but still fails, because only the owner approves one; a
+    justification that matches no uncovered branch is stale and fails as well.
+    """
+    entries = {}
+    problems = []
+    for item in justifications:
+        key = justification_key(item)
+        if key in entries:
+            problems.append(f"duplicate justification: {item['file']}: {item['code']} (branch {item['branch']})")
+        entries[key] = item
+    used = set()
+    approved = proposed = 0
+    for component, path, number, index, occurrence, code in uncovered_branches(report, source_root):
+        if component != "parser":
+            continue
+        key = (path, code, occurrence, index)
+        item = entries.get(key)
+        if item is None:
+            problems.append(f"uncovered: {path}:{number} branch {index}: {code}")
+            continue
+        used.add(key)
+        if item.get("status") == "Approved":
+            approved += 1
+        else:
+            proposed += 1
+            problems.append(f"justification not approved: {path}:{number} branch {index}: {code}")
+    for key, item in entries.items():
+        if key not in used:
+            problems.append(f"stale justification (branch covered or code changed): {item['file']}: "
+                            f"{item['code']} (branch {item['branch']})")
+    return problems, approved, proposed
+
+
+def print_components(report):
+    for component, (covered, total) in sorted(component_totals(report).items()):
+        percent = 100.0 * covered / total if total else 100.0
+        print(f"{component} branch coverage {percent:.1f}% ({covered}/{total})")
+
+
+def check_report(branches_path, gate):
+    """Print branch coverage per component; with gate, return 2 on a parser gate problem."""
+    report = json.loads(branches_path.read_text(encoding="utf-8"))
+    print_components(report)
+    justifications = json.loads(JUSTIFICATIONS.read_text(encoding="utf-8"))["branches"]
+    problems, approved, proposed = check_parser_branches(report, justifications)
+    print(f"parser branches justified: {approved} approved, {proposed} awaiting approval")
+    for problem in problems:
+        print(("ERROR " if gate else "note ") + problem)
+    return 2 if (gate and problems) else 0
+
+
 def gcovr_version_problem(installed_version=importlib.metadata.version):
     """Return why the installed gcovr is unusable, or None when it is the pinned release.
 
@@ -130,7 +242,14 @@ def main():
     parser.add_argument("--fail-under", type=float, metavar="PERCENT",
                         help="Exit 2 when line, function or branch coverage is below PERCENT "
                              "(the report is still written)")
+    parser.add_argument("--parser-branches", action="store_true",
+                        help="Exit 2 when a parser branch is uncovered without an approved justification "
+                             "in tools/coverage-justifications.json")
+    parser.add_argument("--from-report", type=Path, metavar="BRANCHES_JSON",
+                        help="Only check an existing branches.json report; do not build or run tests")
     args = parser.parse_args()
+    if args.from_report is not None:
+        return check_report(args.from_report, args.parser_branches)
     if args.jobs < 1:
         parser.error("--jobs must be positive")
     problem = gcovr_version_problem()
@@ -236,6 +355,8 @@ def main():
                 "--gcov-use-existing-files", "-j", args.jobs,
                 "--include", SOURCE_FILTER,
                 "--json-summary", report / "summary.json",
+                # Per-line branch data for the component check (#220).
+                "--json", report / "branches.json",
                 "--html-details", report / "index.html",
                 "--html-single-page", "--html-self-contained",
                 "--no-html-syntax-highlighting", "--print-summary",
@@ -246,9 +367,10 @@ def main():
             for stale in report.glob(pattern):
                 stale.unlink()
         print("Report: " + str(report / "index.html"))
+        status = check_report(report / "branches.json", args.parser_branches)
         if args.fail_under is not None:
-            return check_thresholds(report / "summary.json", args.fail_under)
-        return 0
+            status = max(status, check_thresholds(report / "summary.json", args.fail_under))
+        return status
     except (OSError, subprocess.CalledProcessError) as error:
         print("Coverage report failed: " + str(error), file=sys.stderr)
         return 1
