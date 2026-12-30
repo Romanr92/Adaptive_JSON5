@@ -139,7 +139,7 @@ release you use.
 | ARC-03 supported mutation surface removed; internal facilities remain unsupported | C-3.3 still applies. The checks run in the required CI on every change; independent review is outstanding, as for every safety document (C-4.3) | #128; ADR 0007 |
 | A wrong release size among several outstanding blocks is detected only when it exceeds what the other blocks can hold (ME-03, after #125) | The byte counter can be too low by the difference; C-3.8 applies | A-09 |
 | Stack use is measured on the host compiler only | Worst-case stack per public entry point is recorded for the Linux x86-64 release compiler, without your storage callbacks; check it with your compiler and options (C-2.1, C-4.2) | [Embedded integration](../embedded.md#stack-usage), #136 |
-| Parser branches that no unit can reach are justified, not covered | Each such branch has a written reason in `tools/coverage-justifications.json`; the coverage job fails on any other uncovered parser branch, but it is not yet a required check | [Verification strategy, section 3.1](verification-strategy.md#31-what-is-required), #220 |
+| Parser branches that no unit can reach are justified, not covered | Each such branch has a written reason in `tools/coverage-justifications.json`; the coverage job, a required check since 2026-12-30, fails on any other uncovered parser branch | [Verification strategy, section 3.1](verification-strategy.md#31-what-is-required), #220 |
 
 The known anomalies of each release, with workarounds, are listed in
 [`CHANGELOG.md`](../../CHANGELOG.md). Sanitizer, fuzz and Clang checks (#132, #141),

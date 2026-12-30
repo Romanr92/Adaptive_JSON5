@@ -43,8 +43,9 @@ restriction, and never include `core/tests/` in production source lists.
   UndefinedBehaviorSanitizer. Fuzzing runs a test-only libFuzzer harness under
   `tests/` for a fixed time on every pull request and blocks only on a crash,
   timeout or out-of-memory, with a longer weekly run. Branch coverage is measured
-  on every pull request and blocks once full branch coverage is reached (target:
-  end of M4); MC/DC is measured with GCC 14 and reported without blocking. For #220,
+  on every pull request, and by the owner's decision of 2026-12-30 (#220) the coverage
+  job is a merge requirement: it fails below 90% line, function or branch coverage of the
+  whole library; MC/DC is measured with GCC 14 and reported without blocking. For #220,
   `tools/coverage.py --parser-branches` fails on any uncovered parser branch that has no
   Approved entry in `tools/coverage-justifications.json`. Add a unit for a reachable
   branch; propose an entry (status Proposed) only for an unreachable one, with its
@@ -99,8 +100,7 @@ restriction, and never include `core/tests/` in production source lists.
 - Run applicable GoogleTest units with exceptions OFF and RTTI OFF. Pull requests
   must pass all host unit-test jobs (Debug and Release), validation-test jobs, the
   schema-conformance jobs, formatting, the `tools` job, the sanitizer and fuzz jobs, the
-  Clang job and the static-analysis jobs
-  before merging into main, and the coverage job once it becomes blocking.
+  Clang job, the static-analysis jobs and the coverage job before merging into main.
 - Preserve Apache-2.0 and the notices/immutable versions of incorporated material.
 - Keep requirement review, implementation, test existence and executed results
   distinct. The initial build-setting units do not verify a parser or embedded runtime.
