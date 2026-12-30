@@ -78,7 +78,7 @@
       "code": "if (!is_false.has_value())",
       "occurrence": 1,
       "branch": 0,
-      "reason": "identifier_spelling_matches fails only when unit_at fails, which cannot happen (see line 41), so this error branch is unreachable.",
+      "reason": "identifier_spelling_matches fails only when unit_at fails, which cannot happen (see the entry for `if (!unit.has_value())` in this file), so this error branch is unreachable.",
       "status": "Approved"
     },
     {
@@ -86,7 +86,7 @@
       "code": "if (!is_null.has_value())",
       "occurrence": 1,
       "branch": 0,
-      "reason": "identifier_spelling_matches fails only when unit_at fails, which cannot happen (see line 41), so this error branch is unreachable.",
+      "reason": "identifier_spelling_matches fails only when unit_at fails, which cannot happen (see the entry for `if (!unit.has_value())` in this file), so this error branch is unreachable.",
       "status": "Approved"
     },
     {
@@ -94,7 +94,7 @@
       "code": "if (!is_true.has_value())",
       "occurrence": 1,
       "branch": 0,
-      "reason": "identifier_spelling_matches fails only when unit_at fails, which cannot happen (see line 41), so this error branch is unreachable.",
+      "reason": "identifier_spelling_matches fails only when unit_at fails, which cannot happen (see the entry for `if (!unit.has_value())` in this file), so this error branch is unreachable.",
       "status": "Approved"
     },
     {
@@ -646,7 +646,7 @@
       "code": "if (!depth_released.has_value())",
       "occurrence": 1,
       "branch": 0,
-      "reason": "Reached only when open_container fails, which line 260 shows cannot happen; leave_container also cannot fail right after enter_container.",
+      "reason": "Reached only when open_container fails, which cannot happen (see the entry for `if (!opened.has_value())` in this file); leave_container also cannot fail right after enter_container.",
       "status": "Approved"
     },
     {
@@ -654,7 +654,7 @@
       "code": "if (!depth_released.has_value())",
       "occurrence": 1,
       "branch": 1,
-      "reason": "Reached only when open_container fails, which line 260 shows cannot happen; leave_container also cannot fail right after enter_container.",
+      "reason": "Reached only when open_container fails, which cannot happen (see the entry for `if (!opened.has_value())` in this file); leave_container also cannot fail right after enter_container.",
       "status": "Approved"
     },
     {
@@ -862,7 +862,7 @@
       "code": "if (!value_released.has_value())",
       "occurrence": 1,
       "branch": 0,
-      "reason": "Reached only when open_container fails, which line 260 shows cannot happen; release_value also cannot fail right after reserve_value.",
+      "reason": "Reached only when open_container fails, which cannot happen (see the entry for `if (!opened.has_value())` in this file); release_value also cannot fail right after reserve_value.",
       "status": "Approved"
     },
     {
@@ -870,7 +870,7 @@
       "code": "if (!value_released.has_value())",
       "occurrence": 1,
       "branch": 1,
-      "reason": "Reached only when open_container fails, which line 260 shows cannot happen; release_value also cannot fail right after reserve_value.",
+      "reason": "Reached only when open_container fails, which cannot happen (see the entry for `if (!opened.has_value())` in this file); release_value also cannot fail right after reserve_value.",
       "status": "Approved"
     },
     {
@@ -1150,7 +1150,7 @@
       "code": "if (!capacity.has_value())",
       "occurrence": 1,
       "branch": 0,
-      "reason": "base_count is at most 9/16 of SIZE_MAX (see line 607), so adding one limb cannot overflow.",
+      "reason": "base_count is at most 9/16 of SIZE_MAX (see the entry for `if (!base_count.has_value())` in this file), so adding one limb cannot overflow.",
       "status": "Approved"
     },
     {
@@ -1294,7 +1294,7 @@
       "code": "if (!parent_result.has_value())",
       "occurrence": 1,
       "branch": 0,
-      "reason": "Both callers resolve parent with values.at(parent) before calling link_child (attach_child at its start, attach_to_detached_parent at line 360), and the storage is not changed in between, so at(parent) cannot fail here.",
+      "reason": "Both callers resolve parent with values.at(parent) before calling link_child (attach_child at its start, attach_to_detached_parent before it links the child), and the storage is not changed in between, so at(parent) cannot fail here.",
       "status": "Approved"
     },
     {
@@ -1334,7 +1334,7 @@
       "code": "if (!denominator_length.has_value())",
       "occurrence": 1,
       "branch": 0,
-      "reason": "bit_length fails only through its overflow guards, which cannot be reached (see big_unsigned.cpp lines 263 and 270).",
+      "reason": "bit_length fails only through its overflow guards, which cannot be reached (see the entries for `if (!lower_bits.has_value())` and `if (!total_bits.has_value())` in big_unsigned.cpp).",
       "status": "Approved"
     },
     {
@@ -1358,7 +1358,7 @@
       "code": "if (!numerator_length.has_value())",
       "occurrence": 1,
       "branch": 0,
-      "reason": "bit_length fails only through its overflow guards, which cannot be reached (see big_unsigned.cpp lines 263 and 270).",
+      "reason": "bit_length fails only through its overflow guards, which cannot be reached (see the entries for `if (!lower_bits.has_value())` and `if (!total_bits.has_value())` in big_unsigned.cpp).",
       "status": "Approved"
     },
     {
@@ -1462,7 +1462,7 @@
       "code": "if ((significand == 0U) || (power < detail::c_smallest_power_of_five) ||",
       "occurrence": 1,
       "branch": 1,
-      "reason": "The uncovered outcomes are a zero significand and a power below -342. Zero values are settled before the fast path, and try_fast_path calls try_eisel_lemire only when the scale is at most 342 (line 675), so neither can occur.",
+      "reason": "The uncovered outcomes are a zero significand and a power below -342. Zero values are settled before the fast path, and try_fast_path calls try_eisel_lemire only when the scale is at most 342 (`parts.scale_magnitude <= c_largest_table_scale`), so neither can occur.",
       "status": "Approved"
     },
     {
@@ -1470,7 +1470,7 @@
       "code": "if ((significand == 0U) || (power < detail::c_smallest_power_of_five) ||",
       "occurrence": 1,
       "branch": 3,
-      "reason": "The uncovered outcomes are a zero significand and a power below -342. Zero values are settled before the fast path, and try_fast_path calls try_eisel_lemire only when the scale is at most 342 (line 675), so neither can occur.",
+      "reason": "The uncovered outcomes are a zero significand and a power below -342. Zero values are settled before the fast path, and try_fast_path calls try_eisel_lemire only when the scale is at most 342 (`parts.scale_magnitude <= c_largest_table_scale`), so neither can occur.",
       "status": "Approved"
     },
     {
@@ -1478,7 +1478,7 @@
       "code": "if ((significand == 0U) || (power < detail::c_smallest_power_of_five) ||",
       "occurrence": 1,
       "branch": 4,
-      "reason": "The uncovered outcomes are a zero significand and a power below -342. Zero values are settled before the fast path, and try_fast_path calls try_eisel_lemire only when the scale is at most 342 (line 675), so neither can occur.",
+      "reason": "The uncovered outcomes are a zero significand and a power below -342. Zero values are settled before the fast path, and try_fast_path calls try_eisel_lemire only when the scale is at most 342 (`parts.scale_magnitude <= c_largest_table_scale`), so neither can occur.",
       "status": "Approved"
     },
     {
@@ -1558,7 +1558,7 @@
       "code": "if (!left_limbs.has_value())",
       "occurrence": 1,
       "branch": 0,
-      "reason": "operand_limbs fails only through the overflow guards at lines 137, 144 and 152, which need a spelling longer than SIZE_MAX / 10 bytes.",
+      "reason": "operand_limbs fails only through its overflow guards (see the entries for `if (!own_bits.has_value())`, `if (!scale_bits.has_value())` and `if (!total_bits.has_value())` in this file), which need a spelling longer than SIZE_MAX / 10 bytes.",
       "status": "Approved"
     },
     {
@@ -1582,7 +1582,7 @@
       "code": "if (!power_bits_now.has_value())",
       "occurrence": 1,
       "branch": 0,
-      "reason": "bit_length fails only through its overflow guards, which cannot be reached (see big_unsigned.cpp lines 263 and 270).",
+      "reason": "bit_length fails only through its overflow guards, which cannot be reached (see the entries for `if (!lower_bits.has_value())` and `if (!total_bits.has_value())` in big_unsigned.cpp).",
       "status": "Approved"
     },
     {
@@ -1598,7 +1598,7 @@
       "code": "if (!right_limbs.has_value())",
       "occurrence": 1,
       "branch": 0,
-      "reason": "operand_limbs fails only through the overflow guards at lines 137, 144 and 152, which need a spelling longer than SIZE_MAX / 10 bytes.",
+      "reason": "operand_limbs fails only through its overflow guards (see the entries for `if (!own_bits.has_value())`, `if (!scale_bits.has_value())` and `if (!total_bits.has_value())` in this file), which need a spelling longer than SIZE_MAX / 10 bytes.",
       "status": "Approved"
     },
     {
@@ -1622,7 +1622,7 @@
       "code": "if (!value_bits.has_value())",
       "occurrence": 1,
       "branch": 0,
-      "reason": "bit_length fails only through its overflow guards, which cannot be reached (see big_unsigned.cpp lines 263 and 270).",
+      "reason": "bit_length fails only through its overflow guards, which cannot be reached (see the entries for `if (!lower_bits.has_value())` and `if (!total_bits.has_value())` in big_unsigned.cpp).",
       "status": "Approved"
     },
     {
