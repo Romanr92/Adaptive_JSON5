@@ -98,7 +98,9 @@ int main()
   const int invalid = check(*compiled.value_if(), "{name: 'x'}", g_space[3], g_space[4], g_space[5]);
   const version_info library = library_version();
   const bool same = (library.text == c_header_version.text) && (library.major == c_header_version.major) &&
-                    (library.minor == c_header_version.minor) && (library.patch == c_header_version.patch);
+                    (library.minor == c_header_version.minor) && (library.patch == c_header_version.patch) &&
+                    (library.exceptions == c_header_version.exceptions) && (library.rtti == c_header_version.rtti) &&
+                    (library.eisel_lemire == c_header_version.eisel_lemire);
   std::printf("valid=%d invalid=%d version=%.*s same=%d\n", valid, invalid, static_cast<int>(library.text.size()),
               library.text.data(), same ? 1 : 0);
   return 0;
