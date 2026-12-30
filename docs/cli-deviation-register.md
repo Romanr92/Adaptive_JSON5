@@ -2,7 +2,7 @@
 
 The optional QM host tool uses the DEV-201 series. Each source marker identifies one statement and lists every applicable query. Locations below refer to the scan before marker insertion.
 
-Status: all entries were **accepted** by the owner on 2026-11-27 (#57). Line numbers are those at the time of writing; the marker ID in the source is authoritative.
+Status: all entries were **accepted** by the owner on 2026-11-27 (#57); DEV-203.27 on 2026-12-30 (#220). Line numbers are those at the time of writing; the marker ID in the source is authoritative.
 
 | ID | Subject | Lines |
 | --- | --- | --- |
@@ -157,7 +157,7 @@ An incorrect implicit initial value could alter dispatch or diagnostics. The mem
 | DEV-203.24 | `cli/src/validate_command.cpp:178` | `diagnostic item{};` | 5.13.4 | Accepted |
 | DEV-203.25 | `cli/src/validate_command.cpp:111` | `diagnostic item{};` | 5.13.4 | Accepted |
 | DEV-203.26 | `cli/src/validate_command.cpp:77` | `diagnostic item{};` | 5.13.4 | Accepted |
-| DEV-203.27 | `cli/src/validate_command.cpp:481` | `report.add(diagnostic{severity::error, category::internal, "missing --syntax"});` | 5.13.4 | Proposed (#146) |
+| DEV-203.27 | `cli/src/validate_command.cpp:481` | `report.add(diagnostic{severity::error, category::internal, "missing --syntax"});` | 5.13.4 | Accepted |
 
 ## DEV-204: Special members
 
