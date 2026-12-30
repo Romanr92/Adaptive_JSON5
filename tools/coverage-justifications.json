@@ -1675,14 +1675,6 @@
     },
     {
       "file": "core/src/value/utf8_name_equal.cpp",
-      "code": "if (!decoded.has_value())",
-      "occurrence": 1,
-      "branch": 0,
-      "reason": "The only caller, value_view::member, validates the whole name with validate_utf8_name before the lookup, so decode_utf8 cannot fail on it.",
-      "status": "Approved"
-    },
-    {
-      "file": "core/src/value/utf8_name_equal.cpp",
       "code": "if (!encoded.has_value())",
       "occurrence": 1,
       "branch": 0,

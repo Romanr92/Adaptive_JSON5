@@ -249,6 +249,9 @@ def main():
                         help="Only check an existing branches.json report; do not build or run tests")
     args = parser.parse_args()
     if args.from_report is not None:
+        # branches.json holds no line or function totals, so the threshold cannot be checked.
+        if args.fail_under is not None:
+            parser.error("--fail-under needs line and function totals; it cannot be used with --from-report")
         return check_report(args.from_report, args.parser_branches)
     if args.jobs < 1:
         parser.error("--jobs must be positive")

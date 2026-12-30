@@ -69,6 +69,14 @@ runpy.run_path({str(REPOSITORY / 'tools' / 'coverage.py')!r}, run_name="__main__
         self.assertIn(f"gcovr 0.1 is installed, but the coverage evidence requires gcovr {coverage.GCOVR_VERSION}",
                       completed.stderr)
 
+    def test_from_report_rejects_a_threshold_it_cannot_check(self):
+        # branches.json has no line or function totals, so --fail-under must not pass silently.
+        completed = subprocess.run([sys.executable, str(REPOSITORY / "tools" / "coverage.py"),
+                                    "--from-report", "missing.json", "--fail-under", "100"],
+                                   capture_output=True, text=True)
+        self.assertEqual(completed.returncode, 2, completed.stderr)
+        self.assertIn("--fail-under needs line and function totals", completed.stderr)
+
 
 def fake_report(files):
     """Build a gcovr JSON report from {path: {line: [branch counts]}}."""

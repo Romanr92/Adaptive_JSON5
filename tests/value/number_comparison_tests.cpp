@@ -425,13 +425,19 @@ namespace
   TEST(J5_048_NumberComparison, ReportsEveryWorkLimitBeforeSuccess)
   {
     /* Arrange */
-    const std::pair<const char*, const char*> pairs[] = {
-      {"0xFFFFFFFFFFFFFFFFFFFF", "1208925819614629174706175"},
-      {"123456789012345678901234567", "1.23456789012345678901234567e26"},
-      {"0xabcdef0123456789", "12379813738877118345.5"},
-      {"1e40", "0x1D6329F1C35CA4BFABB9F5610000000000"},
-      {"987654321987654321e-5", "98765432198765.4321"}};
-    for (const auto& [left_text, right_text] : pairs)
+    struct work_case
+    {
+        const char* left_text;
+        const char* right_text;
+        number_order expected;
+    };
+    const work_case cases[] = {
+      {"0xFFFFFFFFFFFFFFFFFFFF", "1208925819614629174706175", c_equal},
+      {"123456789012345678901234567", "1.23456789012345678901234567e26", c_equal},
+      {"0xabcdef0123456789", "12379813738877118345.5", c_less},
+      {"1e40", "0x1D6329F1C35CA4BFABB9F5610000000000", c_equal},
+      {"987654321987654321e-5", "98765432198765.4321", c_less}};
+    for (const auto& [left_text, right_text, expected] : cases)
     {
       guard_provider number_storage;
       const auto left = make_number(number_storage, left_text);
@@ -448,7 +454,11 @@ namespace
         const auto compared = compare_numbers(*left.value_if(), *right.value_if(), scratch.callbacks(), options);
         EXPECT_EQ(scratch.m_live_bytes, 0U);
         succeeded = compared.has_value();
-        if (!succeeded)
+        if (succeeded)
+        {
+          EXPECT_EQ(*compared.value_if(), expected) << left_text << " " << right_text;
+        }
+        else
         {
           EXPECT_EQ(compared.error_if()->limit_reason(), resource_limit_reason::work) << left_text << " " << work;
         }

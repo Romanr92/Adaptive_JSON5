@@ -665,7 +665,8 @@
         {
           "file": "core/tests/lexer/lexer_boundary_tests.cpp",
           "names": [
-            "J5_017_WarningReplay.AbsentObserverPreservesValidatedInputCursor"
+            "J5_017_WarningReplay.AbsentObserverPreservesValidatedInputCursor",
+            "J5_017_WarningReplay.AbsentObserverSkipsEscapeWarnings"
           ]
         },
         {
@@ -686,7 +687,8 @@
             "J5_046_WarningList.ZeroMaximumFailsWithoutAllocating",
             "J5_046_WarningList.ReservationBeyondRemainingSlotsWritesNothing",
             "J5_046_WarningList.AdaptivePolicyGrowsByDoublingToTheMaximum",
-            "J5_046_WarningList.AdaptiveMatchesFixedUpTo64Entries"
+            "J5_046_WarningList.AdaptiveMatchesFixedUpTo64Entries",
+            "J5_017_WarningList.GrowsToTheRequiredSizeAndRejectsOverflow"
           ]
         },
         {
@@ -1171,6 +1173,12 @@
           "file": "tests/api/strict_json_tests.cpp",
           "names": [
             "P042/J5_025_StrictBom.AppliesAcceptedEdgeDecisions"
+          ]
+        },
+        {
+          "file": "core/tests/parser/parser_engine_tests.cpp",
+          "names": [
+            "J5_025_StrictByteOrderMark.SkipsOnlyACompleteMark"
           ]
         }
       ]
@@ -1703,6 +1711,13 @@
           "names": [
             "J5_033_Json5Value.MatchesDecodedNamesExactly"
           ]
+        },
+        {
+          "file": "core/tests/value/utf8_name_equal_tests.cpp",
+          "names": [
+            "J5_033_Utf8NameEqual.EmptyNamesAreEqual",
+            "J5_033_Utf8NameEqual.ReportsAnInvalidFirstSequence"
+          ]
         }
       ]
     },
@@ -1943,7 +1958,8 @@
             "J5_037_BigUnsigned.ReservesOnceWhileZero",
             "J5_037_BigUnsigned.ResultsBeyondReservationFailWithoutMutation",
             "J5_037_BigUnsigned.AppendsDecimalChunks",
-            "J5_037_BigUnsigned.ReservationBoundsRoundUpAndReportOverflow"
+            "J5_037_BigUnsigned.ReservationBoundsRoundUpAndReportOverflow",
+            "J5_037_BigUnsigned.HandlesZeroOperandsAndExhaustedWork"
           ]
         },
         {
@@ -1956,7 +1972,8 @@
             "J5_037_FloatingConversion.RejectsEmptySpelling",
             "J5_037_DoubleFastPath/DoubleFastPathUnits.ConvertsWithoutScratchOnlyInsideTheFastRange",
             "J5_037_FloatFastPath/FloatFastPathUnits.ConvertsWithoutScratchOnlyInsideTheFastRange",
-            "J5_037_FloatingConversion.ScratchFreeStepsMatchTheExactPath"
+            "J5_037_FloatingConversion.ScratchFreeStepsMatchTheExactPath",
+            "J5_037_FloatingConversion.ConvertsSignExponentAndFastPathEdges"
           ]
         },
         {
@@ -2465,7 +2482,8 @@
           "file": "core/tests/value/member_name_span_tests.cpp",
           "names": [
             "J5_041_MemberNameSpan.DistinguishesAbsenceAndPreservesRangeOnFailure",
-            "J5_041_MemberNameAttachment.ValidatesBeforeOwnershipTransfer"
+            "J5_041_MemberNameAttachment.ValidatesBeforeOwnershipTransfer",
+            "J5_041_MemberNameAttachment.RejectsInvalidIndicesSpansAndLinks"
           ]
         },
         {
@@ -2597,7 +2615,10 @@
           "file": "core/tests/parser/error_location_tests.cpp",
           "names": [
             "J5_043_CutScanError.KeepsRealFailuresAndRemapsOnlyCutArtifacts",
-            "J5_043_LocateLimit.NamesBindingLimitAndLocatesTokenLimits"
+            "J5_043_LocateLimit.NamesBindingLimitAndLocatesTokenLimits",
+            "J5_043_CutScanError.KeepsFailuresFarFromTheCut",
+            "J5_043_LimitedScan.RejectsInvalidRangesAsInternalFaults",
+            "J5_043_LocateLimit.NamesUnlocatedTotalAndKeepsUnknownReasons"
           ]
         }
       ]
@@ -2892,7 +2913,8 @@
             "J5_046_Document.PreservesExternalRecordOnFailedAppend",
             "J5_046_Document.ReserveExactAllocatesTokenAndRecordsAndNeverGrows",
             "J5_046_Document.ReserveExactChecksLimitZeroAndFailure",
-            "J5_046_Document.MovedFromExactStorageGrowsAgain"
+            "J5_046_Document.MovedFromExactStorageGrowsAgain",
+            "J5_046_Document.ReserveExactRejectsStorageThatAlreadyGrew"
           ]
         },
         {
@@ -3013,6 +3035,18 @@
             "P051_AllocationFailures.CompileScratchStorage",
             "P051_AllocationFailures.ValidationWorkStorage",
             "P051_AllocationFailures.ReportStorage"
+          ]
+        },
+        {
+          "file": "core/tests/lexer/identifier/identifier_tests.cpp",
+          "names": [
+            "J5_046_IdentifierStorage.ReportsOwnedByteLimitsWithoutLocation"
+          ]
+        },
+        {
+          "file": "core/tests/memory/resource_guards_tests.cpp",
+          "names": [
+            "J5_046_StorageAdapters.AnswerInvalidRequestsWithoutSideEffects"
           ]
         }
       ]
@@ -3278,7 +3312,8 @@
           "file": "core/tests/parser/primitive_parser_tests.cpp",
           "names": [
             "P032/J5_047_ExponentEntry.ForwardsLimitAndPreservesCursor",
-            "P032/J5_047_PrimitiveLimit.EnforcesConfiguredBoundary"
+            "P032/J5_047_PrimitiveLimit.EnforcesConfiguredBoundary",
+            "J5_048_PrimitiveWork.ReportsEveryCeilingBelowTheStringCost"
           ]
         },
         {
@@ -3289,7 +3324,9 @@
             "J5_048_ContainerWork.ExhaustsRecoverablyAcrossAllChargedPhases",
             "J5_048_ParserStack.PreservesOwnedNamesAndLimitFailure",
             "J5_048_ContainerOpen.RollsBackFrameAfterRecordAllocationFailure",
-            "J5_048_ContainerClose.PreservesFrameAndSpanOnMismatch"
+            "J5_048_ContainerClose.PreservesFrameAndSpanOnMismatch",
+            "J5_048_ContainerWork.ExhaustsWorkInTheBuildPass",
+            "J5_048_ContainerWork.ExhaustsWorkWhileDecodingLongNames"
           ]
         },
         {
@@ -3298,7 +3335,8 @@
             "J5_048_ParserStack.ConstInspectionTracksFrameLifetime",
             "J5_048_ContainerOpen.RejectsInvalidTokensAndWorkBeforeMutation",
             "J5_048_ParserAttachment.RejectsInconsistentPhasesBeforeTransfer",
-            "J5_048_ParserAttachment.PreservesPhaseWhenDocumentRejectsChild"
+            "J5_048_ParserAttachment.PreservesPhaseWhenDocumentRejectsChild",
+            "J5_048_ContainerOpen.ReportsStackDepthWorkAndReservationFailures"
           ]
         },
         {
@@ -3324,7 +3362,8 @@
           "file": "tests/value/number_comparison_tests.cpp",
           "names": [
             "J5_048_NumberComparison.EnforcesWorkAndScratchCeilings",
-            "J5_048_NumberComparison.FailsEveryScratchAllocationAndAllowsRetry"
+            "J5_048_NumberComparison.FailsEveryScratchAllocationAndAllowsRetry",
+            "J5_048_NumberComparison.ReportsEveryWorkLimitBeforeSuccess"
           ]
         },
         {
@@ -3337,6 +3376,12 @@
           "file": "tests/api/json5_value_tests.cpp",
           "names": [
             "Sizes/J5_048_Json5Iterator.VisitsEveryElementOnceInOrder"
+          ]
+        },
+        {
+          "file": "tests/value/integer_conversion_tests.cpp",
+          "names": [
+            "J5_048_IntegerConversion.ReportsEveryWorkCeilingBelowTheCost"
           ]
         }
       ]
@@ -3453,7 +3498,8 @@
         {
           "file": "tests/value/floating_conversion_tests.cpp",
           "names": [
-            "J5_049_ConversionWorkBaseline/J5_049_ConversionWork.NeedsExactlyTheMeasuredWork"
+            "J5_049_ConversionWorkBaseline/J5_049_ConversionWork.NeedsExactlyTheMeasuredWork",
+            "J5_049_ConversionWorkSweep.ReportsEveryWorkLimitBeforeSuccess"
           ]
         }
       ]
@@ -5715,7 +5761,8 @@
             "J5_101_Json5Document.ReportsBuffersTooSmall",
             "J5_101_Json5Document.EnforcesMaxOwnedBytes",
             "J5_101_Json5Document/Json5DocumentFailureUnits.MatchesParseDocumentErrors",
-            "J5_101_Json5Document.RejectsOverlappingInputAndBuffer"
+            "J5_101_Json5Document.RejectsOverlappingInputAndBuffer",
+            "J5_101_Json5Document.DoesNotTreatNullOrEmptyRangesAsOverlap"
           ]
         }
       ]
