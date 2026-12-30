@@ -570,7 +570,7 @@ Unit tests on every lexer span.
 | Rule | MISRA C++:2023 Rule 4.1.2 |
 | CodeQL query | `cpp/misra/implicit-declaration-of-copy-constructor, cpp/misra/redeclaration-of-static-constexpr-data-member` |
 | Lines | 4 |
-| Status | Approved (2026-12-30, Romanr92; #166, #220); DEV-009.04 proposed (#220) |
+| Status | Approved (2026-12-30, Romanr92; #166, #220) |
 
 ### Why this rule is deviated instead of fixed
 
@@ -589,7 +589,7 @@ Code review.
 | DEV-009.01 | `core/src/lexer/scalar_lexer.cpp:55` | `constexpr std::array<literal_spelling, 3> c_literal_spelling{{{"null", literal_kind::nu...` | c_literal_spelling is a namespace-scope constexpr variable, not a static data member, and it is declared only once. | Approved (2026-12-30, Romanr92) |
 | DEV-009.02 | `core/includes/value/record_link.hpp:29` | `class [[nodiscard]] record_link` | The copy constructor and copy assignment are explicitly declared in the class (= default or = delete), so nothing relies on a deprecated implicit declaration. | Approved (2026-12-30, Romanr92) |
 | DEV-009.03 | `core/src/diagnostics/diagnostic_format.cpp:231` | `static constexpr std::array<description, 20U> messages{` | messages is a function-local static constexpr variable, not a static data member, and it is declared only once. | Approved (2026-12-30, Romanr92) |
-| DEV-009.04 | `includes/adaptive_json5/version.hpp.in:47` | `constexpr version_info c_header_version{` | c_header_version is a namespace-scope constexpr variable, not a static data member, and it is declared only once. Internal linkage is deliberate (Copilot review of #221): headers from another build keep their own value. | Proposed (#220) |
+| DEV-009.04 | `includes/adaptive_json5/version.hpp.in:47` | `constexpr version_info c_header_version{` | c_header_version is a namespace-scope constexpr variable, not a static data member, and it is declared only once. Internal linkage is deliberate (Copilot review of #221): headers from another build keep their own value. | Approved (2026-12-30, Romanr92) |
 
 ---
 
