@@ -310,12 +310,17 @@ publish job as the underlying failure.
 PR quality checks remain GoogleTest units and formatting. The unit workflow adds
 native ARM64 and MinGW executions in both exception modes with RTTI OFF. Consumer
 configure/build/install checks are development checks, not a new integration CI
-gate. The packaging tool and import helper have local regression tests (CMake 3.25+,
-a GNU `g++`, and Ninja or, on Windows without it, MinGW Makefiles):
+gate. The packaging tool, the import helper and the schema-enabled package have
+regression tests (CMake 3.25+, a GNU `g++`, and Ninja or, on Windows without it,
+MinGW Makefiles). The `tools` workflow runs them with the other Python units:
 
 ```sh
 python3 tools/tests/test_package_release.py
 python3 tools/tests/test_import_release.py
+python3 tools/tests/test_schema_package.py
 ```
- Schema packaging and broader shared J5 obligations remain in their owning
-stages. Requirement statuses remain Draft.
+
+`test_schema_package.py` (J5-092) builds a small consumer that registers, compiles
+and validates a schema and compares `version.hpp` with `library_version()`. It is
+built once against an install found with `find_package(... COMPONENTS parser schema)`
+and once with this repository added through `add_subdirectory`.

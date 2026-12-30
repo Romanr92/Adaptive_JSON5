@@ -5422,6 +5422,11 @@
           "files": ["includes/adaptive_json5/adaptive_json5.hpp"],
           "symbols": [],
           "note": "umbrella header (every public header except `hosted/`)"
+        },
+        {
+          "files": ["CMakeLists.txt", "core/CMakeLists.txt", "cmake/AdaptiveJSON5Config.cmake.in"],
+          "symbols": ["AdaptiveJSON5::parser", "AdaptiveJSON5::schema"],
+          "note": "Install, export and subproject use of the parser and the optional schema component; tools/tests/test_schema_package.py (tools workflow, a merge requirement) builds and runs a schema consumer through find_package and through add_subdirectory (#220), not a GoogleTest unit"
         }
       ],
       "tests": [
