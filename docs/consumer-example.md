@@ -1,10 +1,13 @@
 # Optional consumer example
 
-J5-083–090 describe a later, independently usable manifest profile inspired by
-AdaptivePi. This is an optional example of generic parsing plus external schema
-and consumer policy, not core parser behavior. No AdaptivePi code, build policy,
-service manager, SDK or deployment workflow is imported. The example may be
-implemented after the generic components it uses.
+> **Withdrawn.** J5-083–090 and this example moved to AdaptivePi
+> (Romanr92/adaptive-pi#17 and Romanr92/adaptive-pi#18). This repository will not implement them; the IDs are kept as
+> Obsolete and are not reused. The text below is kept for reference only.
+
+J5-083–090 described a later, independently usable manifest profile inspired by
+AdaptivePi: an example of generic parsing plus external schema and consumer
+policy, not core parser behavior. No AdaptivePi code, build policy, service
+manager, SDK or deployment workflow was imported.
 
 The original proposal snapshot follows as contextual input for that example.
 Its consumer-specific unresolved choices require reconciliation only if the

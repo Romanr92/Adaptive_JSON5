@@ -75,8 +75,7 @@ Completion anchors:
 
 - [#68](https://github.com/Romanr92/Adaptive_JSON5/issues/68) — C++17 library target and installed public headers: J5-001, J5-002, J5-007, J5-091, J5-092, J5-093.
 - [#69](https://github.com/Romanr92/Adaptive_JSON5/issues/69) — full advanced memory accounting and pure-memory/concurrent/embedded runtime: J5-040–J5-042, J5-045–J5-052, J5-063, J5-065, J5-066, J5-068, J5-098, J5-101. It needs complete accounting and failure recovery across parser, exact operations, diagnostics, schema and bounded CLI readers, so a parser-only release cannot close it. #3 covers only the primitive foundation.
-- [#70](https://github.com/Romanr92/Adaptive_JSON5/issues/70) — optional versioned consumer schema example: J5-083–J5-086.
-- [#71](https://github.com/Romanr92/Adaptive_JSON5/issues/71) — optional consumer numeric/string policies and result mapping: J5-087–J5-090.
+- [#70](https://github.com/Romanr92/Adaptive_JSON5/issues/70) and [#71](https://github.com/Romanr92/Adaptive_JSON5/issues/71) — the optional consumer example J5-083–J5-090 is withdrawn and moved to AdaptivePi (Romanr92/adaptive-pi#17 and Romanr92/adaptive-pi#18, #220); the IDs stay as Obsolete.
 - [#72](https://github.com/Romanr92/Adaptive_JSON5/issues/72) — essential API, limits, provenance and truthful release evidence: J5-008, J5-099, J5-100.
 
 Administrative closures of consolidated child issues used `not_planned` with a

@@ -1297,62 +1297,6 @@
       "status": "planned; not complete coverage"
     },
     {
-      "requirement": "J5-083",
-      "title": "Manifest profile boundary",
-      "demonstration": "optional consumer profile fixtures and adapter units; not yet supplied",
-      "starter_inputs": [],
-      "status": "planned; not complete coverage"
-    },
-    {
-      "requirement": "J5-084",
-      "title": "Versioned schema artifact",
-      "demonstration": "optional consumer profile fixtures and adapter units; not yet supplied",
-      "starter_inputs": [],
-      "status": "planned; not complete coverage"
-    },
-    {
-      "requirement": "J5-085",
-      "title": "Field and policy coverage",
-      "demonstration": "optional consumer profile fixtures and adapter units; not yet supplied",
-      "starter_inputs": [],
-      "status": "planned; not complete coverage"
-    },
-    {
-      "requirement": "J5-086",
-      "title": "Unknown versus dynamic names",
-      "demonstration": "optional consumer profile fixtures and adapter units; not yet supplied",
-      "starter_inputs": [],
-      "status": "planned; not complete coverage"
-    },
-    {
-      "requirement": "J5-087",
-      "title": "Numeric-policy configuration",
-      "demonstration": "optional consumer profile fixtures and adapter units; not yet supplied",
-      "starter_inputs": [],
-      "status": "planned; not complete coverage"
-    },
-    {
-      "requirement": "J5-088",
-      "title": "String and path boundaries",
-      "demonstration": "optional consumer profile fixtures and adapter units; not yet supplied",
-      "starter_inputs": [],
-      "status": "planned; not complete coverage"
-    },
-    {
-      "requirement": "J5-089",
-      "title": "Defaults and arguments",
-      "demonstration": "optional consumer profile fixtures and adapter units; not yet supplied",
-      "starter_inputs": [],
-      "status": "planned; not complete coverage"
-    },
-    {
-      "requirement": "J5-090",
-      "title": "Result/error mapping",
-      "demonstration": "optional consumer profile fixtures and adapter units; not yet supplied",
-      "starter_inputs": [],
-      "status": "planned; not complete coverage"
-    },
-    {
       "requirement": "J5-091",
       "title": "Native portability",
       "demonstration": "unit/build/documentation evidence",
