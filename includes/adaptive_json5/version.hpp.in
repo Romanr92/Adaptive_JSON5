@@ -35,8 +35,12 @@ namespace adaptive_json5
       bool eisel_lemire;
   };
 
-  /// @brief The build these headers were generated for.
-  inline constexpr version_info c_header_version{@PROJECT_VERSION_MAJOR@U,
+  /**
+   * @brief The build these headers were generated for.
+   * @note Internal linkage on purpose: a consumer compiled against headers from another build
+   * keeps its own value, and the linker never merges it with the copy library_version() returns.
+   */
+  constexpr version_info c_header_version{@PROJECT_VERSION_MAJOR@U,
                                                  @PROJECT_VERSION_MINOR@U,
                                                  @PROJECT_VERSION_PATCH@U,
                                                  "@PROJECT_VERSION@",
