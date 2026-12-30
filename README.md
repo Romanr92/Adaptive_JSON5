@@ -136,6 +136,8 @@ independently assessed: see [Disclaimers](#disclaimers).**
 - **Coding standards.** MISRA C++:2023, SEI CERT C++ and BARR-C:2018 as the
   [coding baseline](docs/ISO26262-safety/coding-guidelines.md).
 - **All production code is written by me; AI assists with documentation and tests.**
+- **Pull request descriptions are generated with AI** (Claude Code), including the
+  Safety and security impact answer; that answer is a change check, not an approval.
 
 ## Quick start
 

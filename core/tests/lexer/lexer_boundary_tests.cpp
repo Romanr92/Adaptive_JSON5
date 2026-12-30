@@ -95,6 +95,30 @@ namespace
     EXPECT_EQ(body.offset(), 1u);
     EXPECT_EQ(provider.m_attempts, attempts);
   }
+
+  /*
+   * Arrange: A previously validated body whose warning is an unpaired surrogate escape.
+   * Act: Replay warnings with an absent observer through the internal helper.
+   * Expect: Replay succeeds without delivering the escape warning and preserves the caller's cursor.
+   */
+  TEST(J5_017_WarningReplay, AbsentObserverSkipsEscapeWarnings)
+  {
+    /* Arrange */
+    document_provider provider;
+    const std::string input = "\"\\uD800\"";
+    cursor validation{{input.data(), input.size()}};
+    const auto token = consume_string(validation, syntax_mode::json5, provider.callbacks(), 8);
+    ASSERT_TRUE(token.has_value());
+    ASSERT_TRUE(token.value_if()->has_value());
+    ASSERT_EQ((**token.value_if()).warning_count, 1u);
+    cursor body{{input.data(), input.size()}};
+    body.advance(1);
+    /* Act */
+    const auto replayed = detail::notify_string_warnings(body, string_quote::double_quote, syntax_mode::json5, {});
+    /* Expect */
+    ASSERT_TRUE(replayed.has_value());
+    EXPECT_EQ(body.offset(), 1u);
+  }
   /* ================================= End Test_J5_017 ================================== */
 
   /* =================================== Test_J5_046 ==================================== */

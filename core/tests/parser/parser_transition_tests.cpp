@@ -9,6 +9,7 @@
 #include "value/document_access.hpp"
 
 #include <gtest/gtest.h>
+#include <optional>
 
 namespace
 {
@@ -275,6 +276,43 @@ namespace
     EXPECT_EQ(values.size(), 0u);
     EXPECT_EQ(frames.size(), 0u);
     EXPECT_EQ(provider.m_attempts, attempts);
+  }
+  /* ----------------------------------------------------------------------------------- */
+  /*
+   * Arrange: A stack reserved for one frame that already holds one, and a second stack with
+   *          enough frames but no work left.
+   * Act: Reserve the first stack again, open a container on the full stack and push onto the
+   *      stack whose work is exhausted.
+   * Expect: internal_error for the second reservation, resource_limit (depth) for the open and
+   *         resource_limit (work) for the push; no document value is created.
+   */
+  TEST(J5_048_ContainerOpen, ReportsStackDepthWorkAndReservationFailures)
+  {
+    /* Arrange */
+    document_provider provider;
+    document values = adaptive_json5::detail::document_access::create(provider.callbacks(), 8);
+    parser_stack full{provider.callbacks(), 1};
+    ASSERT_TRUE(full.reserve_exact(1).has_value());
+    work_budget work{100};
+    ASSERT_TRUE(full.push(parser_frame{}, work).has_value());
+    parser_stack idle{provider.callbacks(), 2};
+    ASSERT_TRUE(idle.reserve_exact(2).has_value());
+    work_budget no_work{0};
+    /* Act */
+    const auto again = full.reserve_exact(1);
+    const auto deep = open_container(values, full, {punctuation_kind::left_bracket, 0, 1}, work);
+    const auto pushed = idle.push(parser_frame{}, no_work);
+    /* Expect */
+    ASSERT_FALSE(again.has_value());
+    EXPECT_EQ(again.error_if()->code(), error_code::internal_error);
+    ASSERT_FALSE(deep.has_value());
+    EXPECT_EQ(deep.error_if()->limit_reason(), std::optional<resource_limit_reason>{resource_limit_reason::depth});
+    ASSERT_FALSE(pushed.has_value());
+    EXPECT_EQ(pushed.error_if()->limit_reason(), std::optional<resource_limit_reason>{resource_limit_reason::work});
+    EXPECT_EQ(values.size(), 0u);
+    EXPECT_EQ(full.size(), 1u);
+    EXPECT_EQ(idle.size(), 0u);
+    EXPECT_TRUE(full.pop());
   }
   /* ----------------------------------------------------------------------------------- */
   /*

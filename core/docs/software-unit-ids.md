@@ -31,14 +31,14 @@ library was checked to be byte-identical before and after.
 | --- | --- | --- |
 | API | SWU-API-043 | SWU-API-044 |
 | CLI | SWU-CLI-117 | SWU-CLI-118 |
-| COMMON | SWU-COMMON-003 | SWU-COMMON-004 |
+| COMMON | SWU-COMMON-004 | SWU-COMMON-005 |
 | DIAGNOSTICS | SWU-DIAGNOSTICS-018 | SWU-DIAGNOSTICS-019 |
 | HOSTED | SWU-HOSTED-005 | SWU-HOSTED-006 |
 | INPUT | SWU-INPUT-011 | SWU-INPUT-012 |
 | LEXER | SWU-LEXER-074 | SWU-LEXER-075 |
 | MEMORY | SWU-MEMORY-081 | SWU-MEMORY-082 |
 | PARSER | SWU-PARSER-073 | SWU-PARSER-074 |
-| SCHEMA | SWU-SCHEMA-454 | SWU-SCHEMA-455 |
+| SCHEMA | SWU-SCHEMA-459 | SWU-SCHEMA-460 |
 | UNICODE | SWU-UNICODE-010 | SWU-UNICODE-011 |
 | VALUE | SWU-VALUE-221 | SWU-VALUE-222 |
 
@@ -221,6 +221,7 @@ Host-only command-line tool under `cli/` (P056–P059, ADR 0009); not part of th
 | SWU-COMMON-001 | used | `checked_add(std::size_t, std::size_t, resource_limit_reason)` | `core/includes/common/checked_size.hpp` | — |
 | SWU-COMMON-002 | used | `checked_multiply(std::size_t, std::size_t, resource_limit_reason)` | `core/includes/common/checked_size.hpp` | — |
 | SWU-COMMON-003 | used | `detail::as_internal_fault(const error &)` | `core/includes/common/internal_link.hpp` | — |
+| SWU-COMMON-004 | used | `library_version()` | `includes/adaptive_json5/version.hpp.in` | `core/src/common/version.cpp` |
 
 ## DIAGNOSTICS
 
@@ -971,6 +972,11 @@ Host-only command-line tool under `cli/` (P056–P059, ADR 0009); not part of th
 | SWU-SCHEMA-452 | used | `(anonymous)::is_idn_local_part(const pod_vector<std::uint32_t> &, std::size_t)` | `core/src/schema/format.cpp` | — |
 | SWU-SCHEMA-453 | used | `(anonymous)::is_idn_email(const pod_vector<std::uint32_t> &)` | `core/src/schema/format.cpp` | — |
 | SWU-SCHEMA-454 | used | `(anonymous)::check_idn(format_kind, const decoded_string &, const storage_callbacks &)` | `core/src/schema/format.cpp` | — |
+| SWU-SCHEMA-455 | unassigned | Skipped when #146 added 456 and 457; never used, and not given out later | — | — |
+| SWU-SCHEMA-456 | used | `(anonymous)::value_store(compile_state &)` | `core/src/schema/schema_compiler.cpp` | — |
+| SWU-SCHEMA-457 | used | `(anonymous)::internal_compile_fault()` | `core/src/schema/schema_compiler.cpp` | — |
+| SWU-SCHEMA-458 | used | `compiled_schema::resource_uri(std::size_t)` | `core/src/schema/schema_compiler.cpp` | `includes/adaptive_json5/schema/compiled_schema.hpp` |
+| SWU-SCHEMA-459 | used | `detail::compiled_schema_access::attach_resource_uris(compiled_schema &, owned_block &&, owned_block &&)` | `core/src/schema/schema_compiler.cpp` | `core/includes/schema/schema_graph.hpp` |
 
 ## UNICODE
 

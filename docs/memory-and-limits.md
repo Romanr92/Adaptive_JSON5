@@ -604,7 +604,7 @@ check of `compile_schema()` parses and compiles the embedded Draft-07 meta-schem
 | Storage | Holds | Released |
 | --- | --- | --- |
 | registry `accounted_storage` | Parsed schema documents (values, names, number spellings) | When the registry is destroyed; a failed `add()` keeps nothing and leaves the registry usable |
-| `compile_options::result_storage` | The compiled schema: nodes, resolved `$ref` graph, compiled patterns, copied constants | When the `compiled_schema` is destroyed; it does not refer to the registry or its input |
+| `compile_options::result_storage` | The compiled schema: nodes, resolved `$ref` graph, compiled patterns, copied constants, the normalized base URI text of each resource (J5-064) | When the `compiled_schema` is destroyed; it does not refer to the registry or its input |
 | `compile_options::scratch_storage` | Compiler work lists and the meta-schema check | Before `compile_schema()` returns, on success and failure |
 | `validation_options::work_storage` | Frame stack, pre-pass and equality/regex scratch | Before `validate()` returns, on success and failure |
 | `validation_options::report_storage` | Diagnostics and annotations | When the `validation_report` is destroyed |

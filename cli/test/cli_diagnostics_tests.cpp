@@ -238,8 +238,8 @@ namespace
   /*
    * Arrange: A malformed input and a schema assertion failure.
    * Act: Run validate with JSON diagnostics.
-   * Expect: Line, column and byte offset of the error; keyword, instance pointer and schema
-   *         pointer of the assertion (J5-064, J5-071).
+   * Expect: Line, column and byte offset of the error; keyword, instance pointer, schema
+   *         pointer and schema resource URI of the assertion (J5-064, J5-071).
    */
   TEST(P057_Diagnostics, LocateFailures)
   {
@@ -261,6 +261,7 @@ namespace
     EXPECT_EQ(schema_report.diagnostic_field(0U, "keyword"), "type");
     EXPECT_EQ(schema_report.diagnostic_field(0U, "instance_pointer"), "/a~1b/1");
     EXPECT_EQ(schema_report.diagnostic_field(0U, "schema_pointer"), "#/properties/a~1b/items");
+    EXPECT_EQ(schema_report.diagnostic_field(0U, "schema_uri"), "adaptive-json5:/root.json");
     EXPECT_EQ(schema_report.diagnostic_field(0U, "line"), "2");
     host.out.clear();
     EXPECT_EQ(host.run({"validate", "--syntax", "json", "--schema", "s.json", "in.json"}), 1);

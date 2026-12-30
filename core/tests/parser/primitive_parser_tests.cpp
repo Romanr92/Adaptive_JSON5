@@ -13,6 +13,7 @@
 #include <cstdlib>
 #include <gtest/gtest.h>
 #include <limits>
+#include <optional>
 #include <string>
 #include <tuple>
 #include <type_traits>
@@ -512,6 +513,38 @@ namespace
       limit_case{"OneRetainedWarning", "\"\xE2\x80\xA8\xE2\x80\xA9\"", &resource_limits::max_diagnostics, 1, true},
       limit_case{"NoOwnedBytes", "1", &resource_limits::max_owned_bytes, 0, false}));
   /*
+   * Report every work ceiling below the cost of a string root as a work limit.
+   * Arrange: A string root and each work ceiling from zero up to its known cost of 13 units.
+   * Act: Parse the root with each ceiling.
+   * Expect: resource_limit (work) with complete cleanup below 13 units, success at 13.
+   */
+  TEST(J5_048_PrimitiveWork, ReportsEveryCeilingBelowTheStringCost)
+  {
+    const std::string input = "\"ab\"";
+    for (std::size_t limit = 0; limit <= 13U; ++limit)
+    {
+      /* Arrange */
+      SCOPED_TRACE(limit);
+      primitive_provider provider;
+      parse_options options;
+      options.limits.max_work_units = limit;
+      accounted_storage accounting{provider.callbacks(), options.limits.max_owned_bytes};
+      /* Act */
+      {
+        const auto parsed = parse_primitive_document({input.data(), input.size()}, options, accounting);
+        /* Expect */
+        EXPECT_EQ(parsed.has_value(), limit == 13U);
+        if (!parsed.has_value())
+        {
+          EXPECT_EQ(parsed.error_if()->limit_reason(),
+                    std::optional<resource_limit_reason>{resource_limit_reason::work});
+        }
+      }
+      EXPECT_EQ(accounting.current_bytes(), 0u);
+      EXPECT_EQ(provider.m_live_bytes, 0u);
+    }
+  }
+  /*
    * ChecksPeakBoundaryAndSharedOutstandingBytes.
    * Arrange: Measure a representative string parse peak with the fixed-record provider.
    * Act: Repeat with byte limits immediately below, equal to and above the measured peak.
@@ -993,8 +1026,9 @@ namespace
    * CopiesValidatedSpellingLikeCopySpelling.
    * Arrange: Valid spellings of every number family and a limit below one spelling's size.
    * Act: Copy each through the parser's trusted path and through the public copy_spelling.
-   * Expect: The same bytes and kind, the same limit error at offset 0, and a mismatched kind
-   *         rejected with wrong_type_or_access (ADR 0003, decision 10, E).
+   * Expect: The same bytes and kind, the same limit error at offset 0, and a mismatched kind, a
+   *         missing or empty spelling and a lone sign rejected with internal_error (ADR 0003,
+   *         decision 10, E).
    */
   TEST(J5_046_NumberAccess, CopiesValidatedSpellingLikeCopySpelling)
   {
@@ -1037,6 +1071,18 @@ namespace
     EXPECT_EQ(trusted_limit.error_if()->byte_offset(), checked_limit.error_if()->byte_offset());
     ASSERT_FALSE(mismatch.has_value());
     EXPECT_EQ(mismatch.error_if()->code(), error_code::internal_error);
+    // No spelling, an empty spelling and a lone sign are not lexer numbers: internal_error.
+    for (const input_view broken : {input_view{nullptr, 1}, input_view{"1", 0}})
+    {
+      const auto rejected =
+        detail::number_access::copy_validated_spelling(broken, number_kind::decimal, provider.callbacks(), 64);
+      ASSERT_FALSE(rejected.has_value());
+      EXPECT_EQ(rejected.error_if()->code(), error_code::internal_error);
+    }
+    const auto lone_sign =
+      detail::number_access::copy_validated_spelling({"+", 1}, number_kind::hexadecimal, provider.callbacks(), 64);
+    ASSERT_FALSE(lone_sign.has_value());
+    EXPECT_EQ(lone_sign.error_if()->code(), error_code::internal_error);
   }
   /* ----------------------------------------------------------------------------------- */
   /*

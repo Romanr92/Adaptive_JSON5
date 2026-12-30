@@ -12,7 +12,7 @@
 namespace adaptive_json5::cli
 {
   // Process exit codes (J5-070; P056, P057, P058).
-  // validate/inspect: valid, invalid input/assertion/profile, configuration/I/O/operational.
+  // validate/inspect: valid, invalid input/assertion, configuration/I/O/operational.
   // run: every selected supported expectation matched, a mismatch, operational failure.
   constexpr std::int32_t exit_ok = 0;
   constexpr std::int32_t exit_invalid = 1;

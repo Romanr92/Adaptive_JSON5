@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Razvan-Stefan Roman
 #include "../shared_infrastructure/document_provider.hpp"
+#include "adaptive_json5/access_error_reason.hpp"
 #include "adaptive_json5/diagnostic_format.hpp"
 #include "adaptive_json5/error.hpp"
 #include "adaptive_json5/json5_document.hpp"
@@ -12,6 +13,7 @@
 #include <cstddef>
 #include <cstring>
 #include <gtest/gtest.h>
+#include <optional>
 #include <ostream>
 #include <string>
 #include <string_view>
@@ -233,6 +235,33 @@ namespace
     EXPECT_EQ(inside.error_if()->code(), error_code::wrong_type_or_access);
     ASSERT_TRUE(adjacent.has_value());
     EXPECT_EQ(adjacent.value_if()->values().size(), 4U);
+  }
+
+  /* Verify a null or empty range is not treated as an overlap.
+   * Arrange: A null input pointer with a nonzero size, a null buffer with a nonzero size and
+   *          an empty buffer.
+   * Act: Parse with each.
+   * Expect: The null input fails with invalid_argument from the input check; the null and the
+   *         empty buffer fail with allocation_failure because they cannot hold the document.
+   */
+  TEST(J5_101_Json5Document, DoesNotTreatNullOrEmptyRangesAsOverlap)
+  {
+    /* Arrange */
+    const char text[] = "[1]";
+    const input_view input{text, sizeof(text) - 1U};
+    caller_buffer memory{};
+    /* Act */
+    const auto null_input = json5_document::parse({nullptr, 3U}, memory.bytes, sizeof(memory.bytes));
+    const auto null_buffer = json5_document::parse(input, nullptr, sizeof(memory.bytes));
+    const auto empty_buffer = json5_document::parse(input, memory.bytes, 0U);
+    /* Expect */
+    ASSERT_FALSE(null_input.has_value());
+    EXPECT_EQ(null_input.error_if()->access_reason(),
+              std::optional<access_error_reason>{access_error_reason::invalid_argument});
+    ASSERT_FALSE(null_buffer.has_value());
+    EXPECT_EQ(null_buffer.error_if()->code(), error_code::allocation_failure);
+    ASSERT_FALSE(empty_buffer.has_value());
+    EXPECT_EQ(empty_buffer.error_if()->code(), error_code::allocation_failure);
   }
   /* ================================= End Test_J5_101 ================================= */
   /* =================================== Test_J5_040 =================================== */

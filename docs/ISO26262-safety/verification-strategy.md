@@ -36,7 +36,7 @@ assessor expects, so on 2026-11-07 the owner changed the scope:
 | V3 | Formatting check (clang-format 23.1.6) and SPDX header check | Code layout follows the style guide; every source file names its license | Every PR | Yes | In place |
 | V4 | **Sanitizer runs:** the existing unit and validation tests rebuilt with AddressSanitizer and UndefinedBehaviorSanitizer (Clang also `local-bounds`), libstdc++ assertions (`_GLIBCXX_ASSERTIONS`: bounds-checked `std::array`, `std::string_view` and `std::vector` indexing, including overruns inside one object) and `std::vector` capacity annotations; at run time ASan also detects use after return, out-of-bounds string-function reads and static-initialization-order errors | No out-of-bounds access, use after free or undefined behaviour on any tested path (SSR-01, SSR-08) | Every PR | **Yes**, like the unit tests | In place (#132, `sanitizers` workflow) |
 | V5 | **Fuzzing:** a libFuzzer harness that feeds random and mutated input through parsing, value access, conversions and error formatting | No crash, hang or memory error on input nobody thought of (SSR-01, SSR-02, SSR-08) | Every PR for a fixed time (about 5 to 10 minutes); a longer run weekly | **Yes**, but only when it finds a crash, timeout or out-of-memory | In place (#132, `fuzz` workflow) |
-| V6 | **Branch coverage**, measured with GCC, gcov and gcovr | Every branch in the parser library was taken both ways by the tests | Every PR | **Yes**, once full branch coverage is reached (target: end of M4) | In place, informative: the `unit-test-coverage` workflow runs `tools/coverage.py` with GCC 14 and gcovr 8.6 on every PR; not a required check until M4 |
+| V6 | **Branch coverage**, measured with GCC, gcov and gcovr | Every branch in the parser library was taken both ways by the tests | Every PR | **Yes** (required check since 2026-12-30, #220) | In place: the `unit-test-coverage` workflow runs `tools/coverage.py --fail-under 90 --parser-branches` with GCC 14 and gcovr 8.6 on every PR, which fails below 90 % overall line, function or branch coverage and on any parser branch that is neither covered nor justified with an Approved entry (#220) |
 | V7 | **MC/DC**, measured with GCC 14 and gcovr | Each condition in a decision was shown to change the outcome on its own | Every PR | No, reported as extra evidence | Planned |
 | V8 | **Second compiler:** build and run all unit and validation tests with Clang | Results do not depend on one compiler; guards against a single faulty or compromised compiler (see [tool confidence](tool-confidence.md)) | Every PR | **Yes** | In place (#141, `compiler-diversity` workflow; required check) |
 | V9 | **Static analysis:** clang-tidy (including CERT C++ checks) and CodeQL with its security queries and the MISRA C++:2023 query pack | Code patterns that lead to defects or vulnerabilities, and coding-standard violations | Every PR | **Yes**, for new findings; existing findings are tracked as a backlog | In place (#146): CodeQL security queries and the MISRA C++:2023 pack (pinned 2.63.0) in `misra-cpp`, which fails on any result not justified in the source; clang-tidy 23.1.6 in the `clang-tidy` workflow, which fails on findings not in `tools/clang-tidy-baseline.json` (empty: every existing finding was fixed or suppressed with a CT record). Both run on every PR, push to `main` and weekly. |
@@ -59,13 +59,21 @@ For ASIL B, branch coverage is highly recommended. MC/DC is highly recommended
 only at ASIL D. The library is developed at ASIL B(D), so:
 
 - **Branch coverage** is the required measure. The target is **full branch coverage**
-  of the parser library by the end of milestone M4. From then on the coverage job
-  blocks any pull request that lowers it.
+  of the parser library, reached in M4 (#220): every parser branch is covered by a unit
+  or has an Approved justification. By the owner's decision of 2026-12-30 the coverage
+  job is a required check. It fails on a parser branch that is neither covered nor
+  justified, and below 90 % line, function or branch coverage of the whole report
+  (`--fail-under 90`).
 - **MC/DC** is measured and reported, but does not block. It is extra evidence that
   strengthens the argument, especially for integrators who reuse the library in an
   ASIL D context without decomposition.
-- **Justification of uncovered code** (a written reason for every branch that stays
-  uncovered) is done **after M4**, once the remaining gaps are known.
+- **Justification of uncovered code** (#220, M4): every parser branch that no unit can
+  reach has a written reason in `tools/coverage-justifications.json`, keyed by file,
+  source line text, occurrence and gcovr branch index, with the number of template copies
+  of the line that leave the branch uncovered, so a copy that loses coverage fails. `tools/coverage.py
+  --parser-branches` fails on an uncovered parser branch without an entry, on an entry
+  that is still Proposed, and on a stale or duplicate entry. Only the owner sets an entry
+  to Approved. A reachable branch gets a unit test, never an entry.
 
 The review run at 0.2.0 measured 95.7 % lines, 98.5 % functions and 90.0 % branches.
 

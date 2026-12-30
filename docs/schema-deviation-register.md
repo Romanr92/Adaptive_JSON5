@@ -6,18 +6,18 @@ component is QM and outside the ASIL B(D) scope of the
 are recorded here, with their own IDs (DEV-101 and up). Markers in the source use the same
 format and are read by `tools/misra_check.py`.
 
-Status: all entries were **accepted** by the owner on 2026-11-25; the rows added for issue #187 were accepted on 2026-11-27. Line numbers are those at
+Status: all entries were **accepted** by the owner on 2026-11-25; the rows added for issue #187 were accepted on 2026-11-27 and those for #220 on 2026-12-30. Line numbers are those at
 the time of writing; the marker ID in the source is authoritative.
 
 | ID | Category | Lines |
 | --- | --- | --- |
 | DEV-101 | Rule 8.20.1, unsigned arithmetic that cannot wrap | 260 |
 | DEV-102 | Rule 7.0.3, character comparisons and code-unit values | 37 |
-| DEV-103 | Rule 5.13.4, empty-brace value-initialization and literals | 55 |
+| DEV-103 | Rule 5.13.4, empty-brace value-initialization and literals | 56 |
 | DEV-104 | Rule 15.0.1, special member functions | 46 |
 | DEV-105 | Rule 9.5.1, counting loops | 21 |
 | DEV-106 | Rules 7.0.5 and 7.0.6, integral promotion and assignment | 22 |
-| DEV-107 | Rule 8.2.6 and related, object pointers in caller-provided storage | 14 |
+| DEV-107 | Rule 8.2.6 and related, object pointers in caller-provided storage | 16 |
 | DEV-108 | Rule 28.6.3, objects after a move | 11 |
 | DEV-109 | Rules 15.0.2 and 18.4.1, noexcept special members | 7 |
 | DEV-110 | Rules 21.2.2 and 24.5.2, std::memcpy of trivially copyable elements | 1 |
@@ -370,8 +370,8 @@ Unit tests, the schema fuzzer, the sanitizer runs and the allocation-failure and
 | Field | Value |
 | --- | --- |
 | CodeQL queries | `cpp/misra/unsigned-integer-literals-not-appropriately-suffixed` |
-| Lines | 55 |
-| Status | Accepted by the owner 2026-11-25 (#44, #48; #187 accepted 2026-11-27) |
+| Lines | 56 |
+| Status | Accepted by the owner 2026-11-25 (#44, #48; #187 accepted 2026-11-27; #220 accepted 2026-12-30) |
 
 ### Why this rule is deviated instead of fixed
 
@@ -440,6 +440,7 @@ Unit tests, the schema fuzzer, the sanitizer runs and the allocation-failure and
 | DEV-103.53 | `core/src/schema/regex.cpp:552` | `ast_node node{};` | 5.13.4 | Accepted |
 | DEV-103.54 | `core/src/schema/regex.cpp:817` | `property_selector selector{};` | 5.13.4 | Accepted |
 | DEV-103.55 | `core/src/schema/regex.cpp:781` | `property_selector selector{};` | 5.13.4 | Accepted |
+| DEV-103.56 | `core/src/schema/schema_compiler.cpp:2111` | `node_range resource_range{};` | 5.13.4 | Accepted |
 
 ## DEV-104: Rule 15.0.1, special member functions
 
@@ -598,8 +599,8 @@ Unit tests, the schema fuzzer, the sanitizer runs and the allocation-failure and
 | Field | Value |
 | --- | --- |
 | CodeQL queries | `cpp/misra/int-to-pointer-cast-prohibited`, `cpp/misra/function-pointer-conversion-context` |
-| Lines | 14 |
-| Status | Accepted by the owner 2026-11-25 (#44, #48) |
+| Lines | 16 |
+| Status | Accepted by the owner 2026-11-25 (#44, #48; #220 accepted 2026-12-30) |
 
 ### Why this rule is deviated instead of fixed
 
@@ -627,6 +628,8 @@ Unit tests, the schema fuzzer, the sanitizer runs and the allocation-failure and
 | DEV-107.12 | `core/src/schema/schema_compiler.cpp:2282` | `static_cast<const regex_range*>(schema.m_regex_ranges.data())};` | 8.2.6 | Accepted |
 | DEV-107.13 | `core/src/schema/schema_compiler.cpp:2281` | `return regex_tables{static_cast<const regex_inst*>(schema.m_regex_code.data()),` | 8.2.6 | Accepted |
 | DEV-107.14 | `core/src/schema/evaluator.cpp:1995` | `return static_cast<const schema_annotation*>(m_annotations.data()) + index;` | 8.2.6 | Accepted |
+| DEV-107.15 | `core/src/schema/schema_compiler.cpp:2413` | `const detail::node_range range = static_cast<const detail::node_range*>(m_resource_uris.data())[resource];` | 8.2.6 | Accepted |
+| DEV-107.16 | `core/src/schema/schema_compiler.cpp:2418` | `return std::string_view{static_cast<const char*>(m_resource_text.data()) + range.first, range.count};` | 8.2.6 | Accepted |
 
 ## DEV-108: Rule 28.6.3, objects after a move
 

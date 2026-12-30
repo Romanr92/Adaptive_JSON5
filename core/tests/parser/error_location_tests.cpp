@@ -11,6 +11,7 @@
 #include "lexer/member_name_lexer.hpp"
 #include "lexer/string/string_lexer.hpp"
 #include "memory/resource_budget.hpp"
+#include "memory/work_budget.hpp"
 #include "parser/parser_work.hpp"
 
 #include <cstddef>
@@ -106,6 +107,85 @@ namespace
     EXPECT_EQ(same_owned.limit_reason(), resource_limit_reason::owned_bytes);
     EXPECT_EQ(same_syntax.code(), error_code::syntax);
     EXPECT_EQ(same_syntax.byte_offset(), 2U);
+  }
+  /* ----------------------------------------------------------------------------------- */
+  /*
+   * Name an unlocated binding string limit and keep a limit with an unknown reason unchanged.
+   * Arrange: An unlocated string limit and a limit whose reason is outside the enumeration.
+   * Act: Pass both through locate_limit at token offset 6 with a binding total.
+   * Expect: The string limit becomes total_string at the token; the unknown reason stays unlocated.
+   */
+  TEST(J5_043_LocateLimit, NamesUnlocatedTotalAndKeepsUnknownReasons)
+  {
+    /* Arrange */
+    const error string = error::limit_without_location(resource_limit_reason::string);
+    const error unknown = error::limit_without_location(static_cast<resource_limit_reason>(0xFFU));
+    /* Act */
+    const error total = locate_limit(string, 6U, true);
+    const error same = locate_limit(unknown, 6U, true);
+    /* Expect */
+    EXPECT_EQ(total.limit_reason(), resource_limit_reason::total_string);
+    EXPECT_EQ(total.byte_offset(), 6U);
+    EXPECT_FALSE(same.has_byte_offset());
+  }
+  /* ----------------------------------------------------------------------------------- */
+  /*
+   * Reject an invalid scan instead of reading outside the input.
+   * Arrange: A null input with a size, an offset past the input, and a scan over eight bytes.
+   * Act: Start scans with the invalid arguments, finish scans at reversed and past-the-end offsets,
+   *      and skip trivia from a cursor beyond a shorter input.
+   * Expect: Each returns internal_error.
+   */
+  TEST(J5_043_LimitedScan, RejectsInvalidRangesAsInternalFaults)
+  {
+    /* Arrange */
+    const std::string text = "  [1, 2]";
+    work_budget work{100U};
+    const limited_scan scan{cursor{input_view{text.data(), 8U}}, 2U, 8U, false};
+    cursor beyond{input_view{text.data(), text.size()}};
+    beyond.advance(6U);
+    /* Act */
+    const auto null_input = begin_limited_scan(input_view{nullptr, 4U}, 0U, work);
+    const auto past_end = begin_limited_scan(input_view{text.data(), 4U}, 5U, work);
+    const auto reversed = finish_limited_scan(scan, 1U, work);
+    const auto past_view = finish_limited_scan(scan, 9U, work);
+    const auto trivia = skip_trivia_within_budget(beyond, input_view{text.data(), 4U}, syntax_mode::json5, work);
+    /* Expect */
+    ASSERT_FALSE(null_input.has_value());
+    EXPECT_EQ(null_input.error_if()->code(), error_code::internal_error);
+    ASSERT_FALSE(past_end.has_value());
+    EXPECT_EQ(past_end.error_if()->code(), error_code::internal_error);
+    ASSERT_FALSE(reversed.has_value());
+    EXPECT_EQ(reversed.error_if()->code(), error_code::internal_error);
+    ASSERT_FALSE(past_view.has_value());
+    EXPECT_EQ(past_view.error_if()->code(), error_code::internal_error);
+    ASSERT_FALSE(trivia.has_value());
+    EXPECT_EQ(trivia.error_if()->code(), error_code::internal_error);
+  }
+  /* ----------------------------------------------------------------------------------- */
+  /*
+   * Keep a located cut-scan failure that lies far from the cut.
+   * Arrange: A scan over 40 bytes cut at byte 40.
+   * Act: Map a syntax failure at byte 2 without a range, one whose range runs up to the cut, and an
+   *      encoding failure without a location.
+   * Expect: The first is returned unchanged; the others become resource_limit (work) at the cut.
+   */
+  TEST(J5_043_CutScanError, KeepsFailuresFarFromTheCut)
+  {
+    /* Arrange */
+    const std::string text(40U, ' ');
+    const limited_scan scan{cursor{input_view{text.data(), 40U}}, 0U, 40U, true};
+    /* Act */
+    const error far = limited_scan_error(scan, error::syntax_at(2U, syntax_error_reason::missing_colon));
+    const error ranged = limited_scan_error(
+      scan, error::syntax_at_range(2U, source_span{2U, 37U}, syntax_error_reason::unterminated_string));
+    const error unlocated = limited_scan_error(scan, error::without_location(error_code::encoding));
+    /* Expect */
+    EXPECT_EQ(far.code(), error_code::syntax);
+    EXPECT_EQ(far.byte_offset(), 2U);
+    EXPECT_EQ(ranged.limit_reason(), resource_limit_reason::work);
+    EXPECT_EQ(ranged.byte_offset(), 40U);
+    EXPECT_EQ(unlocated.limit_reason(), resource_limit_reason::work);
   }
   /* ================================= End Test_J5_043 ================================= */
 

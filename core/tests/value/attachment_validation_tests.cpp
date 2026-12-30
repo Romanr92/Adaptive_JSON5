@@ -32,7 +32,8 @@ namespace
     last_foreign_parent,
     last_with_sibling,
     child_with_sibling,
-    child_with_name
+    child_with_name,
+    child_with_name_span
   };
   /** @brief Share atomicity assertions across malformed internal relationship descriptions. */
   class J5_039_AttachmentValidation : public testing::TestWithParam<attachment_fault>
@@ -96,6 +97,9 @@ namespace
     case attachment_fault::child_with_name:
       child.member_name.emplace();
       break;
+    case attachment_fault::child_with_name_span:
+      child.member_name_source_span.emplace(source_span{0, 1});
+      break;
     }
   }
 
@@ -114,9 +118,9 @@ namespace
   std::pair<error_code, std::optional<access_error_reason>> expected_failure(attachment_fault fault,
                                                                              bool detached_entry)
   {
-    const bool caller_error = (fault == attachment_fault::ancestor_cycle) ||
-                              (fault == attachment_fault::child_with_sibling) ||
-                              (fault == attachment_fault::child_with_name);
+    const bool caller_error =
+      (fault == attachment_fault::ancestor_cycle) || (fault == attachment_fault::child_with_sibling) ||
+      (fault == attachment_fault::child_with_name) || (fault == attachment_fault::child_with_name_span);
 
     if (fault == attachment_fault::count_overflow)
     {
@@ -197,14 +201,14 @@ namespace
                     attachment_fault::missing_first, attachment_fault::missing_last, attachment_fault::invalid_last,
                     attachment_fault::last_without_parent, attachment_fault::last_foreign_parent,
                     attachment_fault::last_with_sibling, attachment_fault::child_with_sibling,
-                    attachment_fault::child_with_name),
+                    attachment_fault::child_with_name, attachment_fault::child_with_name_span),
     (
       [](const testing::TestParamInfo<attachment_fault>& param_info)
       {
         const char* names[] = {
           "AncestorOutsideStorage", "AncestorCycle",    "CountOverflow", "EmptyFirst",        "EmptyLast",
           "MissingFirst",           "MissingLast",      "InvalidLast",   "LastWithoutParent", "LastForeignParent",
-          "LastWithSibling",        "ChildWithSibling", "ChildWithName"};
+          "LastWithSibling",        "ChildWithSibling", "ChildWithName", "ChildWithNameSpan"};
         return names[static_cast<std::size_t>(param_info.param)];
       }));
   /* ----------------------------------------------------------------------------------- */

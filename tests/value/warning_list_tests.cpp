@@ -3,11 +3,14 @@
 #include "../shared_infrastructure/guard_provider.hpp"
 #include "adaptive_json5/error.hpp"
 #include "adaptive_json5/options.hpp"
+#include "adaptive_json5/resource_limit_reason.hpp"
 #include "adaptive_json5/value/string_warning.hpp"
 #include "adaptive_json5/value/warning_list.hpp"
 
 #include <cstddef>
 #include <gtest/gtest.h>
+#include <limits>
+#include <optional>
 #include <type_traits>
 #include <utility>
 
@@ -119,6 +122,37 @@ namespace
     expect_warning(list, 1U, c_line);
     expect_warning(list, 63U, c_line);
     expect_warning(list, 64U, c_paragraph);
+  }
+
+  /* ----------------------------------------------------------------------------------- */
+
+  /* Verify growth beyond a doubled table takes the required size, and an overflowing request fails.
+   * Arrange: An adaptive list with a maximum of 200 holding one warning in its first table.
+   * Act: Reserve 150 more entries, more than double the current table, then reserve SIZE_MAX more.
+   * Expect: The first reservation succeeds and accepts 150 appends; the second fails with
+   *         resource_limit (diagnostics) and keeps every entry.
+   */
+  TEST(J5_017_WarningList, GrowsToTheRequiredSizeAndRejectsOverflow)
+  {
+    /* Arrange */
+    guard_provider provider;
+    warning_list list{provider.callbacks(), 200U, warning_storage_policy::adaptive};
+    ASSERT_TRUE(list.reserve(1U).has_value());
+    ASSERT_TRUE(list.append_reserved(c_line).has_value());
+    /* Act */
+    const auto grown = list.reserve(150U);
+    const std::size_t attempts = provider.m_attempts;
+    const bool appended = append_warnings(list, 150U);
+    const auto overflow = list.reserve(std::numeric_limits<std::size_t>::max());
+    /* Expect */
+    ASSERT_TRUE(grown.has_value());
+    EXPECT_TRUE(appended);
+    EXPECT_EQ(provider.m_attempts, attempts);
+    ASSERT_FALSE(overflow.has_value());
+    EXPECT_EQ(overflow.error_if()->limit_reason(),
+              std::optional<resource_limit_reason>{resource_limit_reason::diagnostics});
+    ASSERT_EQ(list.size(), 151U);
+    expect_warning(list, 0U, c_line);
   }
 
   /* ----------------------------------------------------------------------------------- */

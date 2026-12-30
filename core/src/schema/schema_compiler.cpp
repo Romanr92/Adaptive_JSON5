@@ -177,6 +177,8 @@ namespace adaptive_json5
         schema_dialect dialect;
         std::size_t steps{};
         bool assert_format{};
+        pod_vector<char> resource_text;
+        pod_vector<node_range> resource_uris;
 
         /**
          * @brief Bind every table to its storage; no allocation.
@@ -192,7 +194,8 @@ namespace adaptive_json5
               token(options.scratch_storage), regex_code(options.result_storage), regex_ranges(options.result_storage),
               scratch(options.scratch_storage), result_storage(options.result_storage),
               values(detail::document_access::create(options.result_storage, options.limits.max_compile_steps)),
-              limits(options.limits), dialect(selected), assert_format(options.assert_format)
+              limits(options.limits), dialect(selected), assert_format(options.assert_format),
+              resource_text(options.result_storage), resource_uris(options.result_storage)
         {
         }
     };
@@ -2101,6 +2104,19 @@ namespace adaptive_json5
       {
         stored = add_key(state, uri, index);
       }
+      // MISRA rule: RULE-5-13-4 cpp/misra/unsigned-integer-literals-not-appropriately-suffixed
+      // MISRA justification: Empty-brace value-initialization (`{}`) or a literal whose type is fixed by its context;
+      // the value is zero or the stated constant and no conversion changes it.
+      // codeql::misra_deviation_next_line(DEV-103.56)
+      node_range resource_range{};
+      if (stored.has_value())
+      {
+        stored = store_text(state.resource_text, uri, resource_range);
+      }
+      if (stored.has_value())
+      {
+        stored = state.resource_uris.push_back(resource_range);
+      }
       if (stored.has_value())
       {
         stored = state.pending.push_back(pending_item{*root.value_if(), index, base, true});
@@ -2297,6 +2313,8 @@ namespace adaptive_json5
       // codeql::misra_deviation_next_line(DEV-108.7)
       detail::compiled_schema_access::attach_values(schema, std::move(*store));
       detail::compiled_schema_access::attach_regex(schema, state.regex_code.release(), state.regex_ranges.release());
+      detail::compiled_schema_access::attach_resource_uris(schema, state.resource_text.release(),
+                                                           state.resource_uris.release());
       return compile_result::success(std::move(schema));
     }
   } // namespace
@@ -2341,7 +2359,8 @@ namespace adaptive_json5
         m_node_count(other.m_node_count), m_edge_count(other.m_edge_count), m_property_count(other.m_property_count),
         m_unit_count(other.m_unit_count), m_resource_count(other.m_resource_count), m_root(other.m_root),
         m_values(std::move(other.m_values)), m_regex_code(std::move(other.m_regex_code)),
-        m_regex_ranges(std::move(other.m_regex_ranges))
+        m_regex_ranges(std::move(other.m_regex_ranges)), m_resource_text(std::move(other.m_resource_text)),
+        m_resource_uris(std::move(other.m_resource_uris))
   {
     other.m_values.reset();
     other.m_node_count = 0U;
@@ -2372,6 +2391,31 @@ namespace adaptive_json5
   std::size_t compiled_schema::resource_count() const noexcept
   {
     return m_resource_count;
+  }
+
+  /**
+   * @brief Return the base URI a resource was registered under.
+   * @par Requirements
+   * P046; J5-064; ADR 0006 decision 13.
+   * @return The normalized base URI, or std::nullopt when resource >= resource_count().
+   * @par ID SWU-SCHEMA-458
+   */
+  std::optional<std::string_view> compiled_schema::resource_uri(std::size_t resource) const noexcept
+  {
+    if (resource >= m_resource_count)
+    {
+      return std::nullopt;
+    }
+    // MISRA rule: RULE-8-2-6 cpp/misra/int-to-pointer-cast-prohibited
+    // MISRA justification: Address computation inside an owned block from caller storage, as in the parser storage
+    // layer (DEV-002/DEV-003); the offset is within the block size that was allocated.
+    // codeql::misra_deviation_next_line(DEV-107.15)
+    const detail::node_range range = static_cast<const detail::node_range*>(m_resource_uris.data())[resource];
+    // MISRA rule: RULE-8-2-6 cpp/misra/int-to-pointer-cast-prohibited
+    // MISRA justification: Address computation inside an owned block from caller storage, as in the parser storage
+    // layer (DEV-002/DEV-003); the offset is within the block size that was allocated.
+    // codeql::misra_deviation_next_line(DEV-107.16)
+    return std::string_view{static_cast<const char*>(m_resource_text.data()) + range.first, range.count};
   }
 
   /**
@@ -2530,6 +2574,19 @@ namespace adaptive_json5
     {
       schema.m_regex_code = std::move(code);
       schema.m_regex_ranges = std::move(ranges);
+    }
+
+    /**
+     * @brief Give a compiled schema its resource URI text and ranges.
+     * @par Requirements
+     * P046; J5-064.
+     * @par ID SWU-SCHEMA-459
+     */
+    void compiled_schema_access::attach_resource_uris(compiled_schema& schema, owned_block&& text,
+                                                      owned_block&& ranges) noexcept
+    {
+      schema.m_resource_text = std::move(text);
+      schema.m_resource_uris = std::move(ranges);
     }
 
     /**

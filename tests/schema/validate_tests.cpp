@@ -8,9 +8,12 @@
 
 #include <cstddef>
 #include <gtest/gtest.h>
+#include <limits>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <thread>
+#include <utility>
 #include <vector>
 
 namespace
@@ -686,5 +689,154 @@ namespace
     const auto still_works = validate(moved_schema, instance.parsed->values, again.options);
     ASSERT_TRUE(still_works.has_value());
     EXPECT_FALSE(still_works.value_if()->valid());
+  }
+
+  /* =================================== Test_J5_064_ResourceUri =================================== */
+
+  /**
+   * @brief A schema compiled from several resources, kept after its registry is gone.
+   * @par Requirements
+   * J5-064; J5-066.
+   */
+  struct resource_set_fixture
+  {
+      schema_test_storage result_provider;
+      std::optional<compiled_schema> compiled;
+
+      resource_set_fixture(const std::vector<std::pair<std::string, std::string>>& resources, std::string_view root)
+      {
+        schema_test_storage registry_provider;
+        schema_test_storage scratch_provider;
+        accounted_storage storage{registry_provider.callbacks(), 1U << 22U};
+        auto registry = schema_registry::create(storage, resources.size());
+        EXPECT_TRUE(registry.has_value());
+        if (!registry.has_value())
+        {
+          return;
+        }
+        for (const auto& resource : resources)
+        {
+          const auto added = registry.value_if()->add(resource.first, {resource.second.data(), resource.second.size()});
+          EXPECT_TRUE(added.has_value()) << resource.first;
+        }
+        compile_options options{};
+        options.result_storage = result_provider.callbacks();
+        options.scratch_storage = scratch_provider.callbacks();
+        auto outcome = compile_schema(*registry.value_if(), root, schema_dialect::draft_07, options);
+        EXPECT_TRUE(outcome.has_value()) << root;
+        if (outcome.has_value())
+        {
+          compiled.emplace(std::move(*outcome.value_if()));
+        }
+      }
+  };
+
+  /**
+   * @brief Validate instance_text fail-fast against schema and return the one diagnostic.
+   * @par Requirements
+   * J5-064.
+   */
+  std::optional<schema_diagnostic> first_failure(const compiled_schema& schema, const char* instance_text)
+  {
+    const instance_fixture instance{instance_text};
+    run_fixture run;
+    const auto outcome = validate(schema, instance.parsed->values, run.options);
+    if (!outcome.has_value() || outcome.value_if()->diagnostic_count() != 1U)
+    {
+      return std::nullopt;
+    }
+    return *outcome.value_if()->diagnostic(0U);
+  }
+
+  /*
+   * Arrange: A root resource whose property refers to a second, separately registered resource.
+   * Act: Validate an instance that fails in the second resource.
+   * Expect: The diagnostic names resource 1, and resource_uri() returns that resource's base URI,
+   *         while resource 0 still returns the root's (J5-064).
+   */
+  TEST(J5_064_ResourceUri, NamesTheReferencedResource)
+  {
+    const resource_set_fixture schema{
+      {{"https://example.com/root.json", R"({"properties": {"port": {"$ref": "port.json"}}})"},
+       {"https://example.com/port.json", R"({"type": "integer"})"}},
+      "https://example.com/root.json"};
+    ASSERT_TRUE(schema.compiled.has_value());
+    EXPECT_EQ(schema.compiled->resource_count(), 2U);
+    const auto failed = first_failure(*schema.compiled, R"({"port": "8080"})");
+    ASSERT_TRUE(failed.has_value());
+    EXPECT_EQ(failed->keyword, schema_keyword::type);
+    EXPECT_EQ(failed->schema_resource, 1U);
+    EXPECT_EQ(schema.compiled->resource_uri(failed->schema_resource),
+              std::optional<std::string_view>{"https://example.com/port.json"});
+    EXPECT_EQ(schema.compiled->resource_uri(0U), std::optional<std::string_view>{"https://example.com/root.json"});
+  }
+
+  /*
+   * Arrange: A second resource whose root declares its own $id, referenced through that $id.
+   * Act: Validate an instance that fails in it.
+   * Expect: resource_uri() returns the registered base URI, not the $id, so it stays consistent
+   *         with format_schema_location(), which is relative to the resource root (J5-064).
+   */
+  TEST(J5_064_ResourceUri, ReturnsTheRegisteredUriForAResourceWithItsOwnId)
+  {
+    const resource_set_fixture schema{
+      {{"https://example.com/root.json", R"({"properties": {"port": {"$ref": "urn:example:port"}}})"},
+       {"https://example.com/port.json", R"({"$id": "urn:example:port", "type": "integer"})"}},
+      "https://example.com/root.json"};
+    ASSERT_TRUE(schema.compiled.has_value());
+    const auto failed = first_failure(*schema.compiled, R"({"port": true})");
+    ASSERT_TRUE(failed.has_value());
+    EXPECT_EQ(failed->schema_resource, 1U);
+    EXPECT_EQ(schema.compiled->resource_uri(failed->schema_resource),
+              std::optional<std::string_view>{"https://example.com/port.json"});
+  }
+
+  /*
+   * Arrange: A resource registered with an upper-case scheme and host, a dot segment and an empty
+   *          fragment.
+   * Act: Read its URI after the registry is destroyed.
+   * Expect: The normalized form the registry keys on (ADR 0006): lower-case scheme and host, no
+   *         dot segment and no fragment; the text does not depend on the registry (J5-064).
+   */
+  TEST(J5_064_ResourceUri, ReturnsTheNormalizedUri)
+  {
+    const resource_set_fixture schema{{{"HTTPS://Example.COM/a/../port.json#", R"({"type": "integer"})"}},
+                                      "https://example.com/port.json"};
+    ASSERT_TRUE(schema.compiled.has_value());
+    EXPECT_EQ(schema.compiled->resource_uri(0U), std::optional<std::string_view>{"https://example.com/port.json"});
+  }
+
+  /*
+   * Arrange: A schema registered without a base URI.
+   * Act: Read resource 0, resource_count() and the largest index.
+   * Expect: The default base URI for resource 0; std::nullopt from resource_count() on (J5-064).
+   */
+  TEST(J5_064_ResourceUri, RejectsAnIndexOutOfRange)
+  {
+    const schema_fixture schema{R"({"type": "integer"})"};
+    ASSERT_TRUE(schema.compiled.has_value());
+    ASSERT_EQ(schema.compiled->resource_count(), 1U);
+    EXPECT_EQ(schema.compiled->resource_uri(0U), std::optional<std::string_view>{c_default_schema_base_uri});
+    EXPECT_EQ(schema.compiled->resource_uri(1U), std::nullopt);
+    EXPECT_EQ(schema.compiled->resource_uri(std::numeric_limits<std::size_t>::max()), std::nullopt);
+  }
+
+  /*
+   * Arrange: A compiled schema with two resources.
+   * Act: Move it into a new object.
+   * Expect: The new object returns both URIs; the moved-from object returns std::nullopt for every
+   *         index instead of reading released storage (J5-064, J5-066).
+   */
+  TEST(J5_064_ResourceUri, MovesWithTheSchema)
+  {
+    resource_set_fixture schema{{{"https://example.com/root.json", R"({"$ref": "port.json"})"},
+                                 {"https://example.com/port.json", R"({"type": "integer"})"}},
+                                "https://example.com/root.json"};
+    ASSERT_TRUE(schema.compiled.has_value());
+    const compiled_schema moved{std::move(*schema.compiled)};
+    EXPECT_EQ(moved.resource_uri(0U), std::optional<std::string_view>{"https://example.com/root.json"});
+    EXPECT_EQ(moved.resource_uri(1U), std::optional<std::string_view>{"https://example.com/port.json"});
+    EXPECT_EQ(schema.compiled->resource_uri(0U), std::nullopt);
+    EXPECT_EQ(schema.compiled->resource_uri(1U), std::nullopt);
   }
 } // namespace

@@ -149,5 +149,55 @@ namespace
     EXPECT_EQ(*final_count.value_if(), 1u);
     EXPECT_EQ(provider.m_attempts, attempts);
   }
+  /* ----------------------------------------------------------------------------------- */
+  /*
+   * Arrange: A document with a detached array, a named-member object, a root value and a null child.
+   * Act: Set a member-name span on an unresolvable index, attach a member whose name span starts
+   *      past the input, attach the array to itself, attach the root and attach to an
+   *      unresolvable parent.
+   * Expect: Each attempt fails without changing the document; the parser-only attachments report
+   *         internal_error and the builder-level calls report wrong_type_or_access.
+   */
+  TEST(J5_041_MemberNameAttachment, RejectsInvalidIndicesSpansAndLinks)
+  {
+    /* Arrange */
+    document_provider provider;
+    document values = detail::document_access::create(provider.callbacks(), 8);
+    const auto array = detail::document_access::make_array(values);
+    const auto object = detail::document_access::make_object(values);
+    const auto root = detail::document_access::make_null(values);
+    const auto child = detail::document_access::make_null(values);
+    ASSERT_TRUE(array.has_value());
+    ASSERT_TRUE(object.has_value());
+    ASSERT_TRUE(root.has_value());
+    ASSERT_TRUE(child.has_value());
+    ASSERT_TRUE(detail::document_access::set_root(values, *root.value_if()).has_value());
+    decoded_string name;
+    /* Act */
+    const auto unresolved_span =
+      detail::document_access::set_member_name_source_span(values, value_index{}, {1, 2}, 10);
+    const auto span_past_input = detail::document_access::attach_parsed_member(
+      values, *object.value_if(), std::move(name), *child.value_if(), {11, 0}, 10);
+    const auto itself = detail::document_access::attach_parsed_element(values, *array.value_if(), *array.value_if());
+    const auto the_root = detail::document_access::attach_parsed_element(values, *array.value_if(), *root.value_if());
+    const auto unresolved_parent =
+      detail::document_access::attach_parsed_element(values, value_index{}, *child.value_if());
+    /* Expect */
+    ASSERT_FALSE(unresolved_span.has_value());
+    EXPECT_EQ(unresolved_span.error_if()->code(), error_code::wrong_type_or_access);
+    for (const auto* failure : {&span_past_input, &itself, &the_root, &unresolved_parent})
+    {
+      ASSERT_FALSE(failure->has_value());
+      EXPECT_EQ(failure->error_if()->code(), error_code::internal_error);
+    }
+    for (const auto& container : {*array.value_if(), *object.value_if()})
+    {
+      const auto view = values.view(container);
+      ASSERT_TRUE(view.has_value());
+      const auto count = view.value_if()->container_size();
+      ASSERT_TRUE(count.has_value());
+      EXPECT_EQ(*count.value_if(), 0u);
+    }
+  }
   /* ================================= End Test_J5_041 ================================== */
 } // namespace

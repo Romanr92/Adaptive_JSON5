@@ -83,6 +83,7 @@ namespace adaptive_json5::cli
       std::string_view keyword{};
       std::string_view instance_pointer{};
       std::string_view schema_pointer{};
+      std::string_view schema_uri{}; // Base URI of the failing schema resource (J5-064); JSON output only.
   };
 
   /**

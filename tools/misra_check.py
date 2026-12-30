@@ -25,18 +25,38 @@ SOURCE_RULE = re.compile(r"\s*// MISRA rule: ((?:RULE|DIR)-\d+(?:-\d+){1,2}) (cp
 MISRA_RULE_TAG = "external/misra/id/"
 JUSTIFICATION = "// MISRA justification: "
 SOURCE_SUFFIXES = {".cpp", ".hpp", ".h", ".c", ".cc", ".cxx", ".hh", ".hxx", ".ipp", ".inl"}
+# CMake's configure_file writes includes/<name>.in to <build>/generated/includes/<name> with the
+# same line numbers, so results in the generated copy are matched with the template's markers.
+GENERATED_SOURCE = re.compile(r"(?:^|/)generated/(includes/.+)$")
+
+
+def source_template(path):
+    """Return True for a CMake template of a source file, such as version.hpp.in."""
+    return path.suffix == ".in" and Path(path.stem).suffix in SOURCE_SUFFIXES
+
+
+def deviation_path(uri):
+    """Return the key path for a SARIF location: generated headers map to their template name."""
+    path = uri.removeprefix("./")
+    generated = GENERATED_SOURCE.search(path)
+    return generated[1] if generated else path
 
 
 def source_deviations():
-    """Read source exceptions keyed by source file, code line, and query."""
+    """Read source exceptions keyed by source file, code line, and query.
+
+    A template (version.hpp.in) is keyed by the name of the header generated from it.
+    """
     deviations = {}
     seen = set()
     for directory in ("core/src", "core/includes", "includes", "cli/src", "cli/includes"):
         for path in sorted((ROOT / directory).rglob("*")):
-            if path.suffix not in SOURCE_SUFFIXES or not path.is_file():
+            if not path.is_file() or (path.suffix not in SOURCE_SUFFIXES and not source_template(path)):
                 continue
             lines = path.read_text(encoding="utf-8").splitlines()
             filename = path.relative_to(ROOT).as_posix()
+            if source_template(path):
+                filename = filename.removesuffix(".in")
             for index, line in enumerate(lines):
                 match = DEVIATION_MARKER.fullmatch(line)
                 if not match:
@@ -153,7 +173,7 @@ def apply_deviations(report, upload=None):
                 open_results.append(result)
                 continue
             physical = locations[0].get("physicalLocation", {})
-            path = physical.get("artifactLocation", {}).get("uri", "").removeprefix("./")
+            path = deviation_path(physical.get("artifactLocation", {}).get("uri", ""))
             line = physical.get("region", {}).get("startLine")
             deviation = deviations.get((path, line, result.get("ruleId")))
             if not deviation or deviation[0] not in misra_rule_ids(result_rule(run_data, result)):

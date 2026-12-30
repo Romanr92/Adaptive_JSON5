@@ -796,6 +796,123 @@ namespace
   }
   /* ----------------------------------------------------------------------------------- */
   /*
+   * Exhaust work in the build pass at every kind of charge, after the counting pass succeeded.
+   * Arrange: Documents with containers, quoted and identifier names, strings and numbers late in the
+   *          input, so the build pass reaches each charge with little work left.
+   * Act: Run fresh engines with every work limit up to the first success, under both duplicate policies.
+   * Expect: Only resource_limit (work) before success, and no storage left after each failure.
+   */
+  TEST(J5_048_ContainerWork, ExhaustsWorkInTheBuildPass)
+  {
+    /* Arrange */
+    const std::array<std::string, 3> inputs{"[1,2,3,4,5,6,7,8,[[]],\"ab\",{\"k\":1,m:2}]",
+                                            "{a:1,\"b\":[],c:\"x\",d:{e:[true]}}", "[\"\\u00e9x\",-1.5e3,{}]"};
+    for (const auto& input : inputs)
+    {
+      for (const auto policy : {duplicate_name_policy::preserve_all, duplicate_name_policy::reject_duplicates})
+      {
+        bool succeeded = false;
+        /* Act */
+        for (std::size_t allowance{}; (allowance < 4096U) && !succeeded; ++allowance)
+        {
+          engine_provider provider;
+          parse_options options;
+          options.duplicate_names = policy;
+          options.limits.max_work_units = allowance;
+          accounted_storage accounting{provider.callbacks(), options.limits.max_owned_bytes};
+          {
+            parser_engine engine{{input.data(), input.size()}, options, accounting};
+            const auto parsed = engine.run();
+            /* Expect */
+            if (parsed.has_value())
+            {
+              succeeded = true;
+            }
+            else
+            {
+              EXPECT_EQ(parsed.error_if()->limit_reason(), resource_limit_reason::work) << input << " " << allowance;
+            }
+          }
+          EXPECT_EQ(accounting.current_bytes(), 0U);
+        }
+        EXPECT_TRUE(succeeded) << input;
+      }
+    }
+  }
+  /* ----------------------------------------------------------------------------------- */
+  /*
+   * Exhaust work while decoding a long name or string after its scan was charged.
+   * Arrange: An object with a 40-byte identifier name, a 40-byte quoted name and a 40-byte string.
+   * Act: Run fresh engines with every work limit up to the first success.
+   * Expect: Only resource_limit (work) before success.
+   */
+  TEST(J5_048_ContainerWork, ExhaustsWorkWhileDecodingLongNames)
+  {
+    /* Arrange */
+    const std::string word(40U, 'n');
+    const std::string input = "{" + word + ":1,\"" + word + "q\":\"" + word + "\"}";
+    bool succeeded = false;
+    /* Act */
+    for (std::size_t allowance{}; (allowance < 4096U) && !succeeded; ++allowance)
+    {
+      engine_provider provider;
+      parse_options options;
+      options.limits.max_work_units = allowance;
+      accounted_storage accounting{provider.callbacks(), options.limits.max_owned_bytes};
+      {
+        parser_engine engine{{input.data(), input.size()}, options, accounting};
+        const auto parsed = engine.run_complete();
+        /* Expect */
+        succeeded = parsed.has_value();
+        if (!succeeded)
+        {
+          EXPECT_EQ(parsed.error_if()->limit_reason(), resource_limit_reason::work) << allowance;
+        }
+      }
+    }
+    EXPECT_TRUE(succeeded);
+  }
+  /* ----------------------------------------------------------------------------------- */
+  /*
+   * Skip a strict-mode byte order mark only when all three bytes match.
+   * Arrange: Strict mode with skip_one, and inputs shorter than a mark or starting with part of one.
+   * Act: Parse each completely.
+   * Expect: "1" and a full mark before "1" parse; the partial marks are rejected as syntax.
+   */
+  TEST(J5_025_StrictByteOrderMark, SkipsOnlyACompleteMark)
+  {
+    /* Arrange */
+    const std::array<std::pair<std::string, bool>, 5> cases{{{"1", true},
+                                                             {"\xEF\xBB\xBF"
+                                                              "1",
+                                                              true},
+                                                             {"\xEF\xBB"
+                                                              "1 ",
+                                                              false},
+                                                             {"\xEF"
+                                                              "11",
+                                                              false},
+                                                             {"\xEF\xBB\xBE"
+                                                              "1",
+                                                              false}}};
+    for (const auto& [input, valid] : cases)
+    {
+      engine_provider provider;
+      parse_options options;
+      options.syntax = syntax_mode::strict_json;
+      options.strict_bom = strict_bom_policy::skip_one;
+      accounted_storage accounting{provider.callbacks(), options.limits.max_owned_bytes};
+      {
+        parser_engine engine{{input.data(), input.size()}, options, accounting};
+        /* Act */
+        const auto parsed = engine.run_complete();
+        /* Expect */
+        EXPECT_EQ(parsed.has_value(), valid) << input.size();
+      }
+    }
+  }
+  /* ----------------------------------------------------------------------------------- */
+  /*
    * Admit empty decoded content even when no string units may be retained.
    * Arrange: Empty quoted name and string alongside containers with zero unit limits.
    * Act: Parse the nested tree.

@@ -665,7 +665,8 @@
         {
           "file": "core/tests/lexer/lexer_boundary_tests.cpp",
           "names": [
-            "J5_017_WarningReplay.AbsentObserverPreservesValidatedInputCursor"
+            "J5_017_WarningReplay.AbsentObserverPreservesValidatedInputCursor",
+            "J5_017_WarningReplay.AbsentObserverSkipsEscapeWarnings"
           ]
         },
         {
@@ -686,7 +687,8 @@
             "J5_046_WarningList.ZeroMaximumFailsWithoutAllocating",
             "J5_046_WarningList.ReservationBeyondRemainingSlotsWritesNothing",
             "J5_046_WarningList.AdaptivePolicyGrowsByDoublingToTheMaximum",
-            "J5_046_WarningList.AdaptiveMatchesFixedUpTo64Entries"
+            "J5_046_WarningList.AdaptiveMatchesFixedUpTo64Entries",
+            "J5_017_WarningList.GrowsToTheRequiredSizeAndRejectsOverflow"
           ]
         },
         {
@@ -1171,6 +1173,12 @@
           "file": "tests/api/strict_json_tests.cpp",
           "names": [
             "P042/J5_025_StrictBom.AppliesAcceptedEdgeDecisions"
+          ]
+        },
+        {
+          "file": "core/tests/parser/parser_engine_tests.cpp",
+          "names": [
+            "J5_025_StrictByteOrderMark.SkipsOnlyACompleteMark"
           ]
         }
       ]
@@ -1703,6 +1711,13 @@
           "names": [
             "J5_033_Json5Value.MatchesDecodedNamesExactly"
           ]
+        },
+        {
+          "file": "core/tests/value/utf8_name_equal_tests.cpp",
+          "names": [
+            "J5_033_Utf8NameEqual.EmptyNamesAreEqual",
+            "J5_033_Utf8NameEqual.ReportsAnInvalidFirstSequence"
+          ]
         }
       ]
     },
@@ -1943,7 +1958,8 @@
             "J5_037_BigUnsigned.ReservesOnceWhileZero",
             "J5_037_BigUnsigned.ResultsBeyondReservationFailWithoutMutation",
             "J5_037_BigUnsigned.AppendsDecimalChunks",
-            "J5_037_BigUnsigned.ReservationBoundsRoundUpAndReportOverflow"
+            "J5_037_BigUnsigned.ReservationBoundsRoundUpAndReportOverflow",
+            "J5_037_BigUnsigned.HandlesZeroOperandsAndExhaustedWork"
           ]
         },
         {
@@ -1956,7 +1972,8 @@
             "J5_037_FloatingConversion.RejectsEmptySpelling",
             "J5_037_DoubleFastPath/DoubleFastPathUnits.ConvertsWithoutScratchOnlyInsideTheFastRange",
             "J5_037_FloatFastPath/FloatFastPathUnits.ConvertsWithoutScratchOnlyInsideTheFastRange",
-            "J5_037_FloatingConversion.ScratchFreeStepsMatchTheExactPath"
+            "J5_037_FloatingConversion.ScratchFreeStepsMatchTheExactPath",
+            "J5_037_FloatingConversion.ConvertsSignExponentAndFastPathEdges"
           ]
         },
         {
@@ -2465,7 +2482,8 @@
           "file": "core/tests/value/member_name_span_tests.cpp",
           "names": [
             "J5_041_MemberNameSpan.DistinguishesAbsenceAndPreservesRangeOnFailure",
-            "J5_041_MemberNameAttachment.ValidatesBeforeOwnershipTransfer"
+            "J5_041_MemberNameAttachment.ValidatesBeforeOwnershipTransfer",
+            "J5_041_MemberNameAttachment.RejectsInvalidIndicesSpansAndLinks"
           ]
         },
         {
@@ -2515,7 +2533,7 @@
     {
       "id": "J5-043",
       "title": "Structured errors",
-      "status": "Accepted",
+      "status": "Implemented",
       "issue": 38,
       "section": "core",
       "design": ["core/docs/adr-0003-storage-and-budget-decisions.md"],
@@ -2597,7 +2615,10 @@
           "file": "core/tests/parser/error_location_tests.cpp",
           "names": [
             "J5_043_CutScanError.KeepsRealFailuresAndRemapsOnlyCutArtifacts",
-            "J5_043_LocateLimit.NamesBindingLimitAndLocatesTokenLimits"
+            "J5_043_LocateLimit.NamesBindingLimitAndLocatesTokenLimits",
+            "J5_043_CutScanError.KeepsFailuresFarFromTheCut",
+            "J5_043_LimitedScan.RejectsInvalidRangesAsInternalFaults",
+            "J5_043_LocateLimit.NamesUnlocatedTotalAndKeepsUnknownReasons"
           ]
         }
       ]
@@ -2703,7 +2724,7 @@
     {
       "id": "J5-046",
       "title": "Fallible allocation",
-      "status": "Accepted",
+      "status": "Implemented",
       "issue": 69,
       "section": "core",
       "design": ["core/docs/adr-0003-storage-and-budget-decisions.md", "docs/adr/0007-public-api-storage-abi-and-index-identity.md"],
@@ -2892,7 +2913,8 @@
             "J5_046_Document.PreservesExternalRecordOnFailedAppend",
             "J5_046_Document.ReserveExactAllocatesTokenAndRecordsAndNeverGrows",
             "J5_046_Document.ReserveExactChecksLimitZeroAndFailure",
-            "J5_046_Document.MovedFromExactStorageGrowsAgain"
+            "J5_046_Document.MovedFromExactStorageGrowsAgain",
+            "J5_046_Document.ReserveExactRejectsStorageThatAlreadyGrew"
           ]
         },
         {
@@ -3014,13 +3036,25 @@
             "P051_AllocationFailures.ValidationWorkStorage",
             "P051_AllocationFailures.ReportStorage"
           ]
+        },
+        {
+          "file": "core/tests/lexer/identifier/identifier_tests.cpp",
+          "names": [
+            "J5_046_IdentifierStorage.ReportsOwnedByteLimitsWithoutLocation"
+          ]
+        },
+        {
+          "file": "core/tests/memory/resource_guards_tests.cpp",
+          "names": [
+            "J5_046_StorageAdapters.AnswerInvalidRequestsWithoutSideEffects"
+          ]
         }
       ]
     },
     {
       "id": "J5-047",
       "title": "Configurable limits",
-      "status": "Accepted",
+      "status": "Implemented",
       "issue": 69,
       "section": "core",
       "design": ["core/docs/adr-0003-storage-and-budget-decisions.md", "docs/adr/0007-public-api-storage-abi-and-index-identity.md"],
@@ -3188,7 +3222,7 @@
     {
       "id": "J5-048",
       "title": "Bounded traversal",
-      "status": "Accepted",
+      "status": "Implemented",
       "issue": 69,
       "section": "core",
       "design": ["core/docs/adr-0003-storage-and-budget-decisions.md"],
@@ -3278,7 +3312,8 @@
           "file": "core/tests/parser/primitive_parser_tests.cpp",
           "names": [
             "P032/J5_047_ExponentEntry.ForwardsLimitAndPreservesCursor",
-            "P032/J5_047_PrimitiveLimit.EnforcesConfiguredBoundary"
+            "P032/J5_047_PrimitiveLimit.EnforcesConfiguredBoundary",
+            "J5_048_PrimitiveWork.ReportsEveryCeilingBelowTheStringCost"
           ]
         },
         {
@@ -3289,7 +3324,9 @@
             "J5_048_ContainerWork.ExhaustsRecoverablyAcrossAllChargedPhases",
             "J5_048_ParserStack.PreservesOwnedNamesAndLimitFailure",
             "J5_048_ContainerOpen.RollsBackFrameAfterRecordAllocationFailure",
-            "J5_048_ContainerClose.PreservesFrameAndSpanOnMismatch"
+            "J5_048_ContainerClose.PreservesFrameAndSpanOnMismatch",
+            "J5_048_ContainerWork.ExhaustsWorkInTheBuildPass",
+            "J5_048_ContainerWork.ExhaustsWorkWhileDecodingLongNames"
           ]
         },
         {
@@ -3298,7 +3335,8 @@
             "J5_048_ParserStack.ConstInspectionTracksFrameLifetime",
             "J5_048_ContainerOpen.RejectsInvalidTokensAndWorkBeforeMutation",
             "J5_048_ParserAttachment.RejectsInconsistentPhasesBeforeTransfer",
-            "J5_048_ParserAttachment.PreservesPhaseWhenDocumentRejectsChild"
+            "J5_048_ParserAttachment.PreservesPhaseWhenDocumentRejectsChild",
+            "J5_048_ContainerOpen.ReportsStackDepthWorkAndReservationFailures"
           ]
         },
         {
@@ -3324,7 +3362,8 @@
           "file": "tests/value/number_comparison_tests.cpp",
           "names": [
             "J5_048_NumberComparison.EnforcesWorkAndScratchCeilings",
-            "J5_048_NumberComparison.FailsEveryScratchAllocationAndAllowsRetry"
+            "J5_048_NumberComparison.FailsEveryScratchAllocationAndAllowsRetry",
+            "J5_048_NumberComparison.ReportsEveryWorkLimitBeforeSuccess"
           ]
         },
         {
@@ -3338,13 +3377,19 @@
           "names": [
             "Sizes/J5_048_Json5Iterator.VisitsEveryElementOnceInOrder"
           ]
+        },
+        {
+          "file": "tests/value/integer_conversion_tests.cpp",
+          "names": [
+            "J5_048_IntegerConversion.ReportsEveryWorkCeilingBelowTheCost"
+          ]
         }
       ]
     },
     {
       "id": "J5-049",
       "title": "Work budgets",
-      "status": "Accepted",
+      "status": "Implemented",
       "issue": 69,
       "section": "core",
       "design": ["core/docs/adr-0003-storage-and-budget-decisions.md"],
@@ -3453,7 +3498,8 @@
         {
           "file": "tests/value/floating_conversion_tests.cpp",
           "names": [
-            "J5_049_ConversionWorkBaseline/J5_049_ConversionWork.NeedsExactlyTheMeasuredWork"
+            "J5_049_ConversionWorkBaseline/J5_049_ConversionWork.NeedsExactlyTheMeasuredWork",
+            "J5_049_ConversionWorkSweep.ReportsEveryWorkLimitBeforeSuccess"
           ]
         }
       ]
@@ -3608,7 +3654,7 @@
     {
       "id": "J5-096",
       "title": "Draft-07 unit conformance fixtures",
-      "status": "Draft",
+      "status": "Implemented",
       "issue": 53,
       "section": "core",
       "implementation": [
@@ -3720,7 +3766,7 @@
     {
       "id": "J5-002",
       "title": "Build components",
-      "status": "Accepted",
+      "status": "Implemented",
       "issue": 68,
       "section": "api",
       "implementation": [
@@ -4040,7 +4086,7 @@
     {
       "id": "J5-053",
       "title": "Schema dialect",
-      "status": "Accepted",
+      "status": "Implemented",
       "issue": 53,
       "section": "api",
       "design": ["core/docs/adr-0006-schema-component.md"],
@@ -4094,7 +4140,7 @@
     {
       "id": "J5-054",
       "title": "Schema compilation",
-      "status": "Accepted",
+      "status": "Implemented",
       "issue": 53,
       "section": "api",
       "design": ["core/docs/adr-0006-schema-component.md"],
@@ -4311,7 +4357,7 @@
     {
       "id": "J5-057",
       "title": "Assertion coverage",
-      "status": "Draft",
+      "status": "Implemented",
       "issue": 48,
       "section": "api",
       "design": ["core/docs/adr-0006-schema-component.md"],
@@ -4397,7 +4443,7 @@
     {
       "id": "J5-058",
       "title": "Annotations and defaults",
-      "status": "Draft",
+      "status": "Implemented",
       "issue": 53,
       "section": "api",
       "implementation": [
@@ -4428,7 +4474,7 @@
     {
       "id": "J5-059",
       "title": "Exact numeric validation",
-      "status": "Accepted",
+      "status": "Implemented",
       "issue": 48,
       "section": "api",
       "design": ["core/docs/adr-0006-schema-component.md"],
@@ -4492,7 +4538,7 @@
     {
       "id": "J5-060",
       "title": "String and pattern semantics",
-      "status": "Draft",
+      "status": "Implemented",
       "issue": 48,
       "section": "api",
       "design": ["core/docs/adr-0006-schema-component.md"],
@@ -4543,7 +4589,7 @@
     {
       "id": "J5-061",
       "title": "Structural equality",
-      "status": "Accepted",
+      "status": "Implemented",
       "issue": 48,
       "section": "api",
       "design": ["core/docs/adr-0006-schema-component.md"],
@@ -4611,7 +4657,7 @@
     {
       "id": "J5-062",
       "title": "Extension keywords",
-      "status": "Accepted",
+      "status": "Implemented",
       "issue": 53,
       "section": "api",
       "design": ["core/docs/adr-0006-schema-component.md"],
@@ -4713,7 +4759,7 @@
     {
       "id": "J5-064",
       "title": "Schema diagnostics",
-      "status": "Accepted",
+      "status": "Implemented",
       "issue": 53,
       "section": "api",
       "design": ["core/docs/adr-0006-schema-component.md"],
@@ -4729,6 +4775,10 @@
         {
           "files": ["core/includes/schema/json_pointer.hpp", "core/src/schema/json_pointer.cpp"],
           "symbols": ["escape_pointer_token"]
+        },
+        {
+          "files": ["includes/adaptive_json5/schema/compiled_schema.hpp", "core/src/schema/schema_compiler.cpp"],
+          "symbols": ["resource_uri", "attach_resource_uris"]
         }
       ],
       "tests": [
@@ -4770,13 +4820,23 @@
           "names": [
             "P057_Diagnostics.LocateFailures"
           ]
+        },
+        {
+          "file": "tests/schema/validate_tests.cpp",
+          "names": [
+            "J5_064_ResourceUri.NamesTheReferencedResource",
+            "J5_064_ResourceUri.ReturnsTheRegisteredUriForAResourceWithItsOwnId",
+            "J5_064_ResourceUri.ReturnsTheNormalizedUri",
+            "J5_064_ResourceUri.RejectsAnIndexOutOfRange",
+            "J5_064_ResourceUri.MovesWithTheSchema"
+          ]
         }
       ]
     },
     {
       "id": "J5-065",
       "title": "Evaluation budgets",
-      "status": "Accepted",
+      "status": "Implemented",
       "issue": 69,
       "section": "api",
       "design": ["core/docs/adr-0006-schema-component.md"],
@@ -5028,7 +5088,7 @@
     {
       "id": "J5-069",
       "title": "Optional assertions",
-      "status": "Draft",
+      "status": "Implemented",
       "issue": 53,
       "section": "api",
       "implementation": [
@@ -5087,7 +5147,7 @@
     {
       "id": "J5-070",
       "title": "Validation CLI",
-      "status": "Draft",
+      "status": "Accepted",
       "issue": 57,
       "section": "api",
       "implementation": [
@@ -5138,7 +5198,7 @@
     {
       "id": "J5-071",
       "title": "Machine diagnostics",
-      "status": "Draft",
+      "status": "Implemented",
       "issue": 57,
       "section": "api",
       "implementation": [
@@ -5286,7 +5346,9 @@
     {
       "id": "J5-083",
       "title": "Manifest profile boundary",
-      "status": "Draft",
+      "status": "Obsolete",
+      "applicable": false,
+      "reason": "Withdrawn from this repository; the AdaptivePi manifest profile moved to Romanr92/adaptive-pi#17 and Romanr92/adaptive-pi#18. The ID is kept and not reused.",
       "issue": 70,
       "section": "api",
       "implementation": [],
@@ -5295,7 +5357,9 @@
     {
       "id": "J5-084",
       "title": "Versioned schema artifact",
-      "status": "Draft",
+      "status": "Obsolete",
+      "applicable": false,
+      "reason": "Withdrawn from this repository; the AdaptivePi manifest profile moved to Romanr92/adaptive-pi#17 and Romanr92/adaptive-pi#18. The ID is kept and not reused.",
       "issue": 70,
       "section": "api",
       "implementation": [],
@@ -5304,7 +5368,9 @@
     {
       "id": "J5-085",
       "title": "Field and policy coverage",
-      "status": "Draft",
+      "status": "Obsolete",
+      "applicable": false,
+      "reason": "Withdrawn from this repository; the AdaptivePi manifest profile moved to Romanr92/adaptive-pi#17 and Romanr92/adaptive-pi#18. The ID is kept and not reused.",
       "issue": 70,
       "section": "api",
       "implementation": [],
@@ -5313,7 +5379,9 @@
     {
       "id": "J5-086",
       "title": "Unknown versus dynamic names",
-      "status": "Draft",
+      "status": "Obsolete",
+      "applicable": false,
+      "reason": "Withdrawn from this repository; the AdaptivePi manifest profile moved to Romanr92/adaptive-pi#17 and Romanr92/adaptive-pi#18. The ID is kept and not reused.",
       "issue": 70,
       "section": "api",
       "implementation": [],
@@ -5322,7 +5390,9 @@
     {
       "id": "J5-087",
       "title": "Numeric-policy configuration",
-      "status": "Draft",
+      "status": "Obsolete",
+      "applicable": false,
+      "reason": "Withdrawn from this repository; the AdaptivePi manifest profile moved to Romanr92/adaptive-pi#17 and Romanr92/adaptive-pi#18. The ID is kept and not reused.",
       "issue": 71,
       "section": "api",
       "implementation": [],
@@ -5331,7 +5401,9 @@
     {
       "id": "J5-088",
       "title": "String and path boundaries",
-      "status": "Draft",
+      "status": "Obsolete",
+      "applicable": false,
+      "reason": "Withdrawn from this repository; the AdaptivePi manifest profile moved to Romanr92/adaptive-pi#17 and Romanr92/adaptive-pi#18. The ID is kept and not reused.",
       "issue": 71,
       "section": "api",
       "implementation": [],
@@ -5340,7 +5412,9 @@
     {
       "id": "J5-089",
       "title": "Defaults and arguments",
-      "status": "Draft",
+      "status": "Obsolete",
+      "applicable": false,
+      "reason": "Withdrawn from this repository; the AdaptivePi manifest profile moved to Romanr92/adaptive-pi#17 and Romanr92/adaptive-pi#18. The ID is kept and not reused.",
       "issue": 71,
       "section": "api",
       "implementation": [],
@@ -5349,7 +5423,9 @@
     {
       "id": "J5-090",
       "title": "Result/error mapping",
-      "status": "Draft",
+      "status": "Obsolete",
+      "applicable": false,
+      "reason": "Withdrawn from this repository; the AdaptivePi manifest profile moved to Romanr92/adaptive-pi#17 and Romanr92/adaptive-pi#18. The ID is kept and not reused.",
       "issue": 71,
       "section": "api",
       "implementation": [],
@@ -5383,7 +5459,7 @@
     {
       "id": "J5-092",
       "title": "Reusable package",
-      "status": "Accepted",
+      "status": "Implemented",
       "issue": 68,
       "section": "api",
       "design": ["docs/adr/0007-public-api-storage-abi-and-index-identity.md"],
@@ -5392,6 +5468,11 @@
           "files": ["includes/adaptive_json5/adaptive_json5.hpp"],
           "symbols": [],
           "note": "umbrella header (every public header except `hosted/`)"
+        },
+        {
+          "files": ["CMakeLists.txt", "core/CMakeLists.txt", "cmake/AdaptiveJSON5Config.cmake.in"],
+          "symbols": ["AdaptiveJSON5::parser", "AdaptiveJSON5::schema"],
+          "note": "Install, export and subproject use of the parser and the optional schema component; tools/tests/test_schema_package.py (tools workflow, a merge requirement) builds and runs a schema consumer through find_package and through add_subdirectory (#220), not a GoogleTest unit"
         }
       ],
       "tests": [
@@ -5420,7 +5501,7 @@
     {
       "id": "J5-093",
       "title": "Versioned consumption",
-      "status": "Accepted",
+      "status": "Implemented",
       "issue": 68,
       "section": "api",
       "design": ["docs/adr/0007-public-api-storage-abi-and-index-identity.md"],
@@ -5429,11 +5510,16 @@
           "files": [
             "docs/dependencies.md"
           ],
-          "note": "Pinned dependency versions are documented; no public version or configuration information exists yet to unit-test"
+          "note": "Pinned dependency versions are documented"
+        },
+        {
+          "files": ["includes/adaptive_json5/version.hpp.in", "core/src/common/version.cpp", "CMakeLists.txt", "tools/package_release.py"],
+          "symbols": ["version_info", "c_header_version", "library_version"],
+          "note": "CMake generates adaptive_json5/version.hpp with the package version and the exception, RTTI and Eisel-Lemire build options; library_version() returns the values the library was compiled with, so a consumer can compare them with the header it includes"
         },
         {
           "files": ["CMakeLists.txt", "docs/release-packages.md"],
-          "note": "Package version 0.2.1 with ExactVersion compatibility before 1.0 and the version bump rule (#159); checked by the local packaging regression tools/tests/test_import_release.py, not a GoogleTest unit"
+          "note": "Package version from project(AdaptiveJSON5 VERSION ...) (0.2.2 at #220) with ExactVersion compatibility before 1.0 and the version bump rule (#159); checked by the local packaging regression tools/tests/test_import_release.py, not a GoogleTest unit"
         },
         {
           "files": ["cli/cli_version.hpp.in", "cli/src/validate_command.cpp", "cli/CMakeLists.txt"],
@@ -5446,6 +5532,14 @@
           "names": [
             "P059_Version.ReportsToolLibraryAndBuildOptions",
             "P059_Version.CapabilitiesCarryTheVersions"
+          ]
+        },
+        {
+          "file": "tests/api/version_tests.cpp",
+          "names": [
+            "J5_093_Version.HeaderMatchesTheCMakeVersion",
+            "J5_093_Version.HeaderReportsTheBuildOptions",
+            "J5_093_Version.LibraryMatchesTheHeader"
           ]
         }
       ]
@@ -5514,9 +5608,9 @@
     {
       "id": "J5-097",
       "title": "Deterministic robustness unit cases",
-      "status": "Accepted",
+      "status": "Implemented",
       "issue": 38,
-      "section": "api",
+      "section": "core",
       "implementation": [
         {
           "files": ["includes/adaptive_json5/parser.hpp", "core/src/parser/parser.cpp"],
@@ -5531,7 +5625,55 @@
         {
           "file": "tests/api/grammar_evidence_tests.cpp",
           "names": [
-            "P040/J5_097_Equivalence.DecodesToReferenceDocument"
+            "P040/J5_097_Equivalence.DecodesToReferenceDocument",
+            "P040/J5_094_DocumentTruncation.RejectsEveryProperPrefix"
+          ]
+        },
+        {
+          "file": "tests/api/complete_document_tests.cpp",
+          "names": [
+            "J5_026_CompleteTruncation.RejectsEveryUnfinishedNestedPrefix",
+            "P037/J5_047_CompleteLimit.EnforcesInclusiveConfiguredBoundaries",
+            "J5_051_CompleteReuse.PreservesLiveDocumentsAcrossFailedAndSuccessfulCalls"
+          ]
+        },
+        {
+          "file": "tests/api/strict_json_tests.cpp",
+          "names": [
+            "J5_047_StrictLimit.EnforcesInclusiveInputBoundary"
+          ]
+        },
+        {
+          "file": "core/tests/unicode/utf8_tests.cpp",
+          "names": [
+            "J5_009_Utf8Truncated.RejectsEveryTruncatedMultibytePrefix"
+          ]
+        },
+        {
+          "file": "core/tests/parser/parser_engine_tests.cpp",
+          "names": [
+            "J5_013_ContainerTruncation.RejectsEveryUnfinishedNestedPrefix",
+            "J5_048_ContainerAllocation.ReleasesEveryFailedAllocationAndAllowsFreshEngine"
+          ]
+        },
+        {
+          "file": "tests/schema/integration_tests.cpp",
+          "names": [
+            "J5_048_SchemaTraversal.MetaSchemaCheckAtTheParserDepthBoundary",
+            "J5_048_SchemaTraversal.DepthBudgetBoundaryOnDeepInstances",
+            "J5_051_SchemaReuse.RegistryIsReusableAfterSyntaxOomAndLimitFailures"
+          ]
+        },
+        {
+          "file": "tests/schema/validate_tests.cpp",
+          "names": [
+            "P046_Budgets.LimitsAreInclusive"
+          ]
+        },
+        {
+          "file": "core/tests/schema/schema_edge_tests.cpp",
+          "names": [
+            "P044_EdgeCases.CycleNotContainingTheStart"
           ]
         }
       ]
@@ -5539,7 +5681,7 @@
     {
       "id": "J5-098",
       "title": "Fault-injection evidence",
-      "status": "Accepted",
+      "status": "Implemented",
       "issue": 38,
       "section": "api",
       "implementation": [
@@ -5619,7 +5761,8 @@
             "J5_101_Json5Document.ReportsBuffersTooSmall",
             "J5_101_Json5Document.EnforcesMaxOwnedBytes",
             "J5_101_Json5Document/Json5DocumentFailureUnits.MatchesParseDocumentErrors",
-            "J5_101_Json5Document.RejectsOverlappingInputAndBuffer"
+            "J5_101_Json5Document.RejectsOverlappingInputAndBuffer",
+            "J5_101_Json5Document.DoesNotTreatNullOrEmptyRangesAsOverlap"
           ]
         }
       ]
