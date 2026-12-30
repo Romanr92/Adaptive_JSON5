@@ -839,12 +839,9 @@ namespace
   TEST(J5_049_ConversionWorkSweep, ReportsEveryWorkLimitBeforeSuccess)
   {
     /* Arrange */
-    const char* const spellings[] = {"0.100000000000000000000000001",
-                                     "123456789012345678901234567890e-10",
-                                     "-0x123456789ABCDEF0123456789",
-                                     "1.00000005960464477539062500000001",
-                                     "16777217.0000000000000000000001",
-                                     "1e-50"};
+    const char* const spellings[] = {"0.100000000000000000000000001",   "123456789012345678901234567890e-10",
+                                     "-0x123456789ABCDEF0123456789",    "1.00000005960464477539062500000001",
+                                     "16777217.0000000000000000000001", "1e-50"};
     for (const char* spelling : spellings)
     {
       guard_provider number_storage;
@@ -899,14 +896,13 @@ namespace
     floating_conversion_options options{};
     options.max_work_units = c_ample_work;
     options.max_scratch_bytes = c_ample_scratch;
-    const std::pair<const char*, double> cases[] = {
-      {"+1.5", 1.5},
-      {"+12345678901234567890123.5", 12345678901234567890123.5},
-      {"1.2345678901234567890123E-5", 1.2345678901234567890123E-5},
-      {"0xabcdef0123456789abc", 0xabcdef0123456789abc.0p0},
-      {"0x20000000000001", 9007199254740993.0},
-      {"-3", -3.0},
-      {"3576981637287202451e34", 3576981637287202451e34}};
+    const std::pair<const char*, double> cases[] = {{"+1.5", 1.5},
+                                                    {"+12345678901234567890123.5", 12345678901234567890123.5},
+                                                    {"1.2345678901234567890123E-5", 1.2345678901234567890123E-5},
+                                                    {"0xabcdef0123456789abc", 0xabcdef0123456789abc.0p0},
+                                                    {"0x20000000000001", 9007199254740993.0},
+                                                    {"-3", -3.0},
+                                                    {"3576981637287202451e34", 3576981637287202451e34}};
     for (const auto& [spelling, expected] : cases)
     {
       const auto number = make_number(number_storage, spelling);
@@ -931,6 +927,19 @@ namespace
     ASSERT_TRUE(wide_float.has_value());
     EXPECT_EQ(*wide_float.value_if(), 123456789e20F);
     ASSERT_FALSE(float_overflow.has_value());
+    // (2^64 - 1) / 5 times 10: the exact product has all bits below the float rounding position set,
+    // with no low table word (5^1 is exact), so Eisel-Lemire inspects the low word and gets no carry.
+    const auto all_ones = make_number(number_storage, "3689348814741910323e1");
+    // A decimal scale far beyond the float range is out of range before any fast path.
+    const auto beyond_table = make_number(number_storage, "1e400");
+    ASSERT_TRUE(all_ones.has_value());
+    ASSERT_TRUE(beyond_table.has_value());
+    const auto all_ones_float = to_float(*all_ones.value_if(), scratch.callbacks(), options);
+    const auto beyond_table_float = to_float(*beyond_table.value_if(), scratch.callbacks(), options);
+    ASSERT_TRUE(all_ones_float.has_value());
+    EXPECT_EQ(*all_ones_float.value_if(), 3689348814741910323e1F);
+    ASSERT_FALSE(beyond_table_float.has_value());
+    EXPECT_EQ(beyond_table_float.error_if()->numeric_reason(), numeric_conversion_reason::out_of_range);
     const auto overflow = to_double(*too_large.value_if(), scratch.callbacks(), options);
     ASSERT_TRUE(as_float.has_value());
     EXPECT_EQ(*as_float.value_if(), -3.0F);

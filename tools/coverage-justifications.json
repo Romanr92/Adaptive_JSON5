@@ -1,4 +1,1765 @@
 {
   "description": "Parser branches no unit test can reach (#220). Each entry names the file, the stripped source line ('code'), its occurrence among identical lines in that file (default 1) and the branch index gcovr reports for that line. tools/coverage.py --parser-branches accepts an uncovered parser branch only with status Approved, which only the owner sets; Proposed entries still fail the gate. Never add an entry to make the gate pass: add a unit when the branch is reachable.",
-  "branches": []
+  "branches": [
+    {
+      "file": "core/includes/value/floating_special.hpp",
+      "code": "if (analysis.kind == number_kind::nan)",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "number_kind has four values. The decimal and hexadecimal kinds return at the top of this function and infinity returns just above, so the kind here is always NaN; analysis comes from number_analysis of a validated owned_number, which never holds a value outside the enumeration.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/input/text_position.cpp",
+      "code": "if (decoded.has_value() && decoded.value_if()->has_value())",
+      "occurrence": 1,
+      "branch": 3,
+      "reason": "The loop runs only while offset < byte_offset, and byte_offset <= input.size was checked on entry, so the cursor is never at the end and decode_utf8 never returns the empty (end-of-input) value.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/input/text_position.cpp",
+      "code": "if (step > (maximum - position.column))",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Overflow guard: column counts at most one per input byte and starts at 1, so it reaches SIZE_MAX only for an input of SIZE_MAX bytes, which cannot exist in memory together with the program.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/input/text_position.cpp",
+      "code": "if (step > (maximum - position.line))",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Overflow guard: line counts at most one per input byte and starts at 1, so it reaches SIZE_MAX only for an input of SIZE_MAX bytes, which cannot exist in memory together with the program.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/comment.cpp",
+      "code": "if ((!character.has_value()) || complete_line_terminator(character->value, terminator_end))",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "The enclosing loop runs only while the cursor is not at the end, so decode_utf8 always finds a character and never returns the empty (end-of-input) value.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/comment.cpp",
+      "code": "if (current.has_value() && following.has_value() && (*current == c_asterisk) && (*following == c_slash))",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "The loop runs only while the cursor is not at the end, so peek() always returns the current byte; only the following byte can be missing.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/comment.cpp",
+      "code": "if (end < start)",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Internal-fault guard: start is the cursor offset taken before the scan, and cursor offsets only move forward (advance never decreases the offset), so end < start cannot hold.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/comment.cpp",
+      "code": "if (end < start)",
+      "occurrence": 2,
+      "branch": 0,
+      "reason": "Internal-fault guard: start is the cursor offset taken before the scan, and cursor offsets only move forward (advance never decreases the offset), so end < start cannot hold.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/comment.cpp",
+      "code": "if (end < start)",
+      "occurrence": 3,
+      "branch": 0,
+      "reason": "Internal-fault guard: start is the cursor offset taken before the scan, and cursor offsets only move forward (advance never decreases the offset), so end < start cannot hold.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/identifier/identifier_classification.cpp",
+      "code": "if (!is_false.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "identifier_spelling_matches fails only when unit_at fails, which cannot happen (see line 41), so this error branch is unreachable.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/identifier/identifier_classification.cpp",
+      "code": "if (!is_null.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "identifier_spelling_matches fails only when unit_at fails, which cannot happen (see line 41), so this error branch is unreachable.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/identifier/identifier_classification.cpp",
+      "code": "if (!is_true.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "identifier_spelling_matches fails only when unit_at fails, which cannot happen (see line 41), so this error branch is unreachable.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/identifier/identifier_classification.cpp",
+      "code": "if (!unit.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "unit_at fails only for an index at or past size(). The loop index runs from length - 1 down to 0 after value.size() == length was checked, so every index is valid.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/identifier/identifier_lexer.cpp",
+      "code": "if (!appended.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "The builder was reserved with exactly the unit count of the successful counting pass, and the decoding pass appends the same units, so append_unit cannot exceed the reservation.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/identifier/identifier_lexer.cpp",
+      "code": "if (!decoded.has_value())",
+      "occurrence": 3,
+      "branch": 0,
+      "reason": "Second-pass consistency guard: the decoding pass reads the same bytes with the same function and the same limits as the counting pass that already succeeded, so it cannot fail or end at a different offset or unit count.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/identifier/identifier_lexer.cpp",
+      "code": "if (!encoded.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "encode_utf16 fails only for a surrogate or a value above U+10FFFF. A raw scalar comes from decode_utf8, which rejects both; an escaped surrogate is not an identifier start or part (category Cs) and is rejected as invalid_identifier before encoding.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/identifier/identifier_lexer.cpp",
+      "code": "if ((!total.has_value()) || (*total.value_if() > max_units))",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "checked_add overflow guard: the running unit count is at most max_units after the previous step and each character adds at most 2 units; the count is also bounded by the input bytes, which fit in memory, so the sum cannot overflow SIZE_MAX.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/identifier/identifier_lexer.cpp",
+      "code": "if ((decoding.offset() != counting.offset()) || (decoded.value_if()->units != totals.units))",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "Second-pass consistency guard: the decoding pass reads the same bytes with the same function and the same limits as the counting pass that already succeeded, so it cannot fail or end at a different offset or unit count.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/identifier/identifier_lexer.cpp",
+      "code": "if ((decoding.offset() != counting.offset()) || (decoded.value_if()->units != totals.units))",
+      "occurrence": 1,
+      "branch": 2,
+      "reason": "Second-pass consistency guard: the decoding pass reads the same bytes with the same function and the same limits as the counting pass that already succeeded, so it cannot fail or end at a different offset or unit count.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/identifier/identifier_lexer.cpp",
+      "code": "if ((decoding.offset() != counting.offset()) || (decoded.value_if()->units != totals.units))",
+      "occurrence": 1,
+      "branch": 4,
+      "reason": "Second-pass consistency guard: the decoding pass reads the same bytes with the same function and the same limits as the counting pass that already succeeded, so it cannot fail or end at a different offset or unit count.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/line_terminator.cpp",
+      "code": "if (end < start)",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Internal-fault guard: start is the cursor offset taken before the scan, and cursor offsets only move forward (advance never decreases the offset), so end < start cannot hold.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/number/hexadecimal_lexer.cpp",
+      "code": "if (end < start)",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Internal-fault guard: start is the cursor offset taken before the scan, and cursor offsets only move forward (advance never decreases the offset), so end < start cannot hold.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/number/non_finite_lexer.cpp",
+      "code": "if (decoded.has_value())",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "first = candidate.peek() was checked to have a value just above, so the cursor is not at the end and decode_utf8 never returns the empty (end-of-input) value.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/number/non_finite_lexer.cpp",
+      "code": "if (end < start)",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Internal-fault guard: start is the cursor offset taken before the scan, and cursor offsets only move forward (advance never decreases the offset), so end < start cannot hold.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/scalar_lexer.cpp",
+      "code": "if (sign.has_value() && ((*sign == std::optional<char>{'-'}) || (*sign == std::optional<char>{'+'})))",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "End-of-input guard: at the end of input an earlier recognizer in the same function already returns (the EmptyInput case of J5_047_MeasureScalar reaches the scalar lexer but never this function), so measure_unknown_word always sees a byte.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/scalar_lexer.cpp",
+      "code": "return (character.has_value() && adaptive_json5::is_identifier_part(character->value));",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "next = after.peek() was checked to have a value above, so the cursor is not at the end and decode_utf8 never returns the empty (end-of-input) value.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/string/string_escape.cpp",
+      "code": "if (!character.value_if()->has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "consume_non_escape returns no match only for a recognized escape character or a line terminator. consume_unit_escape and consume_line_continuation run first and consume exactly those, so no match is impossible here.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/string/string_escape.cpp",
+      "code": "if (!encoded.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "encode_utf16 fails only for a surrogate or a value above U+10FFFF. The scalar here comes from decode_utf8, which rejects both, so encoding cannot fail.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/string/string_lexer.cpp",
+      "code": "if (!appended.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "The builder was reserved with exactly the unit count of the successful counting pass, and the decoding pass appends the same units, so append_unit cannot exceed the reservation.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/string/string_lexer.cpp",
+      "code": "if (!decoded.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Second-pass consistency guard: the decoding pass reads the same bytes with the same function and the same limits as the counting pass that already succeeded, so it cannot fail or end at a different offset or unit count.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/string/string_lexer.cpp",
+      "code": "if (!encoded.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "encode_utf16 fails only for a surrogate or a value above U+10FFFF. The scalar here comes from decode_utf8, which rejects both, so encoding cannot fail.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/string/string_lexer.cpp",
+      "code": "if (!escaped.has_value())",
+      "occurrence": 2,
+      "branch": 0,
+      "reason": "notify_string_warnings is called only on a string body that consume_string has already validated (its documented precondition, see SWU-LEXER-039), so replaying the body cannot fail.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/string/string_lexer.cpp",
+      "code": "if (!notified.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "notify_string_warnings is called only on a string body that consume_string has already validated (its documented precondition, see SWU-LEXER-039), so replaying the body cannot fail.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/string/string_lexer.cpp",
+      "code": "if (!opening.has_value())",
+      "occurrence": 2,
+      "branch": 0,
+      "reason": "measure_string succeeded at this cursor, which means it found an opening quote there, so peek() always returns a byte.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/string/string_lexer.cpp",
+      "code": "if (!piece.has_value())",
+      "occurrence": 2,
+      "branch": 0,
+      "reason": "notify_string_warnings is called only on a string body that consume_string has already validated (its documented precondition, see SWU-LEXER-039), so replaying the body cannot fail.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/string/string_lexer.cpp",
+      "code": "if ((!total.has_value()) || (*total.value_if() > max_units))",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "checked_add overflow guard: the running unit count is at most max_units after the previous step and each character adds at most 2 units; the count is also bounded by the input bytes, which fit in memory, so the sum cannot overflow SIZE_MAX.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/string/string_lexer.cpp",
+      "code": "if ((decoding.offset() != counting.offset()) || (decoded.value_if()->units != totals.units))",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "Second-pass consistency guard: the decoding pass reads the same bytes with the same function and the same limits as the counting pass that already succeeded, so it cannot fail or end at a different offset or unit count.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/string/string_lexer.cpp",
+      "code": "if ((decoding.offset() != counting.offset()) || (decoded.value_if()->units != totals.units))",
+      "occurrence": 1,
+      "branch": 2,
+      "reason": "Second-pass consistency guard: the decoding pass reads the same bytes with the same function and the same limits as the counting pass that already succeeded, so it cannot fail or end at a different offset or unit count.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/string/string_lexer.cpp",
+      "code": "if ((decoding.offset() != counting.offset()) || (decoded.value_if()->units != totals.units))",
+      "occurrence": 1,
+      "branch": 4,
+      "reason": "Second-pass consistency guard: the decoding pass reads the same bytes with the same function and the same limits as the counting pass that already succeeded, so it cannot fail or end at a different offset or unit count.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/string/string_lexer.cpp",
+      "code": "if (escape_end < piece_offset)",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Internal-fault guard: piece_offset is the cursor offset before the escape, and cursor offsets only move forward, so escape_end < piece_offset cannot hold.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/string/string_warning.cpp",
+      "code": "if (found.size < detail::surrogate_warnings::c_capacity)",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "Capacity guard: callers add at most one pending warning plus two units per escape, which is the array capacity (see the @note on add), so the array is never full here.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/trivia.cpp",
+      "code": "if (!character.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "The enclosing loop runs only while the cursor is not at the end, so decode_utf8 always finds a character and never returns the empty (end-of-input) value.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/lexer/whitespace.cpp",
+      "code": "if (!character.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "The enclosing loop runs only while the cursor is not at the end, so decode_utf8 always finds a character and never returns the empty (end-of-input) value.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/memory/accounted_storage.cpp",
+      "code": "if ((self.m_current_bytes > self.m_limit) || (bytes > (self.m_limit - self.m_current_bytes)))",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "Invariant guard: the counter is changed only after this same check (or an equivalent one) succeeded, so it never exceeds its limit; the guard keeps the subtraction from wrapping if that invariant were ever broken. Here m_current_bytes grows only after bytes <= m_limit - m_current_bytes held.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/memory/buffer_arena.cpp",
+      "code": "if ((block != nullptr) && (block >= self.m_begin) &&",
+      "occurrence": 1,
+      "branch": 3,
+      "reason": "Foreign-pointer guard: a block below m_begin did not come from this arena, which the release contract excludes (only blocks from this arena's allocate are released through its callbacks). Comparing such an unrelated pointer with a pointer into the buffer has an unspecified result in C++, so no portable unit can exercise it.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/memory/decoded_string_builder.cpp",
+      "code": "if (!new_size.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Overflow guard: m_size is at most m_capacity, which was reserved as a byte count (units * 2) that did not overflow, and count is at most 2, so m_size + count cannot overflow SIZE_MAX.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/memory/decoded_string_builder.cpp",
+      "code": "if (!offset.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Overflow guard: the capacity check above proved m_size + count <= m_capacity, and m_capacity * 2 bytes was allocated, so m_size * 2 cannot overflow.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/memory/resource_budget.cpp",
+      "code": "if (m_diagnostics > m_limits.max_diagnostics)",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Invariant guard: the counter is changed only after this same check (or an equivalent one) succeeded, so it never exceeds its limit; the guard keeps the subtraction from wrapping if that invariant were ever broken. m_diagnostics grows only after a check against max_diagnostics.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/memory/resource_budget.cpp",
+      "code": "if (m_string_units > m_limits.max_total_string_units)",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Invariant guard: the counter is changed only after this same check (or an equivalent one) succeeded, so it never exceeds its limit; the guard keeps the subtraction from wrapping if that invariant were ever broken. m_string_units grows only in reserve_string_units after check_addition against max_total_string_units.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/memory/work_budget.cpp",
+      "code": "if ((m_consumed > m_limit) || (units > (m_limit - m_consumed)))",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "Invariant guard: the counter is changed only after this same check (or an equivalent one) succeeded, so it never exceeds its limit; the guard keeps the subtraction from wrapping if that invariant were ever broken. m_consumed grows only after units <= m_limit - m_consumed held.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_attachment.cpp",
+      "code": "if (!frame.pending_name.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "attach_child is called only from attach_parsed_value, whose object_value case already returns internal_error when pending_name is empty, so pending_name always has a value here.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_container_close.cpp",
+      "code": "if (!frames.pop())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Stack invariant (#137): the frame read or pushed just above is still on the stack, so pop() cannot fail; the check only turns a broken invariant into internal_error.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_container_open.cpp",
+      "code": "if (!frames.pop())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Stack invariant (#137): the frame read or pushed just above is still on the stack, so pop() cannot fail; the check only turns a broken invariant into internal_error.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_duplicate.cpp",
+      "code": "if (!comparison_units.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Overflow guard: name.size() units of 2 bytes each are stored in allocated memory, so name.size() <= SIZE_MAX / 2 and name.size() * 2 cannot overflow.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_duplicate.cpp",
+      "code": "if (!existing.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "member is a value_view produced by iterating an object, so it is always an object member and member_name() cannot fail.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_duplicate.cpp",
+      "code": "if (!first_span.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Every member the parser attaches gets its name span from attach_child (document_access::attach_parsed_member with name_span), so member_name_source_span() cannot fail for a member of a parsed object.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_duplicate.cpp",
+      "code": "if (!iterator.has_value())",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "The object index was validated by check_duplicate_parent (a live object of this document) before this call, so this document accessor cannot fail for it.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_duplicate.cpp",
+      "code": "if (!kind.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "parent is a view of a valid value index (values.view succeeded just above), so kind() cannot fail.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_duplicate.cpp",
+      "code": "if (!next.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "The object index was validated by check_duplicate_parent (a live object of this document) before this call, so this document accessor cannot fail for it. The iterator came from a successful iterate() on that object and the document is not changed while iterating.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "((closing->kind != punctuation_kind::right_bracket) && (closing->kind != punctuation_kind::right_brace)))",
+      "occurrence": 1,
+      "branch": 2,
+      "reason": "Dispatch invariant: next_container_action selects this action only in the frame states and for the next byte that this check expects, so the internal_error branch cannot be taken. close_container is selected only when the next byte is ']' or '}'.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "((closing->kind != punctuation_kind::right_bracket) && (closing->kind != punctuation_kind::right_brace)))",
+      "occurrence": 2,
+      "branch": 2,
+      "reason": "Dispatch invariant: next_container_action selects this action only in the frame states and for the next byte that this check expects, so the internal_error branch cannot be taken. close_container is selected only when the next byte is ']' or '}'.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "(frame->state != parser_state::object_name_after_comma)))",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Dispatch invariant: next_container_action selects this action only in the frame states and for the next byte that this check expects, so the internal_error branch cannot be taken.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "(m_count_top.state != parser_state::object_name_after_comma)))",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Dispatch invariant: next_container_action selects this action only in the frame states and for the next byte that this check expects, so the internal_error branch cannot be taken.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "(parent->state != parser_state::array_value_after_comma))",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Dispatch invariant: next_container_action selects this action only in the frame states and for the next byte that this check expects, so the internal_error branch cannot be taken.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "else if ((action == parser_action::consume_comma) && (state == parser_state::array_comma_or_end))",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "Dispatch invariant: next_container_action selects this action only in the frame states and for the next byte that this check expects, so the internal_error branch cannot be taken.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "else if ((action == parser_action::consume_comma) && (state == parser_state::object_comma_or_end))",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "Dispatch invariant: next_container_action selects this action only in the frame states and for the next byte that this check expects, so the internal_error branch cannot be taken.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "else if ((action == parser_action::consume_comma) && (state == parser_state::object_comma_or_end))",
+      "occurrence": 1,
+      "branch": 3,
+      "reason": "Dispatch invariant: next_container_action selects this action only in the frame states and for the next byte that this check expects, so the internal_error branch cannot be taken.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!closable.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "next_container_action already rejects a closer that does not match the open container, so check_container_close cannot fail here.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!closing.has_value() ||",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "Dispatch invariant: next_container_action selects this action only in the frame states and for the next byte that this check expects, so the internal_error branch cannot be taken. close_container is selected only when the next byte is ']' or '}'.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!closing.has_value() ||",
+      "occurrence": 1,
+      "branch": 2,
+      "reason": "Dispatch invariant: next_container_action selects this action only in the frame states and for the next byte that this check expects, so the internal_error branch cannot be taken. close_container is selected only when the next byte is ']' or '}'.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!closing.has_value() ||",
+      "occurrence": 2,
+      "branch": 1,
+      "reason": "Dispatch invariant: next_container_action selects this action only in the frame states and for the next byte that this check expects, so the internal_error branch cannot be taken. close_container is selected only when the next byte is ']' or '}'.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!closing.has_value() ||",
+      "occurrence": 2,
+      "branch": 2,
+      "reason": "Dispatch invariant: next_container_action selects this action only in the frame states and for the next byte that this check expects, so the internal_error branch cannot be taken. close_container is selected only when the next byte is ']' or '}'.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!completed.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "close_container can fail on its one-unit work charge or a mismatched closer; the counting pass rejected mismatches. The trivia skip just before this dispatch fails unless the remaining work is at least the remaining input (at least the closer) or more than c_cut_margin_bytes (3), so at least 1 unit remains and the charge succeeds.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!completed.has_value())",
+      "occurrence": 2,
+      "branch": 0,
+      "reason": "count_completed_value fails only when the parent is not in a value state; walk_value checked that state before this value started.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!completed.has_value())",
+      "occurrence": 3,
+      "branch": 0,
+      "reason": "count_completed_value fails only when the parent is not in a value state; the parent state was set to a value state when this container opened.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!completed.is_set() || m_root.is_set())",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "Invariant: accept_completed_value receives the index of a record just created, and m_root is set only once, when the root completes; walk_document stops then.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!completed.is_set() || m_root.is_set())",
+      "occurrence": 1,
+      "branch": 2,
+      "reason": "Invariant: accept_completed_value receives the index of a record just created, and m_root is set only once, when the root completes; walk_document stops then.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!completed.is_set() || m_root.is_set())",
+      "occurrence": 1,
+      "branch": 4,
+      "reason": "Invariant: accept_completed_value receives the index of a record just created, and m_root is set only once, when the root completes; walk_document stops then.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!construction_units.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "checked_add(span length, 1) overflows only for a token of SIZE_MAX bytes; a token lies inside the input, whose size is limited by max_input_bytes and addressable memory.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!current.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Build pass: the counting pass already ran the same step on the same bytes with the same limits and a fresh budget (ADR 0003, decision 7), so a failure here would have stopped the counting pass first. The counting-pass copy of this template takes the error branch (an empty or truncated input); only the build-pass copy cannot.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!depth_released.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Reached only when open_container fails, which line 260 shows cannot happen; leave_container also cannot fail right after enter_container.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!depth_released.has_value())",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "Reached only when open_container fails, which line 260 shows cannot happen; leave_container also cannot fail right after enter_container.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!diagnostic.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Build pass: the counting pass already ran the same step on the same bytes with the same limits and a fresh budget (ADR 0003, decision 7), so a failure here would have stopped the counting pass first. The reserve hook repeats the counting pass reservation of this string's diagnostics.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!diagnostic.has_value())",
+      "occurrence": 2,
+      "branch": 0,
+      "reason": "The lexer measured this string with the remaining diagnostic allowance and reports a warning that does not fit as excess_warning before this loop, so each reserve_diagnostic fits.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!diagnostic.has_value())",
+      "occurrence": 3,
+      "branch": 0,
+      "reason": "The lexer measured this name with the remaining diagnostic allowance and reports a warning that does not fit as excess_warning before this loop, so each reserve_diagnostic fits.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!entered.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Build pass: the counting pass already ran the same step on the same bytes with the same limits and a fresh budget (ADR 0003, decision 7), so a failure here would have stopped the counting pass first.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!opened.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "open_container can fail on its one-unit work charge, a frame push or record creation. Frames and records were reserved exactly from the counting pass. The trivia skip just before this dispatch fails unless the remaining work is at least the remaining input (at least 2 bytes: the opener and its closer) or more than c_cut_margin_bytes (3), so at least 2 units remain and the charge succeeds.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!opening.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Invariant: walk_value calls open_value_container only when the current byte is '[' or '{', which consume_punctuation always recognizes.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!recognized_name.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Build pass: the counting pass already ran the same step on the same bytes with the same limits and a fresh budget (ADR 0003, decision 7), so a failure here would have stopped the counting pass first. The lexer recognized a member name at this offset in the counting pass.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!recognized_token.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Build pass: the counting pass already ran the same step on the same bytes with the same limits and a fresh budget (ADR 0003, decision 7), so a failure here would have stopped the counting pass first. The lexer recognized a token at this offset in the counting pass.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!recorded.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "set_source_span fails only for an invalid index or a span outside the input; the index is the record just appended and the span comes from a scan inside the input.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!release.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "leave_container fails only at depth 0; a container is open here.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!release.has_value())",
+      "occurrence": 2,
+      "branch": 0,
+      "reason": "leave_container fails only at depth 0; a container is open here.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!released.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Build pass: the counting pass already ran the same step on the same bytes with the same limits and a fresh budget (ADR 0003, decision 7), so a failure here would have stopped the counting pass first. release_value undoes the reservation made just before by reserve_value, which cannot fail.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!released.has_value())",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "Build pass: the counting pass already ran the same step on the same bytes with the same limits and a fresh budget (ADR 0003, decision 7), so a failure here would have stopped the counting pass first. release_value undoes the reservation made just before by reserve_value, which cannot fail.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!reserved.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Build pass: the counting pass already ran the same step on the same bytes with the same limits and a fresh budget (ADR 0003, decision 7), so a failure here would have stopped the counting pass first. count_name reserved the same identifier-name units.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!reserved.has_value())",
+      "occurrence": 3,
+      "branch": 0,
+      "reason": "The lexer measured this name with the remaining unit allowance as its limit, so reserving that many units cannot fail.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!reserved_string.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "The lexer measured this string with the remaining unit allowance as its limit, so reserving that many units cannot fail.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!reserved_units.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Build pass: the counting pass already ran the same step on the same bytes with the same limits and a fresh budget (ADR 0003, decision 7), so a failure here would have stopped the counting pass first. The reserve hook repeats the counting pass reservation of this string's units.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!reserved_value.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Build pass: the counting pass already ran the same step on the same bytes with the same limits and a fresh budget (ADR 0003, decision 7), so a failure here would have stopped the counting pass first. The counting-pass copy of this template takes the error branch (a value limit); only the build-pass copy cannot.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!rooted.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "set_root fails only for an unset index or a document that already has a root; walk_document returned success, so m_root is set, and this is the only set_root call.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!selected.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Build pass: the counting pass already ran the same step on the same bytes with the same limits and a fresh budget (ADR 0003, decision 7), so a failure here would have stopped the counting pass first. The counting-pass copy of this template takes the error branch; only the build-pass copy cannot.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!self.m_warnings.append_reserved(warning).has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Invariant: the reserve hook reserved one warning slot per warning the decode walk records, so append_reserved never fails.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!started.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "begin_limited_scan fails only for a null input with a nonzero size or an offset past the input; parse() rejects the first before either pass and the cursor never moves past the input end.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!started.has_value())",
+      "occurrence": 2,
+      "branch": 0,
+      "reason": "begin_limited_scan fails only for a null input with a nonzero size or an offset past the input; parse() rejects the first before either pass and the cursor never moves past the input end.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!started.has_value())",
+      "occurrence": 3,
+      "branch": 0,
+      "reason": "begin_limited_scan fails only for a null input with a nonzero size or an offset past the input; parse() rejects the first before either pass and the cursor never moves past the input end.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!started.has_value())",
+      "occurrence": 4,
+      "branch": 0,
+      "reason": "begin_limited_scan fails only for a null input with a nonzero size or an offset past the input; parse() rejects the first before either pass and the cursor never moves past the input end.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!value_released.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Reached only when open_container fails, which line 260 shows cannot happen; release_value also cannot fail right after reserve_value.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (!value_released.has_value())",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "Reached only when open_container fails, which line 260 shows cannot happen; release_value also cannot fail right after reserve_value.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if ((!punctuation.has_value()) || (punctuation->kind != expected))",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "Dispatch invariant: next_container_action selects this action only in the frame states and for the next byte that this check expects, so the internal_error branch cannot be taken. A separator action is selected only when the next byte is that separator.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if ((!punctuation.has_value()) || (punctuation->kind != expected))",
+      "occurrence": 1,
+      "branch": 2,
+      "reason": "Dispatch invariant: next_container_action selects this action only in the frame states and for the next byte that this check expects, so the internal_error branch cannot be taken. A separator action is selected only when the next byte is that separator.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if ((!punctuation.has_value()) || (punctuation->kind != expected))",
+      "occurrence": 1,
+      "branch": 4,
+      "reason": "Dispatch invariant: next_container_action selects this action only in the frame states and for the next byte that this check expects, so the internal_error branch cannot be taken. A separator action is selected only when the next byte is that separator.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if ((action == parser_action::consume_colon) && (state == parser_state::object_colon))",
+      "occurrence": 1,
+      "branch": 3,
+      "reason": "Dispatch invariant: next_container_action selects this action only in the frame states and for the next byte that this check expects, so the internal_error branch cannot be taken.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if ((frame == nullptr) || ((frame->state != parser_state::object_first_name_or_end) &&",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "Dispatch invariant: next_container_action selects this action only in the frame states and for the next byte that this check expects, so the internal_error branch cannot be taken.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if ((has_string_bytes && !m_string_reserved) || (!has_string_bytes && m_string_reserved))",
+      "occurrence": 1,
+      "branch": 3,
+      "reason": "Invariant: the string lexer calls the reserve hook exactly for strings with decoded bytes; the hook sets m_string_reserved, so the two flags always agree.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if ((has_string_bytes && !m_string_reserved) || (!has_string_bytes && m_string_reserved))",
+      "occurrence": 1,
+      "branch": 6,
+      "reason": "Invariant: the string lexer calls the reserve hook exactly for strings with decoded bytes; the hook sets m_string_reserved, so the two flags always agree.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if ((m_count_depth == 0) || ((m_count_top.state != parser_state::object_first_name_or_end) &&",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "Dispatch invariant: next_container_action selects this action only in the frame states and for the next byte that this check expects, so the internal_error branch cannot be taken.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (Policy::complete(*this))",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "walk_document calls the value step only while its root is not complete, so the internal_error branch cannot be taken.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (expects_name ? (!has_name) : has_name)",
+      "occurrence": 1,
+      "branch": 2,
+      "reason": "Dispatch invariant: next_container_action selects this action only in the frame states and for the next byte that this check expects, so the internal_error branch cannot be taken.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (frame == nullptr)",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Dispatch invariant: next_container_action selects this action only in the frame states and for the next byte that this check expects, so the internal_error branch cannot be taken.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (frame->pending_name.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Invariant: a pending name is taken by attach_parsed_value when its value completes, before the next read_name of the same frame.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (m_count_depth == 0)",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Dispatch invariant: next_container_action selects this action only in the frame states and for the next byte that this check expects, so the internal_error branch cannot be taken.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (m_count_depth == 0)",
+      "occurrence": 2,
+      "branch": 0,
+      "reason": "Dispatch invariant: next_container_action selects this action only in the frame states and for the next byte that this check expects, so the internal_error branch cannot be taken.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (m_warning_record_failed)",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Invariant: the reserve hook reserved one warning slot per warning the decode walk records, so append_reserved never fails and m_warning_record_failed stays false.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (m_warning_record_failed)",
+      "occurrence": 2,
+      "branch": 0,
+      "reason": "Invariant: the reserve hook reserved one warning slot per warning the decode walk records, so append_reserved never fails and m_warning_record_failed stays false.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "if (member != parent->pending_name.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Build pass invariant: an object frame in object_value holds the pending name read before its colon, and array frames never hold one.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "return (this->*Policy::close)();",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Compiler-generated branch of a pointer-to-member call that tests for a virtual function; every policy member is non-virtual, so that branch is never taken.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "return (this->*Policy::name)();",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Compiler-generated branch of a pointer-to-member call that tests for a virtual function; every policy member is non-virtual, so that branch is never taken.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "return (this->*Policy::separator)(action);",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Compiler-generated branch of a pointer-to-member call that tests for a virtual function; every policy member is non-virtual, so that branch is never taken.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "return (this->*Policy::value)();",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Compiler-generated branch of a pointer-to-member call that tests for a virtual function; every policy member is non-virtual, so that branch is never taken.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "return status_result::failure(error::syntax_at(m_source.offset(), (parent == nullptr)",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Build pass instance: an end of input where a value is expected was already reported by the counting pass.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "return status_result::failure(error::syntax_at(m_source.offset(), (parent == nullptr)",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "Build pass instance: an end of input where a value is expected was already reported by the counting pass.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "switch (action)",
+      "occurrence": 1,
+      "branch": 4,
+      "reason": "The parser_action enumeration has exactly the four handled cases; next_container_action never returns another value.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_engine.cpp",
+      "code": "switch (m_count_top.state)",
+      "occurrence": 1,
+      "branch": 2,
+      "reason": "Invariant: a completed value always finds its parent in a value state (array_first_or_end, array_value_after_comma or object_value); the default case cannot be reached.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/parser_stack.cpp",
+      "code": "if ((m_capacity != 0) || (m_size != 0))",
+      "occurrence": 1,
+      "branch": 2,
+      "reason": "m_size never exceeds m_capacity (push checks m_size against the reserved frames), so m_size != 0 while m_capacity == 0 cannot hold.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/primitive_parser.cpp",
+      "code": "if (!construction_units.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Overflow guard: value.byte_length is the length of a token inside the input, so it is at most the input size, which is below SIZE_MAX; adding c_record_construction_work (1) cannot overflow.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/primitive_parser.cpp",
+      "code": "if (!established.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "candidate is a fresh document without a root and root.index is the detached value just created in it, so set_root cannot fail.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/primitive_parser.cpp",
+      "code": "if (!recorded.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "candidate is a fresh document and root.index is the value just created in it with a span inside the input (from the lexer), so set_source_span cannot fail.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/primitive_parser.cpp",
+      "code": "if (!started.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "begin_limited_scan fails only for a null input with a nonzero size or a start offset past the input. consume_primitive checks exactly that condition on entry and returns internal_error, so begin_limited_scan cannot fail here.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/primitive_parser.cpp",
+      "code": "if (const auto* literal = std::get_if<literal_token>(&token); literal != nullptr)",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "scalar_token is a variant of string_token, number_token and literal_token, and the string and number alternatives returned above. Without exceptions the variant is never valueless, so the literal alternative is always present here.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/parser/primitive_parser.cpp",
+      "code": "if (reason.byte_offset() > spelling.size)",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "copy_validated_spelling reports errors inside the spelling it was given (offset 0..spelling.size), so an offset past the spelling cannot occur; the check keeps the rebase from moving outside the token.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/unicode/utf16_decode.cpp",
+      "code": "if (!second.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "The check just above returns when fewer than two units remain from index, so index + 1 is a valid unit index and unit_at cannot fail.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/big_unsigned.cpp",
+      "code": "if (!base_count.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "m_size is at most SIZE_MAX / 2 (2-byte limbs that were allocated) and whole_limbs = bit_count / 16 is at most SIZE_MAX / 16, so their sum cannot overflow.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/big_unsigned.cpp",
+      "code": "if (!capacity.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "base_count is at most 9/16 of SIZE_MAX (see line 607), so adding one limb cannot overflow.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/big_unsigned.cpp",
+      "code": "if (!lower_bits.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Overflow guard on a 16-bit limb count. Every big_unsigned is reserved through limbs_for_bits(decimal_digit_bits(digits)) or the four-bits-per-digit hexadecimal bound, so its limbs hold at most the bits that decimal_digit_bits already computed without overflow, and its storage (2 bytes per limb) was allocated, so the count is at most SIZE_MAX / 2. With these bounds this product or sum with a small constant stays below SIZE_MAX. Here (m_size - 1) * 16 is at most the bit bound the reservation was computed from.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/big_unsigned.cpp",
+      "code": "if (!passes.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Overflow guard on a 16-bit limb count. Every big_unsigned is reserved through limbs_for_bits(decimal_digit_bits(digits)) or the four-bits-per-digit hexadecimal bound, so its limbs hold at most the bits that decimal_digit_bits already computed without overflow, and its storage (2 bytes per limb) was allocated, so the count is at most SIZE_MAX / 2. With these bounds this product or sum with a small constant stays below SIZE_MAX.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/big_unsigned.cpp",
+      "code": "if (!passes.has_value())",
+      "occurrence": 2,
+      "branch": 0,
+      "reason": "Overflow guard on a 16-bit limb count. Every big_unsigned is reserved through limbs_for_bits(decimal_digit_bits(digits)) or the four-bits-per-digit hexadecimal bound, so its limbs hold at most the bits that decimal_digit_bits already computed without overflow, and its storage (2 bytes per limb) was allocated, so the count is at most SIZE_MAX / 2. With these bounds this product or sum with a small constant stays below SIZE_MAX.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/big_unsigned.cpp",
+      "code": "if (!rounded.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "digits * 10 did not overflow, and SIZE_MAX ends in the decimal digit 5 on 32- and 64-bit targets, so a multiple of 10 that fits is at most SIZE_MAX - 5 and adding 2 cannot overflow.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/big_unsigned.cpp",
+      "code": "if (!total_bits.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Overflow guard on a 16-bit limb count. Every big_unsigned is reserved through limbs_for_bits(decimal_digit_bits(digits)) or the four-bits-per-digit hexadecimal bound, so its limbs hold at most the bits that decimal_digit_bits already computed without overflow, and its storage (2 bytes per limb) was allocated, so the count is at most SIZE_MAX / 2. With these bounds this product or sum with a small constant stays below SIZE_MAX. Here the total is at most the bit bound the reservation was computed from.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/big_unsigned.cpp",
+      "code": "if (!traversal_units.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Overflow guard on a 16-bit limb count. Every big_unsigned is reserved through limbs_for_bits(decimal_digit_bits(digits)) or the four-bits-per-digit hexadecimal bound, so its limbs hold at most the bits that decimal_digit_bits already computed without overflow, and its storage (2 bytes per limb) was allocated, so the count is at most SIZE_MAX / 2. With these bounds this product or sum with a small constant stays below SIZE_MAX. Source and destination storage are allocated at the same time, so their sum is at most SIZE_MAX / 2.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/big_unsigned.cpp",
+      "code": "if (!units.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Overflow guard on a 16-bit limb count. Every big_unsigned is reserved through limbs_for_bits(decimal_digit_bits(digits)) or the four-bits-per-digit hexadecimal bound, so its limbs hold at most the bits that decimal_digit_bits already computed without overflow, and its storage (2 bytes per limb) was allocated, so the count is at most SIZE_MAX / 2. With these bounds this product or sum with a small constant stays below SIZE_MAX.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/big_unsigned.cpp",
+      "code": "if (!units.has_value())",
+      "occurrence": 2,
+      "branch": 0,
+      "reason": "Overflow guard on a 16-bit limb count. Every big_unsigned is reserved through limbs_for_bits(decimal_digit_bits(digits)) or the four-bits-per-digit hexadecimal bound, so its limbs hold at most the bits that decimal_digit_bits already computed without overflow, and its storage (2 bytes per limb) was allocated, so the count is at most SIZE_MAX / 2. With these bounds this product or sum with a small constant stays below SIZE_MAX.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/big_unsigned.cpp",
+      "code": "if (!units.has_value())",
+      "occurrence": 3,
+      "branch": 0,
+      "reason": "Overflow guard on a 16-bit limb count. Every big_unsigned is reserved through limbs_for_bits(decimal_digit_bits(digits)) or the four-bits-per-digit hexadecimal bound, so its limbs hold at most the bits that decimal_digit_bits already computed without overflow, and its storage (2 bytes per limb) was allocated, so the count is at most SIZE_MAX / 2. With these bounds this product or sum with a small constant stays below SIZE_MAX. Source and destination storage are allocated at the same time, so their sum is at most SIZE_MAX / 2.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/big_unsigned.cpp",
+      "code": "if (!units.has_value())",
+      "occurrence": 4,
+      "branch": 0,
+      "reason": "Overflow guard on a 16-bit limb count. Every big_unsigned is reserved through limbs_for_bits(decimal_digit_bits(digits)) or the four-bits-per-digit hexadecimal bound, so its limbs hold at most the bits that decimal_digit_bits already computed without overflow, and its storage (2 bytes per limb) was allocated, so the count is at most SIZE_MAX / 2. With these bounds this product or sum with a small constant stays below SIZE_MAX.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/big_unsigned.cpp",
+      "code": "if (!units.has_value())",
+      "occurrence": 5,
+      "branch": 0,
+      "reason": "Overflow guard on a 16-bit limb count. Every big_unsigned is reserved through limbs_for_bits(decimal_digit_bits(digits)) or the four-bits-per-digit hexadecimal bound, so its limbs hold at most the bits that decimal_digit_bits already computed without overflow, and its storage (2 bytes per limb) was allocated, so the count is at most SIZE_MAX / 2. With these bounds this product or sum with a small constant stays below SIZE_MAX.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/decoded_name_equal.cpp",
+      "code": "if (!left_unit.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "unit_at fails only for an index at or past size(); the loop index runs below size(), so it cannot fail.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/decoded_name_equal.cpp",
+      "code": "if (!right_unit.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "unit_at fails only for an index at or past size(); the loop index runs below size(), so it cannot fail. Both names have the same size (checked before the loop).",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/decoded_string.cpp",
+      "code": "if (!appended.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "The builder was reserved with reserve_exact(count) just above and exactly count units are appended, so append_unit cannot exceed the reservation.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/decoded_string.cpp",
+      "code": "if (!offset.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Overflow guard: index is below size() (checked above) and the storage holds size() * 2 allocated bytes, so index * 2 cannot overflow.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/document.cpp",
+      "code": "if (record.parent.is_set() || record.next_sibling.is_set() || record.member_name.has_value())",
+      "occurrence": 1,
+      "branch": 3,
+      "reason": "Record invariant: link_child is the only place that sets member_name and next_sibling, and it sets parent in the same step; parent is never cleared. A record without a parent therefore has no next sibling and no member name.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/document.cpp",
+      "code": "if (record.parent.is_set() || record.next_sibling.is_set() || record.member_name.has_value())",
+      "occurrence": 1,
+      "branch": 4,
+      "reason": "Record invariant: link_child is the only place that sets member_name and next_sibling, and it sets parent in the same step; parent is never cleared. A record without a parent therefore has no next sibling and no member name.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/document_links.cpp",
+      "code": "if (!parent_result.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Both callers resolve parent with values.at(parent) before calling link_child (attach_child at its start, attach_to_detached_parent at line 360), and the storage is not changed in between, so at(parent) cannot fail here.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/document_links.cpp",
+      "code": "if (member_name == nullptr)",
+      "occurrence": 2,
+      "branch": 0,
+      "reason": "Every caller that passes a name span also passes a member name: document::append_member and document_access::attach_parsed_member pass &name with the span; the element paths pass nullptr without a span.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/floating_conversion.cpp",
+      "code": "if (!aligned_bound.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Overflow guard on a bit bound computed from a digit count or decimal scale. The digit count comes from a spelling held in memory and the scale is limited by max_exponent_digits and c_max_exponent (PTRDIFF_MAX / 4), so the bound stays far below SIZE_MAX; reaching the guard needs a spelling longer than SIZE_MAX / 10 bytes.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/floating_conversion.cpp",
+      "code": "if (!capacity_bits.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Overflow guard on a bit bound computed from a digit count or decimal scale. The digit count comes from a spelling held in memory and the scale is limited by max_exponent_digits and c_max_exponent (PTRDIFF_MAX / 4), so the bound stays far below SIZE_MAX; reaching the guard needs a spelling longer than SIZE_MAX / 10 bytes.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/floating_conversion.cpp",
+      "code": "if (!capacity_limbs.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Overflow guard on a bit bound computed from a digit count or decimal scale. The digit count comes from a spelling held in memory and the scale is limited by max_exponent_digits and c_max_exponent (PTRDIFF_MAX / 4), so the bound stays far below SIZE_MAX; reaching the guard needs a spelling longer than SIZE_MAX / 10 bytes.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/floating_conversion.cpp",
+      "code": "if (!denominator_length.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "bit_length fails only through its overflow guards, which cannot be reached (see big_unsigned.cpp lines 263 and 270).",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/floating_conversion.cpp",
+      "code": "if (!digit_bits.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Overflow guard on a bit bound computed from a digit count or decimal scale. The digit count comes from a spelling held in memory and the scale is limited by max_exponent_digits and c_max_exponent (PTRDIFF_MAX / 4), so the bound stays far below SIZE_MAX; reaching the guard needs a spelling longer than SIZE_MAX / 10 bytes.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/floating_conversion.cpp",
+      "code": "if (!hexadecimal && (parts.scale_magnitude <= c_largest_table_scale))",
+      "occurrence": 1,
+      "branch": 3,
+      "reason": "Only the float copy of this template leaves the scale check unpassed, and it cannot fail there: reject_by_scale<float> already settled every positive scale above 39 (max_exponent10 + 1) and every negative scale of at least digit_count + 46, and the fast path runs only for at most 19 digits, so the scale here is at most 64, well inside the 342-entry power-of-five table. The double copy covers both outcomes.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/floating_conversion.cpp",
+      "code": "if (!numerator_length.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "bit_length fails only through its overflow guards, which cannot be reached (see big_unsigned.cpp lines 263 and 270).",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/floating_conversion.cpp",
+      "code": "if (!scale_bits.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Overflow guard on a bit bound computed from a digit count or decimal scale. The digit count comes from a spelling held in memory and the scale is limited by max_exponent_digits and c_max_exponent (PTRDIFF_MAX / 4), so the bound stays far below SIZE_MAX; reaching the guard needs a spelling longer than SIZE_MAX / 10 bytes.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/floating_conversion.cpp",
+      "code": "if (!scaled_bound.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Overflow guard on a bit bound computed from a digit count or decimal scale. The digit count comes from a spelling held in memory and the scale is limited by max_exponent_digits and c_max_exponent (PTRDIFF_MAX / 4), so the bound stays far below SIZE_MAX; reaching the guard needs a spelling longer than SIZE_MAX / 10 bytes.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/floating_conversion.cpp",
+      "code": "if (!scaled_bound.has_value())",
+      "occurrence": 2,
+      "branch": 0,
+      "reason": "Overflow guard on a bit bound computed from a digit count or decimal scale. The digit count comes from a spelling held in memory and the scale is limited by max_exponent_digits and c_max_exponent (PTRDIFF_MAX / 4), so the bound stays far below SIZE_MAX; reaching the guard needs a spelling longer than SIZE_MAX / 10 bytes.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/floating_conversion.cpp",
+      "code": "if ((digit >= '0') && (digit <= '9'))",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "hexadecimal_digit_value receives a digit already validated as 0-9, a-f or A-F; every such character is at least '0', so the first comparison is never false.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/floating_conversion.cpp",
+      "code": "if ((digit >= 'a') && (digit <= 'f'))",
+      "occurrence": 1,
+      "branch": 3,
+      "reason": "hexadecimal_digit_value receives a digit already validated as 0-9, a-f or A-F; a lowercase letter that is at least 'a' is therefore at most 'f'.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/floating_conversion.cpp",
+      "code": "if ((numerator_bits > c_max_bits) || (denominator_bits > c_max_bits))",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "Operand bit lengths are bounded by operand_capacity, which is far below c_max_bits (PTRDIFF_MAX / 4) for any spelling in memory, so neither comparison is ever true.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/floating_conversion.cpp",
+      "code": "if ((numerator_bits > c_max_bits) || (denominator_bits > c_max_bits))",
+      "occurrence": 1,
+      "branch": 2,
+      "reason": "Operand bit lengths are bounded by operand_capacity, which is far below c_max_bits (PTRDIFF_MAX / 4) for any spelling in memory, so neither comparison is ever true.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/floating_conversion.cpp",
+      "code": "if ((product.low == c_all_ones) && ((power < c_safe_power_min) || (power > c_safe_power_max)))",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Reached only when the low 64 bits of the 128-bit product are all ones after the carry, for a power outside [-27, 55]; for a random input that happens with probability about 2^-64 and no such input is known, so the test suite cannot select one. The fallback to the exact path is the safe direction.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/floating_conversion.cpp",
+      "code": "if ((product.low == c_all_ones) && ((power < c_safe_power_min) || (power > c_safe_power_max)))",
+      "occurrence": 1,
+      "branch": 2,
+      "reason": "Reached only when the low 64 bits of the 128-bit product are all ones after the carry, for a power outside [-27, 55]; for a random input that happens with probability about 2^-64 and no such input is known, so the test suite cannot select one. The fallback to the exact path is the safe direction.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/floating_conversion.cpp",
+      "code": "if ((product.low == c_all_ones) && ((power < c_safe_power_min) || (power > c_safe_power_max)))",
+      "occurrence": 1,
+      "branch": 3,
+      "reason": "Reached only when the low 64 bits of the 128-bit product are all ones after the carry, for a power outside [-27, 55]; for a random input that happens with probability about 2^-64 and no such input is known, so the test suite cannot select one. The fallback to the exact path is the safe direction.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/floating_conversion.cpp",
+      "code": "if ((product.low == c_all_ones) && ((power < c_safe_power_min) || (power > c_safe_power_max)))",
+      "occurrence": 1,
+      "branch": 4,
+      "reason": "Reached only when the low 64 bits of the 128-bit product are all ones after the carry, for a power outside [-27, 55]; for a random input that happens with probability about 2^-64 and no such input is known, so the test suite cannot select one. The fallback to the exact path is the safe direction.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/floating_conversion.cpp",
+      "code": "if ((product.low == c_all_ones) && ((power < c_safe_power_min) || (power > c_safe_power_max)))",
+      "occurrence": 1,
+      "branch": 5,
+      "reason": "Reached only when the low 64 bits of the 128-bit product are all ones after the carry, for a power outside [-27, 55]; for a random input that happens with probability about 2^-64 and no such input is known, so the test suite cannot select one. The fallback to the exact path is the safe direction.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/floating_conversion.cpp",
+      "code": "if ((significand == 0U) || (power < detail::c_smallest_power_of_five) ||",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "The uncovered outcomes are a zero significand and a power below -342. Zero values are settled before the fast path, and try_fast_path calls try_eisel_lemire only when the scale is at most 342 (line 675), so neither can occur.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/floating_conversion.cpp",
+      "code": "if ((significand == 0U) || (power < detail::c_smallest_power_of_five) ||",
+      "occurrence": 1,
+      "branch": 3,
+      "reason": "The uncovered outcomes are a zero significand and a power below -342. Zero values are settled before the fast path, and try_fast_path calls try_eisel_lemire only when the scale is at most 342 (line 675), so neither can occur.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/floating_conversion.cpp",
+      "code": "if ((significand == 0U) || (power < detail::c_smallest_power_of_five) ||",
+      "occurrence": 1,
+      "branch": 4,
+      "reason": "The uncovered outcomes are a zero significand and a power below -342. Zero values are settled before the fast path, and try_fast_path calls try_eisel_lemire only when the scale is at most 342 (line 675), so neither can occur.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/floating_conversion.cpp",
+      "code": "if (threshold.has_value() && (parts.scale_magnitude >= *threshold.value_if()))",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "checked_add(digit_count, constant) overflows only for a digit count within a few hundred of SIZE_MAX, which no spelling in memory has.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/integer_magnitude.cpp",
+      "code": "else if ((current >= 'a') && (current <= 'f'))",
+      "occurrence": 1,
+      "branch": 3,
+      "reason": "Validated spelling: a hexadecimal digit at or above 'a' is one of a-f, so current > 'f' cannot hold.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/integer_magnitude.cpp",
+      "code": "if ((current >= '0') && (current <= '9'))",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "Validated spelling: a hexadecimal number's digits are 0-9, a-f or A-F, all at or above '0', so current < '0' cannot hold.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/integer_magnitude.cpp",
+      "code": "if (exponent_magnitude > integer_digits)",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Integral numbers only: the function returns non_integral earlier when analysis.is_integral is false. For an integral nonzero number a negative exponent removes only trailing zeros of the integer digits, so exponent_magnitude never exceeds integer_digits.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/json5_iterator.cpp",
+      "code": "if (!step.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "state->next() fails only for a damaged sibling link. Documents are built only by the parser and the builder through link_child, which keeps the links consistent, so the step cannot fail for a public iterator.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/member_lookup.cpp",
+      "code": "if (!equal.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "decoded_name_equal fails only when unit_at fails, which cannot happen (see decoded_name_equal.cpp:41).",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/member_lookup.cpp",
+      "code": "if (!member_name.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "child is an element of an object (the lookup runs only for objects), so it is always a named member and member_name() cannot fail.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/number_analysis.cpp",
+      "code": "if (!magnitude.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Overflow guard: the operands count bytes or units of data that is already stored in memory, so their sum or product stays far below SIZE_MAX. Both are at most the spelling size plus a small margin.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/number_analysis.cpp",
+      "code": "if (!scale_limit.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Overflow guard: the operands count bytes or units of data that is already stored in memory, so their sum or product stays far below SIZE_MAX. The spelling is stored in memory, so its size plus c_exponent_margin cannot reach SIZE_MAX.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/number_comparison.cpp",
+      "code": "if (!left_limbs.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "operand_limbs fails only through the overflow guards at lines 137, 144 and 152, which need a spelling longer than SIZE_MAX / 10 bytes.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/number_comparison.cpp",
+      "code": "if (!own_bits.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Overflow guard that needs a numeric spelling longer than SIZE_MAX / 10 bytes (about 1.8 * 10^18 on the 64-bit test host); digit counts come from a spelling held in memory, so no test can reach it.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/number_comparison.cpp",
+      "code": "if (!power_bits.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "The bit length of a magnitude is bounded by its reserved limbs (at most 8 * SIZE_MAX / 2 bits counted in 16-bit limbs from a spelling in memory), so adding the constant headroom cannot overflow.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/number_comparison.cpp",
+      "code": "if (!power_bits_now.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "bit_length fails only through its overflow guards, which cannot be reached (see big_unsigned.cpp lines 263 and 270).",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/number_comparison.cpp",
+      "code": "if (!power_limbs.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "limbs_for_bits fails only for a bit count within 15 of SIZE_MAX; the bit count here is a magnitude's bit length plus a small headroom, far below that.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/number_comparison.cpp",
+      "code": "if (!right_limbs.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "operand_limbs fails only through the overflow guards at lines 137, 144 and 152, which need a spelling longer than SIZE_MAX / 10 bytes.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/number_comparison.cpp",
+      "code": "if (!scale_bits.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Overflow guard that needs a numeric spelling longer than SIZE_MAX / 10 bytes (about 1.8 * 10^18 on the 64-bit test host); digit counts come from a spelling held in memory, so no test can reach it.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/number_comparison.cpp",
+      "code": "if (!total_bits.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Overflow guard that needs a numeric spelling longer than SIZE_MAX / 10 bytes (about 1.8 * 10^18 on the 64-bit test host); digit counts come from a spelling held in memory, so no test can reach it.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/number_comparison.cpp",
+      "code": "if (!value_bits.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "bit_length fails only through its overflow guards, which cannot be reached (see big_unsigned.cpp lines 263 and 270).",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/number_comparison.cpp",
+      "code": "if ((digit >= '0') && (digit <= '9'))",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "hexadecimal_digit_value receives a digit already validated as 0-9, a-f or A-F; every such character is at least '0', so the first comparison is never false.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/number_comparison.cpp",
+      "code": "if ((digit >= 'a') && (digit <= 'f'))",
+      "occurrence": 1,
+      "branch": 3,
+      "reason": "hexadecimal_digit_value receives a digit already validated as 0-9, a-f or A-F; a lowercase letter that is at least 'a' is therefore at most 'f'.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/number_comparison.cpp",
+      "code": "if (spelling.size > c_max_exponent)",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Needs a spelling longer than c_max_exponent (PTRDIFF_MAX / 4, 2^61 bytes on the 64-bit test host); no test can allocate it.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/number_comparison.cpp",
+      "code": "switch (order)",
+      "occurrence": 1,
+      "branch": 3,
+      "reason": "to_number_order handles all three magnitude_order values; the return after the switch is reached only for a value outside the enumeration, which no caller produces.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/utf8_export.cpp",
+      "code": "if (!decoded.has_value())",
+      "occurrence": 2,
+      "branch": 0,
+      "reason": "utf8_size validated every unit of the same source before writing started, so decode_utf16 cannot fail in this second pass.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/utf8_export.cpp",
+      "code": "if (!next_total.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "Overflow guard: the operands count bytes or units of data that is already stored in memory, so their sum or product stays far below SIZE_MAX. total is at most 3 bytes per stored UTF-16 unit, below SIZE_MAX.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/utf8_name_equal.cpp",
+      "code": "if (!decoded.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "The only caller, value_view::member, validates the whole name with validate_utf8_name before the lookup, so decode_utf8 cannot fail on it.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/utf8_name_equal.cpp",
+      "code": "if (!encoded.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "encode_utf16 fails only for a surrogate or a value above U+10FFFF, which decode_utf8 never returns.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/utf8_name_equal.cpp",
+      "code": "if (!unit.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "unit_at fails only for an index at or past size(); the code returns above when position >= name.size().",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/value_storage.cpp",
+      "code": "if (doubled.has_value())",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "Overflow guard: m_capacity records were allocated, so m_capacity + m_capacity cannot overflow SIZE_MAX.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/value_storage.cpp",
+      "code": "if (m_fixed || (m_capacity != 0) || (m_size != 0))",
+      "occurrence": 1,
+      "branch": 4,
+      "reason": "m_size never exceeds m_capacity (append reserves before storing), so m_size != 0 while m_capacity == 0 cannot hold.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/value_storage.cpp",
+      "code": "if (required > m_max_records)",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "reserve is called only by append, which already returned resource_limit (nodes) when m_size >= m_max_records, so required = m_size + 1 never exceeds m_max_records.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/value_view.cpp",
+      "code": "for (std::size_t ordinal{}; ordinal <= position; ++ordinal)",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "The loop always returns inside: position < links->count was checked before it, so the iteration with ordinal == position returns the child before the loop condition can become false.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/value_view.cpp",
+      "code": "if (!equal.has_value())",
+      "occurrence": 1,
+      "branch": 0,
+      "reason": "member() validated the whole lookup name with validate_utf8_name before the loop, and utf8_name_equal fails only for a name that is not UTF-8 (see utf8_name_equal.cpp:37).",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/value_view.cpp",
+      "code": "if (!member.member_name.has_value())",
+      "occurrence": 2,
+      "branch": 0,
+      "reason": "validate_member_record just above rejects a member without a name, so member_name always has a value here.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/value_view.cpp",
+      "code": "if (std::holds_alternative<object_data>(payload))",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "Variant exhaustion: the payload variant has exactly these alternatives and every earlier one returned above. Without exceptions the variant is never valueless, so the last alternative always holds here.",
+      "status": "Proposed"
+    },
+    {
+      "file": "core/src/value/warning_list.cpp",
+      "code": "capacity = doubled.has_value() ? *doubled.value_if() : maximum;",
+      "occurrence": 1,
+      "branch": 1,
+      "reason": "Overflow guard: current entries were allocated (sizeof(string_warning) bytes each), so current * 2 cannot overflow SIZE_MAX.",
+      "status": "Proposed"
+    }
+  ]
 }
