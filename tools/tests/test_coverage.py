@@ -154,6 +154,27 @@ class ComponentTests(unittest.TestCase):
         self.assertTrue(any("duplicate" in p for p in problems))
         self.assertTrue(any("stale" in p for p in problems))
 
+    def copies_report(self, float_counts, double_counts):
+        """Two template copies of line 3, as gcovr reports instantiations."""
+        lines = [{"line_number": 3, "function_name": name, "branches": [{"count": c} for c in counts]}
+                 for name, counts in (("f<float>", float_counts), ("f<double>", double_counts))]
+        return {"files": [{"file": "core/src/parser/a.cpp", "lines": lines}]}
+
+    def test_a_copy_losing_coverage_is_not_hidden_by_another_copys_entry(self):
+        # The entry covers branch 1 of the float copy only; the double copy is covered.
+        entry = self.entry(1, 1, "Approved")
+        self.assertEqual(self.check(self.copies_report([1, 0], [1, 1]), [entry]), ([], 1, 0))
+        # The reachable double copy loses coverage: the same key now matches two copies.
+        problems, _, _ = self.check(self.copies_report([1, 0], [1, 0]), [entry])
+        self.assertEqual(len(problems), 1)
+        self.assertIn("uncovered copies changed", problems[0])
+
+    def test_copies_records_every_uncovered_copy(self):
+        entry = dict(self.entry(1, 1, "Approved"), copies=2)
+        self.assertEqual(self.check(self.copies_report([1, 0], [1, 0]), [entry]), ([], 2, 0))
+        problems, _, _ = self.check(self.copies_report([1, 0], [1, 1]), [entry])
+        self.assertIn("uncovered copies changed", problems[0])
+
     def test_other_components_are_not_gated(self):
         report = fake_report({"cli/src/b.cpp": {1: [0, 0]}, "core/src/schema/c.cpp": {1: [0]}})
         self.assertEqual(self.check(report, []), ([], 0, 0))
@@ -167,6 +188,7 @@ class ComponentTests(unittest.TestCase):
                 self.assertIn(item["status"], ("Proposed", "Approved"))
                 self.assertTrue(item["reason"].strip())
                 self.assertIsInstance(item["branch"], int)
+                self.assertGreaterEqual(item.get("copies", 1), 1)
                 self.assertTrue(item["code"])
 
 

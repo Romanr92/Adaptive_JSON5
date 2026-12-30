@@ -5610,7 +5610,7 @@
       "title": "Deterministic robustness unit cases",
       "status": "Implemented",
       "issue": 38,
-      "section": "api",
+      "section": "core",
       "implementation": [
         {
           "files": ["includes/adaptive_json5/parser.hpp", "core/src/parser/parser.cpp"],

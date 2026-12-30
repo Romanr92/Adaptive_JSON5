@@ -1,11 +1,12 @@
 {
-  "description": "Parser branches no unit test can reach (#220). Each entry names the file, the stripped source line ('code'), its occurrence among identical lines in that file (default 1) and the branch index gcovr reports for that line. tools/coverage.py --parser-branches accepts an uncovered parser branch only with status Approved, which only the owner sets; Proposed entries still fail the gate. Never add an entry to make the gate pass: add a unit when the branch is reachable.",
+  "description": "Parser branches no unit test can reach (#220). Each entry names the file, the stripped source line ('code'), its occurrence among identical lines in that file (default 1) and the branch index gcovr reports for that line; 'copies' (default 1) is the number of template copies of the line that leave that branch uncovered, so a copy that loses coverage fails the gate. tools/coverage.py --parser-branches accepts an uncovered parser branch only with status Approved, which only the owner sets; Proposed entries still fail the gate. Never add an entry to make the gate pass: add a unit when the branch is reachable.",
   "branches": [
     {
       "file": "core/includes/value/floating_special.hpp",
       "code": "if (analysis.kind == number_kind::nan)",
       "occurrence": 1,
       "branch": 1,
+      "copies": 2,
       "reason": "number_kind has four values. The decimal and hexadecimal kinds return at the top of this function and infinity returns just above, so the kind here is always NaN; analysis comes from number_analysis of a validated owned_number, which never holds a value outside the enumeration.",
       "status": "Approved"
     },
@@ -510,6 +511,7 @@
       "code": "(parent->state != parser_state::array_value_after_comma))",
       "occurrence": 1,
       "branch": 0,
+      "copies": 2,
       "reason": "Dispatch invariant: next_container_action selects this action only in the frame states and for the next byte that this check expects, so the internal_error branch cannot be taken.",
       "status": "Approved"
     },
@@ -942,6 +944,7 @@
       "code": "if (Policy::complete(*this))",
       "occurrence": 1,
       "branch": 0,
+      "copies": 2,
       "reason": "walk_document calls the value step only while its root is not complete, so the internal_error branch cannot be taken.",
       "status": "Approved"
     },
@@ -1014,6 +1017,7 @@
       "code": "return (this->*Policy::close)();",
       "occurrence": 1,
       "branch": 0,
+      "copies": 2,
       "reason": "Compiler-generated branch of a pointer-to-member call that tests for a virtual function; every policy member is non-virtual, so that branch is never taken.",
       "status": "Approved"
     },
@@ -1022,6 +1026,7 @@
       "code": "return (this->*Policy::name)();",
       "occurrence": 1,
       "branch": 0,
+      "copies": 2,
       "reason": "Compiler-generated branch of a pointer-to-member call that tests for a virtual function; every policy member is non-virtual, so that branch is never taken.",
       "status": "Approved"
     },
@@ -1030,6 +1035,7 @@
       "code": "return (this->*Policy::separator)(action);",
       "occurrence": 1,
       "branch": 0,
+      "copies": 2,
       "reason": "Compiler-generated branch of a pointer-to-member call that tests for a virtual function; every policy member is non-virtual, so that branch is never taken.",
       "status": "Approved"
     },
@@ -1038,6 +1044,7 @@
       "code": "return (this->*Policy::value)();",
       "occurrence": 1,
       "branch": 0,
+      "copies": 2,
       "reason": "Compiler-generated branch of a pointer-to-member call that tests for a virtual function; every policy member is non-virtual, so that branch is never taken.",
       "status": "Approved"
     },
@@ -1054,6 +1061,7 @@
       "code": "return status_result::failure(error::syntax_at(m_source.offset(), (parent == nullptr)",
       "occurrence": 1,
       "branch": 1,
+      "copies": 2,
       "reason": "Build pass instance: an end of input where a value is expected was already reported by the counting pass.",
       "status": "Approved"
     },
@@ -1062,6 +1070,7 @@
       "code": "switch (action)",
       "occurrence": 1,
       "branch": 4,
+      "copies": 2,
       "reason": "The parser_action enumeration has exactly the four handled cases; next_container_action never returns another value.",
       "status": "Approved"
     },
@@ -1422,6 +1431,7 @@
       "code": "if ((product.low == c_all_ones) && ((power < c_safe_power_min) || (power > c_safe_power_max)))",
       "occurrence": 1,
       "branch": 0,
+      "copies": 2,
       "reason": "Reached only when the low 64 bits of the 128-bit product are all ones after the carry, for a power outside [-27, 55]; for a random input that happens with probability about 2^-64 and no such input is known, so the test suite cannot select one. The fallback to the exact path is the safe direction.",
       "status": "Approved"
     },
@@ -1430,6 +1440,7 @@
       "code": "if ((product.low == c_all_ones) && ((power < c_safe_power_min) || (power > c_safe_power_max)))",
       "occurrence": 1,
       "branch": 2,
+      "copies": 2,
       "reason": "Reached only when the low 64 bits of the 128-bit product are all ones after the carry, for a power outside [-27, 55]; for a random input that happens with probability about 2^-64 and no such input is known, so the test suite cannot select one. The fallback to the exact path is the safe direction.",
       "status": "Approved"
     },
@@ -1438,6 +1449,7 @@
       "code": "if ((product.low == c_all_ones) && ((power < c_safe_power_min) || (power > c_safe_power_max)))",
       "occurrence": 1,
       "branch": 3,
+      "copies": 2,
       "reason": "Reached only when the low 64 bits of the 128-bit product are all ones after the carry, for a power outside [-27, 55]; for a random input that happens with probability about 2^-64 and no such input is known, so the test suite cannot select one. The fallback to the exact path is the safe direction.",
       "status": "Approved"
     },
@@ -1446,6 +1458,7 @@
       "code": "if ((product.low == c_all_ones) && ((power < c_safe_power_min) || (power > c_safe_power_max)))",
       "occurrence": 1,
       "branch": 4,
+      "copies": 2,
       "reason": "Reached only when the low 64 bits of the 128-bit product are all ones after the carry, for a power outside [-27, 55]; for a random input that happens with probability about 2^-64 and no such input is known, so the test suite cannot select one. The fallback to the exact path is the safe direction.",
       "status": "Approved"
     },
@@ -1454,6 +1467,7 @@
       "code": "if ((product.low == c_all_ones) && ((power < c_safe_power_min) || (power > c_safe_power_max)))",
       "occurrence": 1,
       "branch": 5,
+      "copies": 2,
       "reason": "Reached only when the low 64 bits of the 128-bit product are all ones after the carry, for a power outside [-27, 55]; for a random input that happens with probability about 2^-64 and no such input is known, so the test suite cannot select one. The fallback to the exact path is the safe direction.",
       "status": "Approved"
     },
@@ -1462,6 +1476,7 @@
       "code": "if ((significand == 0U) || (power < detail::c_smallest_power_of_five) ||",
       "occurrence": 1,
       "branch": 1,
+      "copies": 2,
       "reason": "The uncovered outcomes are a zero significand and a power below -342. Zero values are settled before the fast path, and try_fast_path calls try_eisel_lemire only when the scale is at most 342 (`parts.scale_magnitude <= c_largest_table_scale`), so neither can occur.",
       "status": "Approved"
     },
@@ -1470,6 +1485,7 @@
       "code": "if ((significand == 0U) || (power < detail::c_smallest_power_of_five) ||",
       "occurrence": 1,
       "branch": 3,
+      "copies": 2,
       "reason": "The uncovered outcomes are a zero significand and a power below -342. Zero values are settled before the fast path, and try_fast_path calls try_eisel_lemire only when the scale is at most 342 (`parts.scale_magnitude <= c_largest_table_scale`), so neither can occur.",
       "status": "Approved"
     },
@@ -1486,6 +1502,7 @@
       "code": "if (threshold.has_value() && (parts.scale_magnitude >= *threshold.value_if()))",
       "occurrence": 1,
       "branch": 1,
+      "copies": 2,
       "reason": "checked_add(digit_count, constant) overflows only for a digit count within a few hundred of SIZE_MAX, which no spelling in memory has.",
       "status": "Approved"
     },

@@ -176,6 +176,7 @@ def check_parser_branches(report, justifications, source_root=ROOT):
             problems.append(f"duplicate justification: {item['file']}: {item['code']} (branch {item['branch']})")
         entries[key] = item
     used = set()
+    copies = {}
     approved = proposed = 0
     for component, path, number, index, occurrence, code in uncovered_branches(report, source_root):
         if component != "parser":
@@ -186,11 +187,20 @@ def check_parser_branches(report, justifications, source_root=ROOT):
             problems.append(f"uncovered: {path}:{number} branch {index}: {code}")
             continue
         used.add(key)
+        copies[key] = copies.get(key, 0) + 1
         if item.get("status") == "Approved":
             approved += 1
         else:
             proposed += 1
             problems.append(f"justification not approved: {path}:{number} branch {index}: {code}")
+    # One key covers every copy of a line (template instantiations). copies records how many
+    # copies leave the branch uncovered, so a copy that loses coverage cannot hide behind the
+    # entry approved for another (function names are platform-specific, counts are not).
+    for key, found in copies.items():
+        item = entries[key]
+        if found != item.get("copies", 1):
+            problems.append(f"uncovered copies changed: {item['file']}: {item['code']} (branch {item['branch']}): "
+                            f"{found} uncovered, justification covers {item.get('copies', 1)}")
     for key, item in entries.items():
         if key not in used:
             problems.append(f"stale justification (branch covered or code changed): {item['file']}: "

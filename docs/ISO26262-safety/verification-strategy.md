@@ -69,7 +69,8 @@ only at ASIL D. The library is developed at ASIL B(D), so:
   ASIL D context without decomposition.
 - **Justification of uncovered code** (#220, M4): every parser branch that no unit can
   reach has a written reason in `tools/coverage-justifications.json`, keyed by file,
-  source line text, occurrence and gcovr branch index. `tools/coverage.py
+  source line text, occurrence and gcovr branch index, with the number of template copies
+  of the line that leave the branch uncovered, so a copy that loses coverage fails. `tools/coverage.py
   --parser-branches` fails on an uncovered parser branch without an entry, on an entry
   that is still Proposed, and on a stale or duplicate entry. Only the owner sets an entry
   to Approved. A reachable branch gets a unit test, never an entry.
